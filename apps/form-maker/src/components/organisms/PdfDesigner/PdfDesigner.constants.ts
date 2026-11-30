@@ -20,8 +20,8 @@ export const DOWNLOAD_BUTTON_CLASSES: string = ACTION_TIER_CLASSES.secondary.reg
 // Apagado mientras Subir espera: abrir otro archivo cambiaria la version que la respuesta marca.
 export const OPEN_BUTTON_CLASSES: string = `${ACTION_TIER_CLASSES.tertiary.regular} disabled:cursor-wait disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-fg-muted dark:disabled:hover:bg-transparent`
 
-// Con borde y separado del titulo por una raya (el usuario, 2026-11-21): sin borde se leia como parte
-// del titulo.
+// Con borde (el usuario, 2026-11-21): sin borde se leia como parte del titulo. Desde el 2026-11-30
+// va al extremo derecho, separado de las acciones del diseno por una raya.
 export const BACK_BUTTON_CLASSES: string = ACTION_TIER_CLASSES.secondary.regular
 
 export const BACK_DIVIDER_CLASSES: string = 'h-8 w-px shrink-0 bg-border'
@@ -30,6 +30,8 @@ export const THEME_BUTTON_CLASSES: string = ACTION_TIER_CLASSES.quiet.icon
 
 export const COMPACT_BACK_CLASSES: string =
   'flex h-11 w-9 shrink-0 items-center justify-center rounded-lg text-fg-muted hover:cursor-pointer hover:bg-surface-raised hover:text-fg-strong dark:hover:bg-surface-inset'
+
+export const COMPACT_BACK_DIVIDER_CLASSES: string = 'h-6 w-px shrink-0 bg-border'
 
 export const COMPACT_MORE_CLASSES: string = COMPACT_BACK_CLASSES
 

@@ -31,6 +31,7 @@ import {
   BACK_BUTTON_CLASSES,
   BACK_DIVIDER_CLASSES,
   COMPACT_BACK_CLASSES,
+  COMPACT_BACK_DIVIDER_CLASSES,
   COMPACT_MENU_CLASSES,
   COMPACT_MENU_ITEM_CLASSES,
   COMPACT_MENU_SECTION_CLASSES,
@@ -112,29 +113,19 @@ export function PdfDesigner() {
     <div className="flex h-dvh w-full flex-col overflow-hidden bg-surface-sunken text-fg">
       {isCompactOrPhone ? (
         <header className="flex shrink-0 items-center justify-between gap-2 border-b border-border bg-surface px-2 py-1.5">
-          <div className="flex min-w-0 items-center gap-1.5">
-            <button
-              type="button"
-              onClick={closeDesigner}
-              aria-label="Volver al formulario"
-              className={COMPACT_BACK_CLASSES}
-            >
-              <ArrowLeft size={16} />
-            </button>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <h1 className="truncate text-sm font-semibold text-fg-strong">Diseñar PDF</h1>
-                <Tooltip content={saveError ?? status.label}>
-                  <span
-                    aria-label={saveError ?? status.label}
-                    className={`h-2 w-2 shrink-0 rounded-full ${STATUS_DOT_CLASSES[status.tone]}`}
-                  />
-                </Tooltip>
-              </div>
-              {taxType && (
-                <p className="truncate text-[11px] text-fg-muted">{taxTypeLabel(taxType)}</p>
-              )}
+          <div className="min-w-0 pl-2">
+            <div className="flex items-center gap-1.5">
+              <h1 className="truncate text-sm font-semibold text-fg-strong">Diseñar PDF</h1>
+              <Tooltip content={saveError ?? status.label}>
+                <span
+                  aria-label={saveError ?? status.label}
+                  className={`h-2 w-2 shrink-0 rounded-full ${STATUS_DOT_CLASSES[status.tone]}`}
+                />
+              </Tooltip>
             </div>
+            {taxType && (
+              <p className="truncate text-[11px] text-fg-muted">{taxTypeLabel(taxType)}</p>
+            )}
           </div>
 
           <div className="flex shrink-0 items-center gap-1">
@@ -254,25 +245,25 @@ export function PdfDesigner() {
                 </MenuSurface>
               )}
             </div>
+            <span aria-hidden className={COMPACT_BACK_DIVIDER_CLASSES} />
+            <button
+              type="button"
+              onClick={closeDesigner}
+              aria-label="Volver al formulario"
+              className={COMPACT_BACK_CLASSES}
+            >
+              <ArrowLeft size={16} />
+            </button>
           </div>
         </header>
       ) : (
         <header className="flex shrink-0 items-center justify-between gap-4 border-b border-border bg-surface px-6 py-2">
-          <div className="flex min-w-0 items-center gap-5">
-            <Tooltip content="Volver al formulario">
-              <button type="button" onClick={closeDesigner} className={BACK_BUTTON_CLASSES}>
-                <ArrowLeft size={14} />
-                Volver
-              </button>
-            </Tooltip>
-            <span aria-hidden className={BACK_DIVIDER_CLASSES} />
-            <div className="min-w-0">
-              <h1 className="text-base font-semibold text-fg-strong">Diseñar PDF</h1>
-              <p className="truncate text-xs text-fg-muted">
-                {taxType ? `${taxTypeLabel(taxType)} · ` : ''}Carta · 5 mm de margen del back ·{' '}
-                {publishedVersion ? `Última versión subida: ${publishedVersion}` : 'Sin subir'}
-              </p>
-            </div>
+          <div className="min-w-0">
+            <h1 className="text-base font-semibold text-fg-strong">Diseñar PDF</h1>
+            <p className="truncate text-xs text-fg-muted">
+              {taxType ? `${taxTypeLabel(taxType)} · ` : ''}Carta · 5 mm de margen del back ·{' '}
+              {publishedVersion ? `Última versión subida: ${publishedVersion}` : 'Sin subir'}
+            </p>
           </div>
 
           <div className="flex items-center gap-3">
@@ -339,6 +330,13 @@ export function PdfDesigner() {
                 </Tooltip>
               </div>
             )}
+            <span aria-hidden className={BACK_DIVIDER_CLASSES} />
+            <Tooltip content="Volver al formulario">
+              <button type="button" onClick={closeDesigner} className={BACK_BUTTON_CLASSES}>
+                <ArrowLeft size={14} />
+                Volver
+              </button>
+            </Tooltip>
           </div>
         </header>
       )}
