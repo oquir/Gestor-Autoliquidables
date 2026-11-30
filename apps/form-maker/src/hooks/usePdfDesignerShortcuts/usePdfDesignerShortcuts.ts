@@ -71,10 +71,14 @@ export function usePdfDesignerShortcuts(): void {
       if (key === 's') {
         event.preventDefault()
         if (!state.design) return
-        void savePdfDesign(state.design).then((result: PdfSaveResult) => {
-          if (result.ok) state.markSaved(result.savedAt)
-          else state.setSaveError(result.error)
-        })
+        // Con la version publicada, como el autoguardado: sin ella, recargar despues de Ctrl+S dejaba
+        // publishedVersion en null y la N de Subir se repetia.
+        void savePdfDesign(state.design, new Date(), state.publishedVersion).then(
+          (result: PdfSaveResult) => {
+            if (result.ok) state.markSaved(result.savedAt)
+            else state.setSaveError(result.error)
+          },
+        )
         return
       }
 
