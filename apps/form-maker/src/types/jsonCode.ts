@@ -33,6 +33,8 @@ export interface JsonVisibleRow {
   indent: string
   tokens: JsonSegment[]
   opensContainer: boolean
+  // { o [ si la fila abre algo: nombra el boton de plegar cuando no hay clave (un elemento de lista).
+  openChar: '{' | '[' | null
   isCollapsed: boolean
   closeChar: string
   trailingComma: boolean

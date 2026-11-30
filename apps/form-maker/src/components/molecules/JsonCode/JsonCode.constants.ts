@@ -17,8 +17,8 @@ export const JSON_CODE_BASE_CLASSES: string =
 
 export const JSON_CODE_SCROLLER_CLASSES: string = 'min-h-0 flex-1 overflow-auto'
 
-// h-5 es JSON_ROW_HEIGHT_PX: la lista virtual cuenta con que todas las filas midan eso.
-export const JSON_ROW_CLASSES: string = 'flex h-5 w-max min-w-full leading-5'
+// h-6 es JSON_ROW_HEIGHT_PX: la lista virtual cuenta con que todas las filas midan eso.
+export const JSON_ROW_CLASSES: string = 'flex h-6 w-max min-w-full leading-6'
 
 export const JSON_MATCH_CLASS: string = 'rounded-sm bg-amber-200 text-inherit dark:bg-amber-400/30'
 

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { ChevronDown, ChevronRight } from 'reicon-react'
 import { JSON_ROW_HEIGHT_PX } from '../../../constants'
 import { useJsonCode, useJsonViewport } from '../../../hooks'
+import { foldButtonLabel } from '../../../lib'
 import type { JsonCodeProps } from '../../../types'
 import { JsonSearchBar } from '../JsonSearchBar'
 import {
@@ -37,7 +38,7 @@ export function JsonCode({ json, valueClassName, className, captureFind = false 
           ref={listRef}
           style={{
             height: rows.length * JSON_ROW_HEIGHT_PX,
-            minWidth: `calc(${longestLine}ch + 1rem)`,
+            minWidth: `calc(${longestLine}ch + 1.5rem)`,
           }}
         >
           <div style={{ paddingTop: range.start * JSON_ROW_HEIGHT_PX }}>
@@ -62,13 +63,19 @@ export function JsonCode({ json, valueClassName, className, captureFind = false 
                   {row.opensContainer ? (
                     <button
                       type="button"
+                      aria-label={foldButtonLabel(row)}
+                      aria-expanded={!row.isCollapsed}
                       onClick={() => toggle(row.lineIndex)}
-                      className="flex w-4 shrink-0 cursor-pointer items-center justify-center text-slate-400 hover:text-slate-700 dark:text-neutral-500 dark:hover:text-neutral-200"
+                      className="flex w-6 shrink-0 cursor-pointer items-center justify-center text-slate-400 hover:text-slate-700 dark:text-neutral-500 dark:hover:text-neutral-200"
                     >
-                      {row.isCollapsed ? <ChevronRight size={11} /> : <ChevronDown size={11} />}
+                      {row.isCollapsed ? (
+                        <ChevronRight size={11} aria-hidden />
+                      ) : (
+                        <ChevronDown size={11} aria-hidden />
+                      )}
                     </button>
                   ) : (
-                    <span className="w-4 shrink-0" />
+                    <span className="w-6 shrink-0" />
                   )}
                   <span className="shrink-0 whitespace-pre">{content}</span>
                 </div>

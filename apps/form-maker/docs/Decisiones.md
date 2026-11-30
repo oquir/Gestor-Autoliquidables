@@ -182,7 +182,7 @@ Settled:
 
 Settled:
 
-- **Fixed row height** (`h-5` = `JSON_ROW_HEIGHT_PX`): the range is a division, nothing is measured. The list keeps the full height (`rows × 20 px`) and a top padding pushes the painted rows into place, so the native scroll and scrollbar are unchanged. Changing the row's height class means changing the constant.
+- **Fixed row height** (`h-6` = `JSON_ROW_HEIGHT_PX`, 24 px since 2026-11-30: see "Accessibility" in the simulator section): the range is a division, nothing is measured. The list keeps the full height (`rows × 24 px`) and a top padding pushes the painted rows into place, so the native scroll and scrollbar are unchanged. Changing the row's height class means changing the constant.
 - **The range is computed against every clipping ancestor**, not a known scroller: in the canvas `main` scrolls and the list grows whole; in the simulator the box itself scrolls. Scroll is listened to on `document` in capture phase, so it catches whichever element moves.
 - **The list's `min-width` comes from the longest line in `ch`** (`longestRowLength`, folded suffix included) — measured on painted rows only, the horizontal scroll would change length while scrolling down.
 - **The box is not a scroll container** (overflow lives on the inner scroller) so the search bar's `sticky` anchors to `main`. The bar spans the box's full width (the user's call) and sits outside the list, so it doesn't scroll sideways with long lines. **It adapts with a container query (`@container` + `@xs:`), not screen breakpoints**: the same bar lives in the wide JSON view and in the simulator's narrow panel on a wide screen. Below `@xs` it drops the magnifier and shows `3/41` instead of `3 de 41`; the input (`min-w-0 flex-1`) is what shrinks, never the buttons.
@@ -484,7 +484,7 @@ Settled:
 
 ### Accessibility (2026-11-30)
 
-The user asked for a WCAG 2.2 AA pass over the simulator; it is the replica of what taxpayers fill in `FrontAutoliquidable`, so **every rule below is the consumer's to copy too** (nothing here travels in the JSON). Audit: code review plus axe-core and keyboard checks in headless Edge over the factory ICA form, light and dark. Blocks A (what blocks a screen-reader or keyboard user) and B are built; C is still open (at the end).
+The user asked for a WCAG 2.2 AA pass over the simulator; it is the replica of what taxpayers fill in `FrontAutoliquidable`, so **every rule below is the consumer's to copy too** (nothing here travels in the JSON). Audit: code review plus axe-core and keyboard checks in headless Edge over the factory ICA form, light and dark. Blocks A (what blocks a screen-reader or keyboard user), B and C are all built.
 
 Built (block A):
 
@@ -508,9 +508,13 @@ Built (block B, same day):
 
 Checked in headless Edge: focus into the search panel, 40 Tabs never leaving it, focus back on the trigger after Escape and after choosing, the chosen option's `aria-current` and mark, the live count, 9 read-only and focusable fields on the activities step with none left disabled, the affix words, and a tooltip added to a field through the saved draft (description, hover then Escape, Enter then Escape).
 
-Still open:
+Built (block C, same day):
 
-- **C**: `index.html` says `lang="en"` with Spanish content; no `<main>` landmark; `JsonCode`'s fold buttons (results panel, shared with the builder) have no name and are 16×20 px — the only critical axe finding left, and simulator-only.
+13. **`index.html` says `lang="es"`** (it said `en`): the reader pronounced the Spanish with English rules. It applies to the whole app.
+14. **The simulator's content is a `<main>`** (the scrolling area in `FormSimulator`, with the form and the results): the reader's landmark shortcut jumps there past the header. The builder (`AppLayout`) and the PDF designer already had one.
+15. **`JsonCode`'s fold buttons have a name** (`foldButtonLabel` in `lib/jsonCode`: "Plegar steps" / "Desplegar steps", or "objeto"/"lista" for a keyless list item, from the new `openChar` of the visible row) and `aria-expanded`. **They are 24×24 px**: the rows went from 20 to 24 px (`JSON_ROW_HEIGHT_PX`, `h-6`), since adjacent rows leave no spacing to make up for a smaller target (the user's call: the JSON and Payload views of the builder also show about 20 % fewer lines).
+
+Checked in headless Edge after block C: `lang="es"`, a single `<main>` holding the form, named fold buttons, and **axe-core reports no WCAG 2.2 AA or best-practice violation** on the simulator with the intro modal open.
 
 **Behind a `React.lazy` boundary** in `FormBuilder` — measured 872 kB → 762 kB initial + 117 kB on demand. What crosses is `mockCatalog.data.ts` + `preview/` tree — **not Zod** (`persistence.schema.ts`/`catalogBank.schema.ts` import it eagerly since `loadDraft` runs at startup; getting Zod out needs an async `loadDraft`, not done). Keep the boundary honest: any new eager import of `lib/mockCatalog/`, `lib/zodHydrate/`, or `components/organisms/preview/` from the builder side pulls the chunk back in.
 

@@ -63,8 +63,9 @@ export function FormSimulator() {
       </header>
 
       {/* Desde lg cada panel scrollea por su cuenta; abajo, la pagina entera. En el celular el
-          scroll-pb deja el campo enfocado por encima del pie pegado de PreviewForm. */}
-      <div className="min-h-0 flex-1 overflow-auto px-3 py-4 max-sm:scroll-pb-20 sm:px-6 sm:py-6 lg:overflow-hidden">
+          scroll-pb deja el campo enfocado por encima del pie pegado de PreviewForm. Es <main>: el
+          lector de pantalla salta directo al formulario sin recorrer la barra de arriba. */}
+      <main className="min-h-0 flex-1 overflow-auto px-3 py-4 max-sm:scroll-pb-20 sm:px-6 sm:py-6 lg:overflow-hidden">
         <div className="mx-auto grid max-w-7xl gap-4 lg:h-full lg:grid-cols-[minmax(0,2fr)_minmax(0,420px)]">
           <div className="min-w-0 lg:min-h-0 lg:overflow-auto">
             <PreviewForm preview={preview} />
@@ -77,7 +78,7 @@ export function FormSimulator() {
             </div>
           )}
         </div>
-      </div>
+      </main>
 
       {isPhone && isResultsOpen && (
         <BottomSheet title="Resultados" size="full" onClose={() => setResultsOpen(false)}>

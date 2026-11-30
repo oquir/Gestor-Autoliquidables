@@ -114,6 +114,7 @@ export function computeVisibleRows(model: JsonModel, collapsed: Set<number>): Js
       indent,
       tokens,
       opensContainer: line.opensContainer,
+      openChar: line.openChar,
       isCollapsed,
       closeChar: isCollapsed ? (line.openChar === '{' ? '}' : ']') : '',
       trailingComma: line.trailingComma,
@@ -198,4 +199,17 @@ export function longestRowLength(model: JsonModel, rows: JsonVisibleRow[]): numb
   }
 
   return longest
+}
+
+// Nombre del boton de plegar para el lector de pantalla: sin el solo se oia "boton" en cada fila
+// que abre algo. La clave de la fila, sin comillas; sin clave (un elemento de una lista), si es
+// objeto o lista.
+export function foldButtonLabel(row: JsonVisibleRow): string {
+  const action: string = row.isCollapsed ? 'Desplegar' : 'Plegar'
+  const key: JsonSegment | undefined = row.tokens.find(
+    (segment) => typeof segment !== 'string' && segment.kind === 'key',
+  )
+  if (key !== undefined && typeof key !== 'string') return `${action} ${key.text.slice(1, -1)}`
+
+  return `${action} ${row.openChar === '[' ? 'lista' : 'objeto'}`
 }

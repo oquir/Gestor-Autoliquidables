@@ -10,6 +10,7 @@ import {
   computeVisibleRows,
   expandToLine,
   findJsonMatches,
+  foldButtonLabel,
   groupHighlightsByLine,
   longestRowLength,
   tokenizeJson,
@@ -82,6 +83,27 @@ describe('vista JSON', () => {
     expect(folded?.isCollapsed).toBe(true)
     expect(folded?.closeChar).toBe(']')
     expect(longestRowLength(model, rows)).toBeGreaterThan(0)
+  })
+
+  it('el botón de plegar se nombra por su clave, o por si es objeto o lista', () => {
+    const nested: JsonModel = buildJsonModel(
+      JSON.stringify({ steps: [{ a: 1 }, [2]], datos: { b: 2 } }, null, 2),
+    )
+    const lineOf = (text: string): number =>
+      nested.lines.findIndex((line) => line.text.trim() === text)
+    const steps: number = lineOf('"steps": [')
+    const open = computeVisibleRows(nested, new Set())
+    const folded = computeVisibleRows(nested, new Set([steps]))
+    const labelAt = (rows: typeof open, line: number): string =>
+      foldButtonLabel(rows.find((row) => row.lineIndex === line)!)
+
+    expect(labelAt(open, 0)).toBe('Plegar objeto')
+    expect(labelAt(open, steps)).toBe('Plegar steps')
+    expect(labelAt(folded, steps)).toBe('Desplegar steps')
+    expect(labelAt(open, lineOf('"datos": {'))).toBe('Plegar datos')
+    // Elementos de la lista, sin clave.
+    expect(labelAt(open, steps + 1)).toBe('Plegar objeto')
+    expect(labelAt(open, lineOf('['))).toBe('Plegar lista')
   })
 
   it('la búsqueda ignora mayúsculas y tildes y no se solapa', () => {

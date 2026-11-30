@@ -27,7 +27,7 @@ export function clipBounds(clips: HTMLElement[]): ClipBounds {
   return { top, bottom }
 }
 
-// Filas que tocan la franja visible mas un margen: todas miden h-5, es una division.
+// Filas que tocan la franja visible mas un margen: todas miden h-6, es una division.
 export function visibleRowRange(
   list: HTMLElement,
   clips: HTMLElement[],
