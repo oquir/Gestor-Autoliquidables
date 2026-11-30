@@ -1,7 +1,10 @@
 import type { DateFormatId } from '../../../../types/fieldDate'
+import type { PreviewErrorAttributes } from '../../../../types'
 
 export interface PreviewDateRangeInputProps {
   label: string
+  // aria-invalid y aria-describedby hacia el error; vacio sin error a la vista.
+  errorAttributes: PreviewErrorAttributes
   value: unknown
   disabled: boolean
   inputId: string

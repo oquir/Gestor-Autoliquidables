@@ -4,6 +4,8 @@ import type { FormPreviewApi } from '../../../../types'
 export interface PreviewStepProps {
   step: ExportedStep
   preview: FormPreviewApi
+  // Para que el modal de entrada se nombre con el titulo del paso (aria-labelledby).
+  titleId?: string
 }
 
 export type PreviewBlock =

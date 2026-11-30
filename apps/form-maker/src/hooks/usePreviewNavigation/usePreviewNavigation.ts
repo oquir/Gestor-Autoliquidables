@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { stepErrorKeys } from '../../lib/formRuntime/formRuntime.utils'
 import type { ExportedStep } from '../../types/exportForm'
-import type { FormPreviewApi } from '../../types/formPreview'
+import type { FormPreviewApi, PreviewAdvanceOutcome } from '../../types/formPreview'
 import type { UsePreviewNavigationResult } from './usePreviewNavigation.types'
 
 // Recorrido del simulador: paso actual, modal de entrada y envio. No valida por su cuenta: pide
@@ -21,18 +21,31 @@ export function usePreviewNavigation(preview: FormPreviewApi): UsePreviewNavigat
   const step: ExportedStep | undefined = steps[current]
   const isLastStep: boolean = current >= steps.length - 1
 
-  function advance(): void {
-    if (!step) return
+  // Revela los errores de esas claves y cuenta los que hay. Los errores son en vivo (el panel de
+  // resultados los muestra todos): la cuenta no espera al render.
+  function check(keys: string[]): PreviewAdvanceOutcome | null {
+    if (preview.validateKeys(keys)) return null
+
+    return {
+      kind: 'blocked',
+      errorCount: keys.filter((key) => preview.errors[key] !== undefined).length,
+    }
+  }
+
+  function advance(): PreviewAdvanceOutcome {
+    if (!step) return { kind: 'blocked', errorCount: 0 }
     setSubmitted(false)
-    if (!preview.validateKeys(stepErrorKeys(step, preview.snapshot))) return
+    const blocked: PreviewAdvanceOutcome | null = check(stepErrorKeys(step, preview.snapshot))
+    if (blocked) return blocked
 
     if (isLastStep) {
       setSubmitted(true)
-      return
+      return { kind: 'submitted' }
     }
 
     setDirection('forward')
     setStepIndex(current + 1)
+    return { kind: 'moved' }
   }
 
   function goBack(): void {
@@ -41,16 +54,20 @@ export function usePreviewNavigation(preview: FormPreviewApi): UsePreviewNavigat
     setStepIndex(current - 1)
   }
 
-  function advanceIntro(): void {
+  function advanceIntro(): PreviewAdvanceOutcome {
     const introStep: ExportedStep | undefined = introSteps[introIndex]
-    if (introStep && !preview.validateKeys(stepErrorKeys(introStep, preview.snapshot))) return
+    const blocked: PreviewAdvanceOutcome | null = introStep
+      ? check(stepErrorKeys(introStep, preview.snapshot))
+      : null
+    if (blocked) return blocked
 
     if (introIndex < introSteps.length - 1) {
       setIntroIndex(introIndex + 1)
-      return
+      return { kind: 'moved' }
     }
 
     setIntroOpen(false)
+    return { kind: 'closed' }
   }
 
   function restart(): void {

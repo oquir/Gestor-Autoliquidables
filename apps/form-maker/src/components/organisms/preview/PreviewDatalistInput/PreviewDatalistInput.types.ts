@@ -1,5 +1,9 @@
+import type { PreviewErrorAttributes } from '../../../../types'
+
 export interface PreviewDatalistInputProps {
   inputId: string
+  // aria-invalid y aria-describedby hacia el error; vacio sin error a la vista.
+  errorAttributes: PreviewErrorAttributes
   // Ya limpias desde el export.
   suggestions: string[]
   value: string

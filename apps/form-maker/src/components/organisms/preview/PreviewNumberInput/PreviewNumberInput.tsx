@@ -17,6 +17,7 @@ export function PreviewNumberInput({
   value,
   disabled,
   inputId,
+  errorAttributes,
   className,
   onChange,
 }: PreviewNumberInputProps) {
@@ -27,6 +28,7 @@ export function PreviewNumberInput({
   return (
     <input
       id={inputId}
+      {...errorAttributes}
       // No puede ser type="number": por spec el punto es el decimal, asi "1.000" vale 1 y "1.000,5"
       // deja el campo vacio. inputMode conserva el teclado numerico.
       type="text"

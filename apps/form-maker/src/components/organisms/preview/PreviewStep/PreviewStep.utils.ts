@@ -1,4 +1,7 @@
-import type { ExportedRow } from '../../../../types'
+import { isPresentationalField } from '../../../../lib/fieldKind/fieldKind'
+import { isRequiredBySchema } from '../../../../lib/runtimeValidation/runtimeValidation.utils'
+import type { ExportedRow, ExportedStep } from '../../../../types'
+import type { RuntimeScope, RuntimeSnapshot } from '../../../../types'
 import type { PreviewBlock } from './PreviewStep.types'
 
 export function toPreviewBlocks(rows: ExportedRow[]): PreviewBlock[] {
@@ -22,4 +25,23 @@ export function toPreviewBlocks(rows: ExportedRow[]): PreviewBlock[] {
   }
 
   return blocks
+}
+
+// Si el paso pide algo obligatorio a la vista: solo entonces se explica el asterisco. Un grupo se
+// mira en su primera repeticion (todas tienen los mismos campos).
+export function hasRequiredField(step: ExportedStep, snapshot: RuntimeSnapshot): boolean {
+  return step.rows.some((row) => {
+    const scope: RuntimeScope | undefined = row.groupId
+      ? snapshot.groups[row.groupId]?.[0]
+      : snapshot.root
+    if (!scope) return false
+
+    return row.fields.some(
+      (field) =>
+        scope.visible[field.name] &&
+        !scope.computed[field.name] &&
+        !isPresentationalField(field.type) &&
+        isRequiredBySchema(field, scope.values),
+    )
+  })
 }

@@ -1,12 +1,20 @@
 import type { KeyboardEvent } from 'react'
 import { TOUCH_POINTER_QUERY } from '../../../../constants'
-import { TEXT_ENTRY_SELECTOR } from './PreviewForm.constants'
+import {
+  ERROR_TARGET_SELECTOR,
+  FIRST_OPTION_SELECTOR,
+  OPTION_GROUP_SELECTOR,
+  TEXT_ENTRY_SELECTOR,
+} from './PreviewForm.constants'
 
 // Los campos que abren teclado, en orden de DOM (el de colStart, como se ven). Lo de un dialogo
-// (el buscador de search_select) queda afuera: tiene su propio Enter.
+// de adentro (el buscador de search_select) queda afuera: tiene su propio Enter. El modal de entrada
+// tambien es un dialogo: se compara con el del propio scope, no con ninguno.
 function textEntriesIn(scope: HTMLElement): HTMLElement[] {
+  const ownDialog: Element | null = scope.closest('[role="dialog"]')
+
   return [...scope.querySelectorAll<HTMLElement>(TEXT_ENTRY_SELECTOR)].filter(
-    (element) => element.closest('[role="dialog"]') === null,
+    (element) => element.closest('[role="dialog"]') === ownDialog,
   )
 }
 
@@ -37,4 +45,37 @@ export function handleEnterKey(event: KeyboardEvent<HTMLElement>): void {
   const next: HTMLElement | undefined = entries[index + 1]
   if (next) next.focus()
   else target.blur()
+}
+
+// Al no poder avanzar, el foco va al primer error del paso: si no, quien no ve no se entera de que
+// se quedo donde estaba.
+export function focusFirstError(scope: HTMLElement | null): void {
+  const target: HTMLElement | null | undefined =
+    scope?.querySelector<HTMLElement>(ERROR_TARGET_SELECTOR)
+  if (!target) return
+
+  const focusable: HTMLElement | null = target.matches(OPTION_GROUP_SELECTOR)
+    ? target.querySelector<HTMLElement>(FIRST_OPTION_SELECTOR)
+    : target
+  focusable?.focus()
+}
+
+// Al cambiar de paso el foco va a su titulo, que el lector lee. En el celular la tarjeta ya se
+// desplazo arriba: sin scroll de mas.
+export function focusStepTitle(scope: HTMLElement | null, preventScroll: boolean): void {
+  scope?.querySelector<HTMLElement>('[data-step-title]')?.focus({ preventScroll })
+}
+
+export function blockedAnnouncement(errorCount: number): string {
+  return errorCount === 1
+    ? 'No se puede continuar: hay 1 error por corregir.'
+    : `No se puede continuar: hay ${errorCount} errores por corregir.`
+}
+
+export function stepAnnouncement(stepNumber: number, stepCount: number): string {
+  return `Paso ${stepNumber} de ${stepCount}`
+}
+
+export function introAnnouncement(introNumber: number, introCount: number): string {
+  return `Modal de entrada, paso ${introNumber} de ${introCount}`
 }

@@ -19,6 +19,7 @@ import { formatTarifa, optionText } from './PreviewSearchSelect.utils'
 
 export function PreviewSearchSelect({
   inputId,
+  errorAttributes,
   label,
   options,
   value,
@@ -34,6 +35,7 @@ export function PreviewSearchSelect({
     <>
       <button
         id={inputId}
+        {...errorAttributes}
         type="button"
         disabled={disabled}
         onClick={search.open}

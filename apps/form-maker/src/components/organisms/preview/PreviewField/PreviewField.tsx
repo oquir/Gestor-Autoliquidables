@@ -3,9 +3,12 @@ import { PREVIEW_FIELD_STACK_CLASSES } from '../../../../constants'
 import { isPresentationalField } from '../../../../lib/fieldKind/fieldKind'
 import { isSimulatedCatalog } from '../../../../lib/mockCatalog/mockCatalog'
 import { isRequiredBySchema } from '../../../../lib/runtimeValidation/runtimeValidation.utils'
+import type { PreviewFieldIds } from '../../../../types'
 import { PreviewTooltip } from '../../../molecules/PreviewTooltip/PreviewTooltip'
 import { PreviewFieldControl } from '../PreviewFieldControl/PreviewFieldControl'
+import { LABEL_CLASSES } from './PreviewField.constants'
 import type { PreviewFieldProps } from './PreviewField.types'
+import { errorAttributes, isOptionGroup, previewFieldIds } from './PreviewField.utils'
 
 export function PreviewField({
   field,
@@ -14,10 +17,13 @@ export function PreviewField({
   externalLabel,
   linkedTooltip,
   error,
+  itemIndex,
   onChange,
 }: PreviewFieldProps) {
   // Si visibleWhen da falso, el campo no se dibuja ni se valida.
   if (!scope.visible[field.name]) return null
+
+  const ids: PreviewFieldIds = previewFieldIds(field.name, itemIndex)
 
   // Los estilos llegan resueltos desde el export; la posicion en el grid va al final para ganarle
   // al CSS libre.
@@ -28,15 +34,18 @@ export function PreviewField({
   }
 
   if (field.type === 'label') {
+    // Lleva el id de la etiqueta del campo al que nombra: asi un grupo de opciones con etiqueta
+    // externa tambien queda nombrado (aria-labelledby).
+    const target: PreviewFieldIds | undefined = field.labelFor
+      ? previewFieldIds(field.labelFor, itemIndex)
+      : undefined
+
     return (
       <div
         style={style}
         className={`flex min-w-0 items-center gap-1 self-end pb-1.5 ${PREVIEW_FIELD_STACK_CLASSES}`}
       >
-        <label
-          htmlFor={field.labelFor ? `preview-${field.labelFor}` : undefined}
-          className="text-sm font-medium text-fg"
-        >
+        <label id={target?.label} htmlFor={target?.input} className="text-sm font-medium text-fg">
           {field.label}
         </label>
         {linkedTooltip && <PreviewTooltip tooltip={linkedTooltip} label={field.label} />}
@@ -49,6 +58,8 @@ export function PreviewField({
       <div style={style} className={`min-w-0 ${PREVIEW_FIELD_STACK_CLASSES}`}>
         <PreviewFieldControl
           field={field}
+          ids={ids}
+          errorAttributes={{}}
           value={undefined}
           disabled
           invalid={false}
@@ -63,26 +74,44 @@ export function PreviewField({
   const computed: boolean = Boolean(scope.computed[field.name])
   const disabled: boolean = scope.disabled[field.name] || computed
   const showLabel: boolean = externalLabel === undefined
+  const required: boolean = isRequiredBySchema(field, scope.values)
+  const labelContent = (
+    <>
+      {field.label}
+      {required && (
+        <>
+          {/* El asterisco es para la vista; el lector lee la palabra. */}
+          <span aria-hidden="true" className="ml-0.5 text-danger">
+            *
+          </span>
+          <span className="sr-only"> (obligatorio)</span>
+        </>
+      )}
+    </>
+  )
 
   return (
     <div style={style} className={`flex min-w-0 flex-col gap-1 ${PREVIEW_FIELD_STACK_CLASSES}`}>
       {showLabel && (
         <div className="flex items-center gap-1">
-          <label
-            htmlFor={`preview-${field.name}`}
-            className="min-w-0 wrap-break-word text-xs font-medium text-fg-soft"
-          >
-            {field.label}
-            {isRequiredBySchema(field, scope.values) && (
-              <span className="ml-0.5 text-danger">*</span>
-            )}
-          </label>
+          {/* Un grupo de opciones no tiene control al que apunte un <label for>: lo nombra por id. */}
+          {isOptionGroup(field.type) ? (
+            <span id={ids.label} className={LABEL_CLASSES}>
+              {labelContent}
+            </span>
+          ) : (
+            <label id={ids.label} htmlFor={ids.input} className={LABEL_CLASSES}>
+              {labelContent}
+            </label>
+          )}
           {field.tooltip && <PreviewTooltip tooltip={field.tooltip} label={field.label} />}
         </div>
       )}
 
       <PreviewFieldControl
         field={field}
+        ids={ids}
+        errorAttributes={errorAttributes(ids, error)}
         value={scope.values[field.name]}
         disabled={disabled}
         invalid={Boolean(error)}
@@ -93,7 +122,9 @@ export function PreviewField({
 
       <div className="flex flex-wrap items-center gap-2">
         {error && (
-          <span className="inline-block animate-shake text-[11px] text-danger">{error}</span>
+          <span id={ids.error} className="inline-block animate-shake text-[11px] text-danger">
+            {error}
+          </span>
         )}
         {computed && <span className="text-[11px] text-fg-subtle">Calculado</span>}
         {scope.clamped[field.name] && (

@@ -20,6 +20,7 @@ import type { PreviewDateInputProps } from './PreviewDateInput.types'
 export function PreviewDateInput({
   id,
   ariaLabel,
+  errorAttributes,
   format,
   withTime,
   value,
@@ -38,6 +39,7 @@ export function PreviewDateInput({
         id={id}
         type={nativeType}
         aria-label={ariaLabel}
+        {...errorAttributes}
         min={min}
         max={max}
         disabled={disabled}
@@ -77,6 +79,7 @@ export function PreviewDateInput({
         type="text"
         inputMode="numeric"
         aria-label={ariaLabel}
+        {...errorAttributes}
         placeholder={datePlaceholder(pattern)}
         disabled={disabled}
         value={displayDateText(value, pattern, withTime)}

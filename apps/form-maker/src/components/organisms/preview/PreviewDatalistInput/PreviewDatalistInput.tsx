@@ -4,6 +4,7 @@ import type { PreviewDatalistInputProps } from './PreviewDatalistInput.types'
 // Id de useId y no del nombre: en un grupo repetible cada repeticion dibuja el mismo campo.
 export function PreviewDatalistInput({
   inputId,
+  errorAttributes,
   suggestions,
   value,
   placeholder,
@@ -18,6 +19,7 @@ export function PreviewDatalistInput({
     <>
       <input
         id={inputId}
+        {...errorAttributes}
         type="text"
         list={listId}
         autoComplete="off"

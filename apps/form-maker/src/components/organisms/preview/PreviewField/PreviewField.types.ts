@@ -9,5 +9,7 @@ export interface PreviewFieldProps {
   externalLabel: string | undefined
   linkedTooltip: ExportedTooltip | undefined
   error: string | undefined
+  // La repeticion del grupo, si el campo esta en uno: hace unicos sus ids.
+  itemIndex?: number
   onChange: (value: unknown) => void
 }

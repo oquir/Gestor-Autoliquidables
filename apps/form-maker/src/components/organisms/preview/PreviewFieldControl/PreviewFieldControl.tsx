@@ -36,6 +36,8 @@ import { toggleInList, toInputValue, toSelectedList } from './PreviewFieldContro
 
 export function PreviewFieldControl({
   field,
+  ids,
+  errorAttributes,
   value,
   disabled,
   invalid,
@@ -45,7 +47,7 @@ export function PreviewFieldControl({
 }: PreviewFieldControlProps) {
   const controlClasses = `${CONTROL_BASE_CLASSES} ${invalid ? CONTROL_INVALID_CLASSES : CONTROL_IDLE_CLASSES}`
   const options: CatalogOption[] = catalogOptions(field, scopeValues, catalogBank)
-  const inputId = `preview-${field.name}`
+  const inputId: string = ids.input
   const placeholder: string | undefined = placeholderOf(field)
 
   switch (field.type) {
@@ -59,6 +61,7 @@ export function PreviewFieldControl({
       return (
         <textarea
           id={inputId}
+          {...errorAttributes}
           rows={3}
           maxLength={maxLengthOf(field)}
           placeholder={placeholder}
@@ -81,6 +84,7 @@ export function PreviewFieldControl({
           value={value}
           disabled={disabled}
           inputId={inputId}
+          errorAttributes={errorAttributes}
           className={className}
           onChange={onChange}
         />
@@ -101,6 +105,7 @@ export function PreviewFieldControl({
       return (
         <PreviewDatalistInput
           inputId={inputId}
+          errorAttributes={errorAttributes}
           suggestions={field.suggestions ?? []}
           value={toInputValue(value)}
           placeholder={placeholder}
@@ -118,6 +123,7 @@ export function PreviewFieldControl({
       return (
         <input
           id={inputId}
+          {...errorAttributes}
           type={field.type}
           autoComplete="off"
           maxLength={maxLengthOf(field)}
@@ -135,6 +141,7 @@ export function PreviewFieldControl({
       return isDateRangeField(field) ? (
         <PreviewDateRangeInput
           label={field.label}
+          errorAttributes={errorAttributes}
           value={value}
           disabled={disabled}
           inputId={inputId}
@@ -147,6 +154,7 @@ export function PreviewFieldControl({
       ) : (
         <PreviewDateInput
           id={inputId}
+          errorAttributes={errorAttributes}
           format={dateFormatOf(field)}
           withTime={includesTime(field)}
           value={toInputValue(value)}
@@ -161,6 +169,8 @@ export function PreviewFieldControl({
       return (
         <label className={OPTION_ROW_CLASSES}>
           <input
+            id={inputId}
+            {...errorAttributes}
             type="checkbox"
             disabled={disabled}
             checked={Boolean(value)}
@@ -175,6 +185,7 @@ export function PreviewFieldControl({
       return (
         <input
           id={inputId}
+          {...errorAttributes}
           type="file"
           disabled={disabled}
           accept={field.fileConfig?.acceptedFormats.join(',')}
@@ -189,6 +200,7 @@ export function PreviewFieldControl({
       return (
         <PreviewSearchSelect
           inputId={inputId}
+          errorAttributes={errorAttributes}
           label={field.label}
           options={options}
           value={value}
@@ -204,6 +216,7 @@ export function PreviewFieldControl({
       return (
         <select
           id={inputId}
+          {...errorAttributes}
           disabled={disabled}
           value={toInputValue(value)}
           onChange={(event) => onChange(event.target.value)}
@@ -220,12 +233,18 @@ export function PreviewFieldControl({
 
     case 'toggle_group':
       return (
-        <div className={TOGGLE_GROUP_CLASSES}>
+        <div
+          role="group"
+          aria-labelledby={ids.label}
+          {...errorAttributes}
+          className={TOGGLE_GROUP_CLASSES}
+        >
           {options.map((option) => (
             <button
               key={option.id}
               type="button"
               disabled={disabled}
+              aria-pressed={toInputValue(value) === option.id}
               onClick={() => onChange(toInputValue(value) === option.id ? '' : option.id)}
               className={`${CHIP_BASE_CLASSES} ${
                 toInputValue(value) === option.id ? CHIP_ACTIVE_CLASSES : CHIP_IDLE_CLASSES
@@ -240,13 +259,16 @@ export function PreviewFieldControl({
     case 'radio_group':
       return (
         <div
+          role="radiogroup"
+          aria-labelledby={ids.label}
+          {...errorAttributes}
           className={showsOptionsInline(field) ? INLINE_OPTIONS_CLASSES : STACKED_OPTIONS_CLASSES}
         >
           {options.map((option) => (
             <label key={option.id} className={OPTION_ROW_CLASSES}>
               <input
                 type="radio"
-                name={field.name}
+                name={inputId}
                 disabled={disabled}
                 checked={toInputValue(value) === option.id}
                 onChange={() => onChange(option.id)}
@@ -263,6 +285,9 @@ export function PreviewFieldControl({
 
       return (
         <div
+          role="group"
+          aria-labelledby={ids.label}
+          {...errorAttributes}
           className={showsOptionsInline(field) ? INLINE_OPTIONS_CLASSES : STACKED_OPTIONS_CLASSES}
         >
           {options.map((option) => (
@@ -285,6 +310,7 @@ export function PreviewFieldControl({
       return (
         <input
           id={inputId}
+          {...errorAttributes}
           type="text"
           maxLength={maxLengthOf(field)}
           placeholder={placeholder}

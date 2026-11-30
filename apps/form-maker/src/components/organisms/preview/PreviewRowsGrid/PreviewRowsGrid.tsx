@@ -48,6 +48,7 @@ export function PreviewRowsGrid({
                         : undefined
                     }
                     error={preview.revealed[key] ? preview.errors[key] : undefined}
+                    itemIndex={itemIndex}
                     onChange={(value) => preview.setValue(field.name, value, groupId, itemIndex)}
                   />
                 )

@@ -482,6 +482,27 @@ Settled:
 - A missing tarifa shows a muted **"sin tarifa"**, gated by `fillsColumn(field, "tarifa")` so a municipios select stays silent.
 - Tarifa always reads `4X1000`, never `4‰` (per-mille misread as percent otherwise).
 
+### Accessibility (2026-11-30)
+
+The user asked for a WCAG 2.2 AA pass over the simulator; it is the replica of what taxpayers fill in `FrontAutoliquidable`, so **every rule below is the consumer's to copy too** (nothing here travels in the JSON). Audit: code review plus axe-core and keyboard checks in headless Edge over the factory ICA form, light and dark. Block A (what blocks a screen-reader or keyboard user) is built; B and C are still open (list at the end).
+
+Built (block A):
+
+1. **The intro modal is a real dialog**: `role="dialog"`, `aria-modal="true"`, `aria-labelledby` pointing at the step title (`PreviewStep` takes a `titleId`). While it shows, the step and the nav footer behind it are `inert`, so Tab and the screen reader can't reach them. The simulator's own header and results panel stay reachable: they are the prototype's chrome, not the form.
+2. **Errors are tied to their control**: the message gets an id and the control gets `aria-invalid="true"` + `aria-describedby` (`errorAttributes` in `PreviewField.utils`, spread on every control, the option groups included). Only while the error is on screen.
+3. **A blocked Siguiente/Continuar moves focus to the first error** in DOM order (`focusFirstError`: a control with `aria-invalid`, or a group's checks box, `data-preview-error`; an option group hands focus to its first enabled option). `advance`/`advanceIntro` now return a `PreviewAdvanceOutcome` with the count, and a polite `role="status"` line says "No se puede continuar: hay N errores por corregir." Errors revealed on blur are **not** announced on their own (they are read when the field gets focus): announcing each one as you tab would be noise.
+4. **Changing step moves focus to the new step's title** (`data-step-title`, `tabIndex={-1}`, no outline) and the status line says "Paso N de M" (or "Modal de entrada, paso N de M"). Also on opening the simulator: focus goes to the first title, inside the modal if it shows. The same text twice in a row alternates a non-breaking space so it is read again.
+5. **Option groups have a name**: `radio_group` is `role="radiogroup"`, `checkbox_group` and `toggle_group` are `role="group"`, all with `aria-labelledby` to the label (rendered as a `<span>` with an id, since there is no control for a `<label for>`; an external `label` field carries the same id, so it names the group too). `toggle_group` chips carry `aria-pressed`.
+6. **Required is said in words**: the red `*` is `aria-hidden` and the label carries a `sr-only` " (obligatorio)". A step with any visible required field shows "Los campos marcados con * son obligatorios." under its title (`hasRequiredField`, a group read on its first repetition). `aria-required` was not used, so as not to say it twice.
+7. **Ids are unique per repetition** (`previewFieldIds`: `preview-<name>` at the root, `preview-<name>-<n>` in a group's n-th repetition; field names are underscore slugs, so the dash can't clash). Before, every repetition's label pointed at the first one's input. Radios use that id as their `name`, so two repetitions no longer share one radio set. The single `checkbox` gets the id too, so the field label names it along with its own text.
+
+Checked in headless Edge after the change: the dialog and its title, Tab never reaching the form behind the modal, focus and count on a blocked step (intro and step 1), `aria-describedby` always pointing at an existing message, named groups, `aria-pressed`, no `label[for]` without a target, the required words and legend, focus on the title after closing the modal, and no repeated ids with three activities. axe reports only the open item 14.
+
+Still open:
+
+- **B**: `search_select` (focus doesn't return to the trigger, Tab leaves the panel, the chosen option is marked only by colour, the "N de M" count isn't announced); calculated fields are `disabled`, so the keyboard can't reach them to read the value (`readOnly` would); the ⓘ tooltip (content not tied to the button, Escape doesn't close it, 13 px target); the affixes (`$`, `X1000`, `kW`) aren't part of the field's name; the "Formulario válido" line is now announced through the status line, but the visible span itself isn't live.
+- **C**: `index.html` says `lang="en"` with Spanish content; no `<main>` landmark; `JsonCode`'s fold buttons (results panel, shared with the builder) have no name and are 16×20 px — the only critical axe finding left, and simulator-only.
+
 **Behind a `React.lazy` boundary** in `FormBuilder` — measured 872 kB → 762 kB initial + 117 kB on demand. What crosses is `mockCatalog.data.ts` + `preview/` tree — **not Zod** (`persistence.schema.ts`/`catalogBank.schema.ts` import it eagerly since `loadDraft` runs at startup; getting Zod out needs an async `loadDraft`, not done). Keep the boundary honest: any new eager import of `lib/mockCatalog/`, `lib/zodHydrate/`, or `components/organisms/preview/` from the builder side pulls the chunk back in.
 
 **Second, bigger lazy boundary**: `ScriptInput` lazy-loads `ScriptEditor` (CodeMirror, 457 kB/155 kB gzip) — only on Logic tab open. The plain-textarea fallback is the real pre-CodeMirror control, not a spinner.

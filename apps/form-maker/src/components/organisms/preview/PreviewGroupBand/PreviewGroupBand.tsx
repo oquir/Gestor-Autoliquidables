@@ -41,7 +41,12 @@ export function PreviewGroupBand({ groupId, rows, preview }: PreviewGroupBandPro
       </header>
 
       {checkErrors.length > 0 && (
-        <ul className="mb-3 flex list-none flex-col gap-1 rounded-md border border-danger-border bg-danger-surface p-2.5">
+        // Sin campo propio: si es el primer error del paso, el foco viene aca (PreviewForm).
+        <ul
+          tabIndex={-1}
+          data-preview-error
+          className="mb-3 flex list-none flex-col gap-1 rounded-md border border-danger-border bg-danger-surface p-2.5 focus:outline-none"
+        >
           {checkErrors.map((checkError) => (
             <li key={checkError.id} className="text-[11px] text-danger">
               {checkError.message}

@@ -1,6 +1,29 @@
 import type { CatalogBank } from './catalog'
 import type { PreviewState, RuntimeIssue, RuntimeModel, RuntimeSnapshot } from './formRuntime'
 
+// Ids de un campo del simulador. Unicos por repeticion de un grupo: con el nombre solo, la etiqueta
+// de cada repeticion apuntaba al campo de la primera.
+export interface PreviewFieldIds {
+  input: string
+  label: string
+  error: string
+}
+
+// Lo que liga un control con su error para el lector de pantalla. Vacio si el campo no tiene error
+// a la vista.
+export interface PreviewErrorAttributes {
+  'aria-invalid'?: true
+  'aria-describedby'?: string
+}
+
+// Lo que paso al pedir avanzar en el simulador. blocked lleva cuantas cosas del paso faltan por
+// corregir; closed es terminar el modal de entrada.
+export type PreviewAdvanceOutcome =
+  | { kind: 'moved' }
+  | { kind: 'submitted' }
+  | { kind: 'closed' }
+  | { kind: 'blocked'; errorCount: number }
+
 export interface FormPreviewApi {
   model: RuntimeModel
   // Hace las veces del endpoint de catalogos del consumidor.

@@ -1,4 +1,4 @@
-import type { ExportedStep } from '../../types'
+import type { ExportedStep, PreviewAdvanceOutcome } from '../../types'
 
 export interface UsePreviewNavigationResult {
   step: ExportedStep | undefined
@@ -14,8 +14,9 @@ export interface UsePreviewNavigationResult {
   introNumber: number
   introCount: number
   isLastIntroStep: boolean
-  advance: () => void
+  // Devuelven que paso para que la vista mueva el foco y lo anuncie al lector de pantalla.
+  advance: () => PreviewAdvanceOutcome
   goBack: () => void
-  advanceIntro: () => void
+  advanceIntro: () => PreviewAdvanceOutcome
   restart: () => void
 }

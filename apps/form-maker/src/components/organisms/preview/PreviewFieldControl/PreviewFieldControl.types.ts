@@ -1,9 +1,14 @@
 import type { CatalogBank } from '../../../../types'
 import type { ExportedField } from '../../../../types'
+import type { PreviewErrorAttributes, PreviewFieldIds } from '../../../../types'
 import type { RuntimeValues } from '../../../../types'
 
 export interface PreviewFieldControlProps {
   field: ExportedField
+  // Los arma PreviewField: unicos por repeticion del grupo.
+  ids: PreviewFieldIds
+  // aria-invalid y aria-describedby hacia el mensaje de error; vacio sin error a la vista.
+  errorAttributes: PreviewErrorAttributes
   value: unknown
   disabled: boolean
   invalid: boolean

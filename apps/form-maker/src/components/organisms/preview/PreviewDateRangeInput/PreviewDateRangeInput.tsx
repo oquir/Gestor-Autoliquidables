@@ -11,6 +11,7 @@ import type { PreviewDateRangeInputProps } from './PreviewDateRangeInput.types'
 
 export function PreviewDateRangeInput({
   label,
+  errorAttributes,
   value,
   disabled,
   inputId,
@@ -33,6 +34,7 @@ export function PreviewDateRangeInput({
         <PreviewDateInput
           id={inputId}
           ariaLabel={`${label}: desde`}
+          errorAttributes={errorAttributes}
           format={format}
           withTime={withTime}
           value={range.desde}
@@ -47,6 +49,7 @@ export function PreviewDateRangeInput({
         <span className={END_CAPTION_CLASSES}>Hasta</span>
         <PreviewDateInput
           ariaLabel={`${label}: hasta`}
+          errorAttributes={errorAttributes}
           format={format}
           withTime={withTime}
           value={range.hasta}

@@ -1,8 +1,11 @@
 import type { DateFormatId } from '../../../../types/fieldDate'
+import type { PreviewErrorAttributes } from '../../../../types'
 
 export interface PreviewDateInputProps {
   id?: string
   ariaLabel?: string
+  // aria-invalid y aria-describedby hacia el error; vacio sin error a la vista.
+  errorAttributes: PreviewErrorAttributes
   // Sin formato, el input del navegador; con formato, texto con mascara y calendario aparte.
   format: DateFormatId | undefined
   withTime: boolean
