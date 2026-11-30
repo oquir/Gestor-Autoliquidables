@@ -5,6 +5,7 @@ import { FormBuilder } from './components/organisms'
 import { SetupWizardModal } from './components/organisms'
 import { useAutosave } from './hooks'
 import { useDraftRecovery } from './hooks'
+import { useLocalDbBoot } from './hooks'
 import { useKeyboardShortcuts } from './hooks'
 import { usePerformanceClass } from './hooks'
 import { useThemeClass } from './hooks'
@@ -13,7 +14,8 @@ import type { DraftRecovery } from './types'
 
 function App() {
   const isSetupComplete = useFormStore((state) => state.setupConfig.isComplete)
-  const draftRecovery: DraftRecovery = useDraftRecovery()
+  const isStorageReady: boolean = useLocalDbBoot()
+  const draftRecovery: DraftRecovery = useDraftRecovery(isStorageReady)
 
   useThemeClass()
   usePerformanceClass()

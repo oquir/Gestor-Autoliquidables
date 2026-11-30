@@ -1,10 +1,12 @@
+import { MAX_DATES_KEY } from '../../constants/storageKeys'
+import type { LocalWriteResult } from '../../types/localDb'
 import type {
   FechasMaximasPresentacion,
   MaxDatesParseResult,
   StoredMaxDates,
 } from '../../types/maxDates'
+import { readLocal, writeLocal } from '../localDb'
 import { generarFechasPorDefecto } from '../maxDates/maxDates'
-import { MAX_DATES_KEY } from './maxDatesBank.constants'
 import { fechasMaximasSchema, storedMaxDatesSchema } from './maxDatesBank.schema'
 import { candidateObjects, primeraReglaPorAnio } from './maxDatesBank.utils'
 
@@ -13,21 +15,18 @@ import { candidateObjects, primeraReglaPorAnio } from './maxDatesBank.utils'
 
 const VACIO: StoredMaxDates = { source: 'default', custom: null }
 
+// Sincrono, del espejo de lib/localDb: el almacenamiento tiene que haber arrancado.
 export function loadMaxDates(): StoredMaxDates {
-  const raw: string | null = localStorage.getItem(MAX_DATES_KEY)
-  if (!raw) return VACIO
+  const stored: unknown = readLocal(MAX_DATES_KEY)
+  if (stored === undefined) return VACIO
 
-  try {
-    const parsed = storedMaxDatesSchema.safeParse(JSON.parse(raw))
+  const parsed = storedMaxDatesSchema.safeParse(stored)
 
-    return parsed.success ? parsed.data : VACIO
-  } catch {
-    return VACIO
-  }
+  return parsed.success ? parsed.data : VACIO
 }
 
-export function saveMaxDates(stored: StoredMaxDates): void {
-  localStorage.setItem(MAX_DATES_KEY, JSON.stringify(stored))
+export function saveMaxDates(stored: StoredMaxDates): Promise<LocalWriteResult> {
+  return writeLocal(MAX_DATES_KEY, stored)
 }
 
 // Una tabla en "default", o cargada pero sin ningun ano, se comporta como si no estuviera.

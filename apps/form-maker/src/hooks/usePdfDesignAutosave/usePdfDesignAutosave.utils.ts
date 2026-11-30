@@ -16,12 +16,17 @@ export function startPdfAutosave(store: StoreApi<PdfDesignState>, delayMs: numbe
     timer = null
     if (pending === null) return
 
-    const result: PdfSaveResult = savePdfDesign(pending.design, new Date(), pending.version)
-    pending = null
-    if (!reportStatus) return
+    // Asincrono: lo pendiente se limpia en el acto (un cambio nuevo arma otro guardado) y el estado se
+    // reporta cuando el navegador confirma. El almacenamiento ya ve el diseno nuevo desde que se pide.
+    void savePdfDesign(pending.design, new Date(), pending.version).then(
+      (result: PdfSaveResult) => {
+        if (!reportStatus) return
 
-    if (result.ok) store.getState().markSaved(result.savedAt)
-    else store.getState().setSaveError(result.error)
+        if (result.ok) store.getState().markSaved(result.savedAt)
+        else store.getState().setSaveError(result.error)
+      },
+    )
+    pending = null
   }
 
   const unsubscribe = store.subscribe((state, previous) => {

@@ -3,11 +3,13 @@ import type { FechasMaximasPresentacion, MaxDatesSource, StoredMaxDates } from '
 import type { StoredValores, ValorAnual, ValoresSource } from './valores'
 
 // Bancos del simulador (catalogos, fechas maximas, UVT/SMMLV). Fuera del borrador y del export, cada
-// uno en su clave de localStorage, compartidos entre formularios.
+// uno en su clave del almacenamiento local (lib/localDb), compartidos entre formularios.
 export interface BanksSlice {
   catalogBank: CatalogBank
   maxDates: StoredMaxDates
   valores: StoredValores
+  // El store nace vacio, antes de que el almacenamiento arranque: esto lo llena con lo guardado.
+  hydrateBanks: () => void
   setCatalogEntries: (catalogId: string, entries: CatalogEntry[]) => void
   setCatalogSource: (catalogId: string, source: CatalogSource) => void
   clearCatalogEntries: (catalogId: string) => void

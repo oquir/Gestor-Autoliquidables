@@ -1,11 +1,13 @@
+import { VALORES_KEY } from '../../constants/storageKeys'
 import { VALORES_POR_DEFECTO } from '../../constants/valoresAnuales'
+import type { LocalWriteResult } from '../../types/localDb'
 import type {
   StoredValores,
   ValorAnual,
   ValoresParseKeys,
   ValoresParseResult,
 } from '../../types/valores'
-import { VALORES_KEY } from './valoresBank.constants'
+import { readLocal, writeLocal } from '../localDb'
 import { storedValoresSchema, valorAnualSchema } from './valoresBank.schema'
 import { findArray, leerNumero } from './valoresBank.utils'
 
@@ -14,21 +16,18 @@ import { findArray, leerNumero } from './valoresBank.utils'
 
 const VACIO: StoredValores = { source: 'default', custom: null }
 
+// Sincrono, del espejo de lib/localDb: el almacenamiento tiene que haber arrancado.
 export function loadValores(): StoredValores {
-  const raw: string | null = localStorage.getItem(VALORES_KEY)
-  if (!raw) return VACIO
+  const stored: unknown = readLocal(VALORES_KEY)
+  if (stored === undefined) return VACIO
 
-  try {
-    const parsed = storedValoresSchema.safeParse(JSON.parse(raw))
+  const parsed = storedValoresSchema.safeParse(stored)
 
-    return parsed.success ? parsed.data : VACIO
-  } catch {
-    return VACIO
-  }
+  return parsed.success ? parsed.data : VACIO
 }
 
-export function saveValores(stored: StoredValores): void {
-  localStorage.setItem(VALORES_KEY, JSON.stringify(stored))
+export function saveValores(stored: StoredValores): Promise<LocalWriteResult> {
+  return writeLocal(VALORES_KEY, stored)
 }
 
 // Una tabla en "default", o cargada pero sin ninguna fila, se comporta como si no estuviera.

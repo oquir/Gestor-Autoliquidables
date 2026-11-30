@@ -253,7 +253,7 @@ export interface PdfDesign {
   sheets: PdfSheet[]
 }
 
-// Una llave de localStorage por impuesto. version: la N de <impuesto>_v<N>.html publicada o
+// Una llave del almacenamiento local por impuesto. version: la N de <impuesto>_v<N>.html publicada o
 // abierta; ausente si nunca se publico.
 export interface StoredPdfDesign {
   schemaVersion: number

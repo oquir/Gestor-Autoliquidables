@@ -1,3 +1,4 @@
+import { CATALOG_BANK_KEY } from '../../constants/storageKeys'
 import type {
   CatalogBank,
   CatalogEntry,
@@ -5,25 +6,23 @@ import type {
   CatalogPasteKeys,
   StoredCatalog,
 } from '../../types/catalog'
-import { CATALOG_BANK_KEY } from './catalogBank.constants'
+import type { LocalWriteResult } from '../../types/localDb'
+import { readLocal, writeLocal } from '../localDb'
 import { catalogBankSchema } from './catalogBank.schema'
 import { findArray, readKey } from './catalogBank.utils'
 
+// Sincrono, del espejo de lib/localDb: el almacenamiento tiene que haber arrancado.
 export function loadCatalogBank(): CatalogBank {
-  const raw: string | null = localStorage.getItem(CATALOG_BANK_KEY)
-  if (!raw) return {}
+  const stored: unknown = readLocal(CATALOG_BANK_KEY)
+  if (stored === undefined) return {}
 
-  try {
-    const parsed = catalogBankSchema.safeParse(JSON.parse(raw))
+  const parsed = catalogBankSchema.safeParse(stored)
 
-    return parsed.success ? parsed.data : {}
-  } catch {
-    return {}
-  }
+  return parsed.success ? parsed.data : {}
 }
 
-export function saveCatalogBank(bank: CatalogBank): void {
-  localStorage.setItem(CATALOG_BANK_KEY, JSON.stringify(bank))
+export function saveCatalogBank(bank: CatalogBank): Promise<LocalWriteResult> {
+  return writeLocal(CATALOG_BANK_KEY, bank)
 }
 
 // Un catalogo en "default", o cargado pero vacio, se comporta como si no estuviera.

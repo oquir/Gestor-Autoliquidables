@@ -1,20 +1,20 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { CATALOG_BANK_KEY } from '../../src/lib/catalogBank/catalogBank.constants'
-import { MAX_DATES_KEY } from '../../src/lib/maxDatesBank/maxDatesBank.constants'
-import { VALORES_KEY } from '../../src/lib/valoresBank/valoresBank.constants'
+import { CATALOG_BANK_KEY, MAX_DATES_KEY, VALORES_KEY } from '../../src/constants/storageKeys'
 import type { FechasMaximasPresentacion, FormState } from '../../src/types'
-import { installMemoryStorage, type MemoryStorage } from '../helpers/memoryStorage'
+import type { LocalBackend } from '../../src/types/localDb'
 
-// Los tres bancos del simulador viven en el mismo store y guardan cada cambio en localStorage: un
-// banco sobrevive a descartar el borrador.
-const storage: MemoryStorage = installMemoryStorage()
-storage.setItem(
-  CATALOG_BANK_KEY,
-  JSON.stringify({ tipos: { source: 'custom', entries: [{ id: '1', label: 'Guardado' }] } }),
-)
-// Modulo nuevo: sin aislamiento entre archivos (isolate: false) el store ya cargado no relee el
-// localStorage de esta prueba.
+// Los tres bancos del simulador viven en el mismo store y guardan cada cambio en el almacenamiento
+// local: un banco sobrevive a descartar el borrador. El store nace vacio y hydrateBanks lo llena
+// cuando el almacenamiento arranco.
+// Modulo nuevo: sin aislamiento entre archivos (isolate: false) el store ya cargado compartiria el
+// espejo de otra prueba. El arnes y lib/localDb se importan despues, de la misma tanda de modulos
+// que el store: si no, serian otra instancia con otro espejo.
 vi.resetModules()
+const { bootMemoryDb } = await import('../helpers/localDbHarness')
+const { readLocal } = await import('../../src/lib/localDb/localDb')
+await bootMemoryDb({
+  [CATALOG_BANK_KEY]: { tipos: { source: 'custom', entries: [{ id: '1', label: 'Guardado' }] } },
+})
 const { useFormStore } = await import('../../src/store/formStore')
 
 const INITIAL: FormState = useFormStore.getState()
@@ -23,8 +23,14 @@ function state(): FormState {
   return useFormStore.getState()
 }
 
+// Lo guardado, sincrono: el espejo cambia al pedir el guardado.
 function stored(key: string): unknown {
-  return JSON.parse(storage.getItem(key) ?? 'null')
+  return readLocal(key)
+}
+
+// Deja que las escrituras pendientes lleguen al backend.
+async function settle(): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, 0))
 }
 
 const FECHAS: FechasMaximasPresentacion = {
@@ -34,8 +40,9 @@ const FECHAS: FechasMaximasPresentacion = {
   autoretencionIca: [],
 }
 
-afterAll(() => {
-  vi.unstubAllGlobals()
+afterAll(async () => {
+  const { closeLocalDb } = await import('../../src/lib/localDb/localDb')
+  closeLocalDb()
 })
 
 beforeEach(() => {
@@ -43,10 +50,37 @@ beforeEach(() => {
 })
 
 describe('bancos del simulador', () => {
-  it('al crear el store se leen de localStorage', () => {
-    expect(INITIAL.catalogBank).toEqual({
+  it('el store nace vacío y hydrateBanks lee lo guardado, sin paso de historial', () => {
+    expect(INITIAL.catalogBank).toEqual({})
+    expect(INITIAL.maxDates).toEqual({ source: 'default', custom: null })
+
+    state().hydrateBanks()
+
+    expect(state().catalogBank).toEqual({
       tipos: { source: 'custom', entries: [{ id: '1', label: 'Guardado' }] },
     })
+    expect(useFormStore.temporal.getState().pastStates).toHaveLength(0)
+  })
+
+  it('cada cambio llega también al backend', async () => {
+    const backend: LocalBackend = await bootMemoryDb()
+
+    state().setCatalogEntries('municipios', [{ id: '5', label: 'Medellín' }])
+    await settle()
+
+    expect((await backend.getAll()).get(CATALOG_BANK_KEY)).toEqual(state().catalogBank)
+  })
+
+  it('con el almacenamiento lleno el cambio vale en la sesión', async () => {
+    const failing: LocalBackend = await bootMemoryDb({}, 5)
+
+    state().setCatalogEntries('municipios', [{ id: '5', label: 'Medellín' }])
+    await settle()
+
+    expect(state().catalogBank.municipios.entries).toHaveLength(1)
+    expect((await failing.getAll()).has(CATALOG_BANK_KEY)).toBe(false)
+    // Los demas casos, con un almacenamiento que si guarda.
+    await bootMemoryDb()
   })
 
   it('cargar un catálogo lo deja en uso y lo guarda', () => {

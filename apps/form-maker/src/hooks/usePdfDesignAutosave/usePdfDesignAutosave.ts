@@ -23,7 +23,7 @@ export function usePdfDesignAutosave(): () => void {
     }
   }, [])
 
-  // flush sin nada pendiente no escribe: ocultar la pagina sin cambios no toca el localStorage.
+  // flush sin nada pendiente no escribe: ocultar la pagina sin cambios no toca el almacenamiento.
   usePageHide(() => autosave.current?.flush())
 
   return useCallback((): void => autosave.current?.flush(), [])

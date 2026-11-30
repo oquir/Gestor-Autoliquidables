@@ -1,5 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { PDF_ZOOM_MAX, PDF_ZOOM_MIN } from '../../src/constants/pdfDesign'
+import { closeLocalDb, writeLocal } from '../../src/lib/localDb/localDb'
 import {
   cleanPdfVariable,
   createPdfComponent,
@@ -37,7 +38,7 @@ import { migratePdfDesign } from '../../src/lib/pdfDesignBank/pdfDesignBank.migr
 import { sanitizePdfHtml } from '../../src/lib/pdfHtml/pdfHtml'
 import { factoryPdfDesign, hasFactoryPdfDesign } from '../../src/lib/pdfTemplates/pdfTemplates'
 import type { PdfComponentContext, PdfDesign, PdfTable } from '../../src/types'
-import { installMemoryStorage, type MemoryStorage } from '../helpers/memoryStorage'
+import { bootMemoryDb } from '../helpers/localDbHarness'
 
 const FILE: PdfComponentContext = {
   mode: 'file',
@@ -291,19 +292,17 @@ describe('plantillas de fábrica', () => {
 })
 
 describe('guardado local del diseño', () => {
-  let storage: MemoryStorage
-
-  beforeEach(() => {
-    storage = installMemoryStorage()
+  beforeEach(async () => {
+    await bootMemoryDb()
   })
 
   afterEach(() => {
-    vi.unstubAllGlobals()
+    closeLocalDb()
   })
 
-  it('se guarda por impuesto y se lee igual, con la versión publicada', () => {
+  it('se guarda por impuesto y se lee igual, con la versión publicada', async () => {
     const design: PdfDesign = createBlankDesign('industria_comercio')
-    const saved = savePdfDesign(design, new Date('2026-11-24T10:00:00Z'), 4)
+    const saved = await savePdfDesign(design, new Date('2026-11-24T10:00:00Z'), 4)
 
     expect(saved).toEqual({ ok: true, savedAt: '2026-11-24T10:00:00.000Z' })
     expect(loadPdfDesign('industria_comercio')).toEqual({
@@ -315,28 +314,34 @@ describe('guardado local del diseño', () => {
     expect(loadPdfDesign('autorretencion')).toBeNull()
   })
 
-  it('uno guardado bajo otro impuesto, roto o más nuevo no se lee', () => {
+  it('uno guardado bajo otro impuesto, roto o más nuevo no se lee', async () => {
     const design: PdfDesign = createBlankDesign('autorretencion')
-    storage.setItem(
-      pdfDesignKey('industria_comercio'),
-      JSON.stringify({ schemaVersion: 2, savedAt: 'x', design }),
-    )
+    await writeLocal(pdfDesignKey('industria_comercio'), { schemaVersion: 2, savedAt: 'x', design })
 
     expect(loadPdfDesign('industria_comercio')).toBeNull()
-    storage.setItem(pdfDesignKey('industria_comercio'), '{roto')
+    // Un texto suelto es lo que la copia deja de un JSON roto.
+    await writeLocal(pdfDesignKey('industria_comercio'), '{roto')
     expect(loadPdfDesign('industria_comercio')).toBeNull()
   })
 
-  it('con la cuota llena no lanza y dice por qué', () => {
-    storage.quotaBytes = 10
+  it('con la cuota llena no lanza y dice por qué', async () => {
+    await bootMemoryDb({}, 10)
 
-    expect(savePdfDesign(createBlankDesign('industria_comercio'))).toEqual({
+    expect(await savePdfDesign(createBlankDesign('industria_comercio'))).toEqual({
       ok: false,
       error: QUOTA_MESSAGE,
     })
   })
 
-  it('un diseño v1 (una tabla por hoja) se migra a bloques y se lee', () => {
+  it('la lectura ve el diseño en el acto, antes de que el navegador confirme', async () => {
+    const design: PdfDesign = createBlankDesign('industria_comercio')
+    const pending = savePdfDesign(design, new Date('2026-11-24T10:00:00Z'), 2)
+
+    expect(loadPdfDesign('industria_comercio')?.version).toBe(2)
+    await pending
+  })
+
+  it('un diseño v1 (una tabla por hoja) se migra a bloques y se lee', async () => {
     const v1 = {
       schemaVersion: 1,
       savedAt: '2026-01-01T00:00:00.000Z',
@@ -358,7 +363,7 @@ describe('guardado local del diseño', () => {
         ],
       },
     }
-    storage.setItem(pdfDesignKey('industria_comercio'), JSON.stringify(v1))
+    await writeLocal(pdfDesignKey('industria_comercio'), v1)
 
     const loaded = loadPdfDesign('industria_comercio')
     const block = loaded?.design.sheets[0].blocks[0]

@@ -6,8 +6,8 @@ import { CrashPanel } from '../../molecules'
 import { BACKUP_LABEL, BUTTON_CLASSES } from './AppCrashScreen.constants'
 import type { AppCrashScreenProps, BackupStatus } from './AppCrashScreen.types'
 
-// Ofrece descargar lo no guardado antes de recargar. No escribe localStorage a proposito: un estado
-// roto pisaria el ultimo borrador bueno.
+// Ofrece descargar lo no guardado antes de recargar. No escribe el almacenamiento local a
+// proposito: un estado roto pisaria el ultimo borrador bueno.
 export function AppCrashScreen({ message }: AppCrashScreenProps) {
   const [backup, setBackup] = useState<BackupStatus>('idle')
   const hasProject: boolean = useFormStore.getState().setupConfig.isComplete

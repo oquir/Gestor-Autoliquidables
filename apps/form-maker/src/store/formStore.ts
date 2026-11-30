@@ -49,13 +49,8 @@ import type { BurstGate, HistoryPastState, HistorySnapshot } from '../types/hist
 import type { CanvasTarget, FieldPlacement } from '../types/placement'
 import type { StateSlice } from '../types/store'
 import { createBanksSlice } from './banksSlice'
-import {
-  NO_GROUPS,
-  NO_ROWS,
-  NO_SELECTION,
-  PERFORMANCE_STORAGE_KEY,
-  THEME_STORAGE_KEY,
-} from './formStore.constants'
+import { PERFORMANCE_STORAGE_KEY, THEME_STORAGE_KEY } from '../constants/storageKeys'
+import { NO_GROUPS, NO_ROWS, NO_SELECTION } from './formStore.constants'
 import {
   allFieldNames,
   allRows,

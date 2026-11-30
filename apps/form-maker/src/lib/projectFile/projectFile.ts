@@ -12,7 +12,7 @@ import {
 } from './projectFile.constants'
 
 // Reabrir un export: el proyecto sale de builderDraft; formSchema se ignora (compilado y con
-// perdidas). Entrada no confiable: mismas migraciones y esquema que localStorage. Los scripts no se
+// perdidas). Entrada no confiable: mismas migraciones y esquema que el almacenamiento local. Los scripts no se
 // pueden sanear.
 
 export function readProjectFile(text: string): ProjectFileLoad {

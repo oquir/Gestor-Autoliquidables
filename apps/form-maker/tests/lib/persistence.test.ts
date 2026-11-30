@@ -1,7 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { INDUSTRIA_COMERCIO_INTRO_STEPS } from '../../src/constants/baseTemplate'
 import { buildInitialFormSteps, buildInitialIntroSteps } from '../../src/store/formStore.utils'
-import { installMemoryStorage, type MemoryStorage } from '../helpers/memoryStorage'
+import { DRAFT_KEY } from '../../src/constants/storageKeys'
+import { closeLocalDb, writeLocal } from '../../src/lib/localDb/localDb'
+import type { LocalBackend } from '../../src/types/localDb'
+import { bootMemoryDb } from '../helpers/localDbHarness'
 import type { CanvasField, DraftLoad, DraftPayload, FormStep } from '../../src/types'
 import {
   buildDraftPayload,
@@ -12,7 +15,6 @@ import {
   saveDraft,
 } from '../../src/lib/persistence/persistence'
 import {
-  DRAFT_KEY,
   DRAFT_QUOTA_MESSAGE,
   DRAFT_SAVE_FAILED_MESSAGE,
   DRAFT_SCHEMA_VERSION,
@@ -402,14 +404,14 @@ describe('el ICA de fábrica', () => {
 })
 
 describe('saveDraft y loadDraft', () => {
-  let storage: MemoryStorage
+  let backend: LocalBackend
 
-  beforeEach(() => {
-    storage = installMemoryStorage()
+  beforeEach(async () => {
+    backend = await bootMemoryDb()
   })
 
   afterEach(() => {
-    vi.unstubAllGlobals()
+    closeLocalDb()
   })
 
   const minimal = {
@@ -424,40 +426,47 @@ describe('saveDraft y loadDraft', () => {
     },
   }
 
-  it('sin borrador, vacío; con uno, lo devuelve', () => {
+  it('sin borrador, vacío; con uno, lo devuelve', async () => {
     expect(loadDraft()).toEqual({ status: 'empty' })
 
-    expect(saveDraft(minimal)).toEqual({ ok: true })
+    expect(await saveDraft(minimal)).toEqual({ ok: true })
     const load: DraftLoad = loadDraft()
 
     expect(load.status).toBe('ok')
     if (load.status === 'ok') expect(load.draft.formSteps[0].title).toBe('Paso 1')
   })
 
-  it('un JSON roto en localStorage es inválido, no una excepción', () => {
-    storage.setItem(DRAFT_KEY, '{ esto no es json')
+  it('un JSON roto (un texto suelto, como lo deja la copia) es inválido, no una excepción', async () => {
+    await writeLocal(DRAFT_KEY, '{ esto no es json')
 
     expect(loadDraft()).toEqual({ status: 'invalid' })
   })
 
-  it('con el almacenamiento lleno devuelve el error de cuota y no lanza', () => {
-    storage.quotaBytes = 10
+  it('con el almacenamiento lleno devuelve el error de cuota y no lanza', async () => {
+    await bootMemoryDb({}, 10)
 
-    expect(saveDraft(minimal)).toEqual({ ok: false, error: DRAFT_QUOTA_MESSAGE })
+    expect(await saveDraft(minimal)).toEqual({ ok: false, error: DRAFT_QUOTA_MESSAGE })
   })
 
-  it('otro error del navegador da el mensaje general', () => {
-    storage.setItem = () => {
-      throw new Error('SecurityError')
-    }
+  it('otro error del navegador da el mensaje general', async () => {
+    backend.put = () => Promise.reject(new Error('SecurityError'))
 
-    expect(saveDraft(minimal)).toEqual({ ok: false, error: DRAFT_SAVE_FAILED_MESSAGE })
+    expect(await saveDraft(minimal)).toEqual({ ok: false, error: DRAFT_SAVE_FAILED_MESSAGE })
   })
 
-  it('clearDraft lo borra', () => {
-    saveDraft(minimal)
+  it('la lectura ve el borrador en el acto, antes de que el navegador confirme', async () => {
+    const pending = saveDraft(minimal)
+
+    expect(loadDraft().status).toBe('ok')
+    await pending
+  })
+
+  it('clearDraft lo borra, también del almacenamiento', async () => {
+    await saveDraft(minimal)
     clearDraft()
 
     expect(loadDraft()).toEqual({ status: 'empty' })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect((await backend.getAll()).has(DRAFT_KEY)).toBe(false)
   })
 })

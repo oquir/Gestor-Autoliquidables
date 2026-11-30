@@ -1,3 +1,4 @@
+import { PDF_DESIGN_KEY_PREFIX } from '../../constants/storageKeys'
 import type {
   PdfClass,
   PdfComponent,
@@ -6,8 +7,9 @@ import type {
   PdfTaxType,
   StoredPdfDesign,
 } from '../../types'
+import type { LocalWriteResult } from '../../types/localDb'
+import { readLocal, writeLocal } from '../localDb'
 import {
-  PDF_DESIGN_KEY_PREFIX,
   PDF_DESIGN_SCHEMA_VERSION,
   QUOTA_MESSAGE,
   SAVE_FAILED_MESSAGE,
@@ -20,26 +22,22 @@ import {
   storedPdfDesignSchema,
 } from './pdfDesignBank.schema'
 
-// Guardado local del diseno, una llave por impuesto: es la copia de trabajo; lo publicado es el
-// .html. Ni persistence ni exportForm lo nombran. Fuera de lib/index.ts.
+// Guardado local del diseno (lib/localDb), una llave por impuesto: es la copia de trabajo; lo
+// publicado es el .html. Ni persistence ni exportForm lo nombran. Fuera de lib/index.ts.
 
 export function pdfDesignKey(taxType: PdfTaxType): string {
   return `${PDF_DESIGN_KEY_PREFIX}${taxType}`
 }
 
-// null si no hay nada o no se puede leer: el disenador empieza en blanco.
+// null si no hay nada o no se puede leer: el disenador empieza en blanco. Sincrono, del espejo: el
+// almacenamiento tiene que haber arrancado.
 export function loadPdfDesign(taxType: PdfTaxType): StoredPdfDesign | null {
-  let raw: string | null
-  try {
-    raw = localStorage.getItem(pdfDesignKey(taxType))
-  } catch {
-    return null
-  }
-  if (!raw) return null
+  const raw: unknown = readLocal(pdfDesignKey(taxType))
+  if (raw === undefined) return null
 
   try {
     // Migrar antes de validar: al reves, se descartaria justo lo que la migracion puede salvar.
-    const migrated: unknown = migratePdfDesign(JSON.parse(raw), PDF_DESIGN_SCHEMA_VERSION)
+    const migrated: unknown = migratePdfDesign(raw, PDF_DESIGN_SCHEMA_VERSION)
     const parsed = storedPdfDesignSchema.safeParse(migrated)
     if (!parsed.success) return null
     if (parsed.data.schemaVersion !== PDF_DESIGN_SCHEMA_VERSION) return null
@@ -73,21 +71,19 @@ export function parsePdfComponent(value: unknown): PdfComponent | null {
   return parsed.success ? parsed.data : null
 }
 
-// Nunca lanza: corre en un temporizador. El caso real es el cupo lleno por los base64.
-export function savePdfDesign(
+// Nunca lanza: corre en un temporizador. El caso real es el cupo lleno por los base64. Asincrono: la
+// lectura (loadPdfDesign) ya ve el diseno, pero el resultado llega cuando el navegador confirma.
+export async function savePdfDesign(
   design: PdfDesign,
   now: Date = new Date(),
   version: number | null = null,
-): PdfSaveResult {
+): Promise<PdfSaveResult> {
   const savedAt: string = now.toISOString()
   const stored: StoredPdfDesign = { schemaVersion: PDF_DESIGN_SCHEMA_VERSION, savedAt, design }
   if (version !== null) stored.version = version
 
-  try {
-    localStorage.setItem(pdfDesignKey(design.taxType), JSON.stringify(stored))
-    return { ok: true, savedAt }
-  } catch (error) {
-    const isQuota: boolean = error instanceof DOMException && error.name === 'QuotaExceededError'
-    return { ok: false, error: isQuota ? QUOTA_MESSAGE : SAVE_FAILED_MESSAGE }
-  }
+  const result: LocalWriteResult = await writeLocal(pdfDesignKey(design.taxType), stored)
+  if (result.ok) return { ok: true, savedAt }
+
+  return { ok: false, error: result.reason === 'quota' ? QUOTA_MESSAGE : SAVE_FAILED_MESSAGE }
 }

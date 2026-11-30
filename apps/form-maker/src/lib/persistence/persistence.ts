@@ -1,8 +1,15 @@
-import type { DraftLoad, DraftPayload, DraftSaveResult, FieldRename } from '../../types'
+import { DRAFT_KEY } from '../../constants/storageKeys'
+import type {
+  DraftLoad,
+  DraftPayload,
+  DraftSaveResult,
+  FieldRename,
+  LocalWriteResult,
+} from '../../types'
 import { migrateFieldNames } from '../fieldName'
+import { readLocal, removeLocal, writeLocal } from '../localDb'
 import { migrateRows } from '../rowLayout'
 import {
-  DRAFT_KEY,
   DRAFT_QUOTA_MESSAGE,
   DRAFT_SAVE_FAILED_MESSAGE,
   DRAFT_SCHEMA_VERSION,
@@ -11,9 +18,9 @@ import { migrateDraft } from './persistence.migrations'
 import { draftPayloadSchema } from './persistence.schema'
 import type { LooseDraft } from './persistence.types'
 
-// Borrador en localStorage con version: se migra antes de validar y, si no valida, se pierde entero
-// (mejor que un store a medias). Viaja tambien en el export (builderDraft): lib/projectFile usa
-// estas piezas.
+// Borrador en el almacenamiento local (lib/localDb) con version: se migra antes de validar y, si no
+// valida, se pierde entero (mejor que un store a medias). Viaja tambien en el export
+// (builderDraft): lib/projectFile usa estas piezas.
 
 export function buildDraftPayload(
   payload: Omit<DraftPayload, 'savedAt' | 'schemaVersion'>,
@@ -26,35 +33,31 @@ export function buildDraftPayload(
 }
 
 // No lanza, como savePdfDesign: con el almacenamiento lleno el error salia del intervalo o del clic
-// y nadie se enteraba.
-export function saveDraft(
+// y nadie se enteraba. Asincrono: la lectura (loadDraft) ve el borrador en el acto, pero el
+// resultado llega cuando el navegador confirma.
+export async function saveDraft(
   payload: Omit<DraftPayload, 'savedAt' | 'schemaVersion'>,
-): DraftSaveResult {
-  try {
-    localStorage.setItem(DRAFT_KEY, JSON.stringify(buildDraftPayload(payload)))
-    return { ok: true }
-  } catch (error) {
-    const isQuota: boolean = error instanceof DOMException && error.name === 'QuotaExceededError'
-    return { ok: false, error: isQuota ? DRAFT_QUOTA_MESSAGE : DRAFT_SAVE_FAILED_MESSAGE }
+): Promise<DraftSaveResult> {
+  const result: LocalWriteResult = await writeLocal(DRAFT_KEY, buildDraftPayload(payload))
+  if (result.ok) return { ok: true }
+
+  return {
+    ok: false,
+    error: result.reason === 'quota' ? DRAFT_QUOTA_MESSAGE : DRAFT_SAVE_FAILED_MESSAGE,
   }
 }
 
+// Sincrono, del espejo: el almacenamiento tiene que haber arrancado (bootLocalDb).
 export function loadDraft(): DraftLoad {
-  const raw = localStorage.getItem(DRAFT_KEY)
-  if (!raw) return { status: 'empty' }
+  const stored: unknown = readLocal(DRAFT_KEY)
+  if (stored === undefined) return { status: 'empty' }
 
-  // localStorage es entrada no confiable. Quien borra un invalido es useDraftRecovery, no la carga.
-  let stored: unknown
-  try {
-    stored = JSON.parse(raw)
-  } catch {
-    return { status: 'invalid' }
-  }
-
+  // Un texto suelto es un JSON roto que la copia dejo tal cual: invalido, no una excepcion. Quien
+  // borra un invalido es useDraftRecovery, no la carga.
   return parseDraft(stored)
 }
 
-// Valida un borrador ya parseado (de localStorage o de un archivo). Nunca lanza.
+// Valida un borrador ya parseado (del almacenamiento o de un archivo). Nunca lanza.
 export function parseDraft(stored: unknown): DraftLoad {
   if (typeof stored !== 'object' || stored === null) return { status: 'invalid' }
 
@@ -101,5 +104,5 @@ export function isNewerDraft(stored: unknown): boolean {
 }
 
 export function clearDraft(): void {
-  localStorage.removeItem(DRAFT_KEY)
+  void removeLocal(DRAFT_KEY)
 }

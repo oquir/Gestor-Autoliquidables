@@ -36,7 +36,7 @@ export function useProjectImport(): UseProjectImportResult {
     const { draft } = result
     restoreDraft(draft)
     // Se guarda en el acto: recargar antes del autoguardado devolveria el borrador anterior.
-    saveDraftOrWarn(
+    void saveDraftOrWarn(
       {
         formSteps: draft.formSteps,
         introModal: draft.introModal,

@@ -14,7 +14,7 @@ export function useSaveButton(): UseSaveButtonResult {
 
   function handleSave(): void {
     const { formSteps, introModal, formScript, setupConfig } = useFormStore.getState()
-    saveDraftOrWarn({ formSteps, introModal, formScript, setupConfig }, markSaved)
+    void saveDraftOrWarn({ formSteps, introModal, formScript, setupConfig }, markSaved)
   }
 
   useEffect(() => {

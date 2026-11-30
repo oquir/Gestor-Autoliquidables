@@ -304,7 +304,7 @@ const MIGRATIONS: Record<number, DraftMigration> = {
   // 3 -> 4: los efectos de regla dejan la formula y hablan el mismo lenguaje que el campo.
   3: (draft) => mapDraftFields(draft, ruleFormulasToScripts),
   // 4 -> 5: se borra el almacen de partes. La clave se borra a proposito: z.object la ignoraria y
-  // quedaria en localStorage para siempre.
+  // quedaria guardada para siempre.
   4: (draft) => {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars -- se saca de la copia a proposito
     const { savedComponents, ...resto } = draft

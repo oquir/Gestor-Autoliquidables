@@ -17,7 +17,7 @@ function saveDraftNow(): void {
   // Antes de terminar el asistente no hay nada que valga la pena guardar.
   if (!setupConfig.isComplete) return
 
-  saveDraftOrWarn({ formSteps, introModal, formScript, setupConfig }, markSaved)
+  void saveDraftOrWarn({ formSteps, introModal, formScript, setupConfig }, markSaved)
 }
 
 export function useAutosave() {
@@ -29,9 +29,10 @@ export function useAutosave() {
 
   usePageHide(saveDraftNow)
 
-  // Pide una vez que el navegador no borre el localStorage cuando falta espacio. Solo en tactil:
-  // Firefox de escritorio lo pregunta con un cartel, y el plan deja el escritorio igual. Chrome
-  // decide solo, sin preguntar. Si lo niega no pasa nada: se sigue guardando igual.
+  // Pide una vez que el navegador no borre el almacenamiento local (IndexedDB) cuando falta
+  // espacio. Solo en tactil: Firefox de escritorio lo pregunta con un cartel, y el plan deja el
+  // escritorio igual. Chrome decide solo, sin preguntar. Si lo niega no pasa nada: se sigue
+  // guardando igual.
   useEffect(() => {
     if (!('storage' in navigator) || !window.matchMedia(TOUCH_POINTER_QUERY).matches) return
 

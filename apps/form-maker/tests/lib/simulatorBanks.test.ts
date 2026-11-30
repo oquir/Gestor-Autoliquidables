@@ -1,4 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { CATALOG_BANK_KEY } from '../../src/constants/storageKeys'
+import { closeLocalDb, writeLocal } from '../../src/lib/localDb/localDb'
 import { VALORES_POR_DEFECTO } from '../../src/constants/valoresAnuales'
 import {
   catalogEntriesFor,
@@ -7,7 +9,6 @@ import {
   saveCatalogBank,
   usesCustomCatalog,
 } from '../../src/lib/catalogBank/catalogBank'
-import { CATALOG_BANK_KEY } from '../../src/lib/catalogBank/catalogBank.constants'
 import { fillsColumn, hasFills, resolveFills } from '../../src/lib/catalogFill/catalogFill'
 import {
   loadMaxDates,
@@ -28,19 +29,18 @@ import type {
   ExportedField,
   FechasMaximasPresentacion,
 } from '../../src/types'
-import { installMemoryStorage, type MemoryStorage } from '../helpers/memoryStorage'
+import { bootMemoryDb } from '../helpers/localDbHarness'
 
 // Los tres bancos del simulador (catalogos, fechas maximas, UVT y salario minimo): se llenan
-// pegando la respuesta de un endpoint y viven en localStorage, fuera del borrador y del export.
+// pegando la respuesta de un endpoint y viven en el almacenamiento local, fuera del borrador y del
+// export.
 
-let storage: MemoryStorage
-
-beforeEach(() => {
-  storage = installMemoryStorage()
+beforeEach(async () => {
+  await bootMemoryDb()
 })
 
 afterEach(() => {
-  vi.unstubAllGlobals()
+  closeLocalDb()
 })
 
 describe('catálogos', () => {
@@ -120,13 +120,13 @@ describe('catálogos', () => {
     expect(catalogEntriesFor(bank, 'municipios', '8').map((entry) => entry.id)).toEqual(['2'])
   })
 
-  it('se guarda y se lee de localStorage; uno roto da el banco vacío', () => {
+  it('se guarda y se lee del almacenamiento; uno roto da el banco vacío', async () => {
     const bank: CatalogBank = { tipos: { source: 'custom', entries: [{ id: '1', label: 'A' }] } }
-    saveCatalogBank(bank)
+    expect(await saveCatalogBank(bank)).toEqual({ ok: true })
 
     expect(loadCatalogBank()).toEqual(bank)
 
-    storage.setItem(CATALOG_BANK_KEY, '{roto')
+    await writeLocal(CATALOG_BANK_KEY, '{roto')
     expect(loadCatalogBank()).toEqual({})
   })
 })
@@ -205,10 +205,10 @@ describe('fechas máximas', () => {
     expect(maxDatesEnUso({ source: 'default', custom: fechas }, 2026).ica).toHaveLength(10)
   })
 
-  it('se guarda y se lee; sin nada guardado es la de fábrica', () => {
+  it('se guarda y se lee; sin nada guardado es la de fábrica', async () => {
     expect(loadMaxDates()).toEqual({ source: 'default', custom: null })
 
-    saveMaxDates({ source: 'custom', custom: fechas })
+    await saveMaxDates({ source: 'custom', custom: fechas })
     expect(loadMaxDates().custom?.municipioId).toBe(5001)
   })
 })
@@ -265,12 +265,12 @@ describe('UVT y salario mínimo', () => {
     )
   })
 
-  it('en default usa la tabla de fábrica; guardado y leído', () => {
+  it('en default usa la tabla de fábrica; guardado y leído', async () => {
     expect(valoresEnUso({ source: 'default', custom: null })).toBe(VALORES_POR_DEFECTO)
     expect(loadValores()).toEqual({ source: 'default', custom: null })
 
     const custom = [{ anio: 2027, uvt: 55000, smmlv: 1900000 }]
-    saveValores({ source: 'custom', custom })
+    await saveValores({ source: 'custom', custom })
     expect(valoresEnUso(loadValores())).toEqual(custom)
   })
 })

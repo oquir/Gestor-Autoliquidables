@@ -1,19 +1,20 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { findCell } from '../../src/lib/pdfDesignEdit/pdfDesignEdit'
 import { createBlankDesign } from '../../src/lib/pdfDesign/pdfDesign'
-import { savePdfDesign } from '../../src/lib/pdfDesignBank/pdfDesignBank'
 import type { PdfDesign, PdfDesignState, PdfTable } from '../../src/types'
-import { installMemoryStorage, type MemoryStorage } from '../helpers/memoryStorage'
 import { later, startClock, stopClock } from '../helpers/storeHarness'
 
 // El store del disenador de PDF, con su propio historial. Cada prueba arranca con un diseno en
 // blanco de ICA y una tabla de 2x2 en la hoja 1.
-const storage: MemoryStorage = installMemoryStorage()
 // El reloj falso antes del import: createBurstGate guarda Date.now al cargarse el modulo.
 startClock()
 // Modulo nuevo: sin aislamiento entre archivos el store ya cargado por otra prueba guardo el
 // Date.now del reloj real.
 vi.resetModules()
+// El arnes del almacenamiento y el banco de disenos, de la misma tanda de modulos que el store: si
+// no, serian otra instancia de lib/localDb con otro espejo.
+const { bootMemoryDb } = await import('../helpers/localDbHarness')
+const { savePdfDesign } = await import('../../src/lib/pdfDesignBank/pdfDesignBank')
 const { usePdfDesignStore } = await import('../../src/store/pdfDesignStore')
 
 const INITIAL: PdfDesignState = usePdfDesignStore.getState()
@@ -42,13 +43,14 @@ function selectCells(anchor: string, focus: string): void {
   if (focus !== anchor) state().selectCell(tableId, focus, true)
 }
 
-afterAll(() => {
+afterAll(async () => {
   stopClock()
-  vi.unstubAllGlobals()
+  const { closeLocalDb } = await import('../../src/lib/localDb/localDb')
+  closeLocalDb()
 })
 
-beforeEach(() => {
-  storage.clear()
+beforeEach(async () => {
+  await bootMemoryDb()
   usePdfDesignStore.setState(INITIAL, true)
   usePdfDesignStore.setState({
     design: createBlankDesign('industria_comercio'),
@@ -77,9 +79,9 @@ describe('abrir el diseño', () => {
     expect(state().design?.sheets[0].blocks).toEqual([])
   })
 
-  it('lo guardado gana, con su versión publicada', () => {
+  it('lo guardado gana, con su versión publicada', async () => {
     const saved: PdfDesign = { ...createBlankDesign('autorretencion'), fontSize: 9 }
-    savePdfDesign(saved, new Date('2026-11-24T00:00:00Z'), 6)
+    await savePdfDesign(saved, new Date('2026-11-24T00:00:00Z'), 6)
     state().openDesign('autorretencion')
 
     expect(state().design?.fontSize).toBe(9)

@@ -84,7 +84,7 @@ export function useKeyboardShortcuts() {
         // Con el diseñador de PDF abierto, Ctrl+S guarda el PDF (usePdfDesignerShortcuts).
         if (!state.setupConfig.isComplete || state.isPdfDesignerOpen) return
 
-        saveDraftOrWarn(
+        void saveDraftOrWarn(
           {
             formSteps: state.formSteps,
             introModal: state.introModal,

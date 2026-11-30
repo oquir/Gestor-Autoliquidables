@@ -23,7 +23,7 @@ import type { FormType } from '../types/setup'
 import type { StateSlice } from '../types/store'
 // Constructores, recorridos de todo el lienzo y arranque desde la plantilla.
 
-import { PERFORMANCE_STORAGE_KEY, THEME_STORAGE_KEY } from './formStore.constants'
+import { PERFORMANCE_STORAGE_KEY, THEME_STORAGE_KEY } from '../constants/storageKeys'
 
 // Aca porque este archivo la necesita; formStore.ts la reexporta y el ciclo de imports va en un
 // solo sentido.
@@ -104,6 +104,8 @@ export function findAnyField(state: StateSlice, fieldId: string): CanvasField | 
   return null
 }
 
+// El tema y el rendimiento se quedan en localStorage a proposito (ver constants/storageKeys): se
+// leen al crear el store, antes de pintar, y IndexedDB es asincrono.
 export function getInitialDarkMode(): boolean {
   if (typeof window === 'undefined') return false
   const stored = window.localStorage.getItem(THEME_STORAGE_KEY)

@@ -1,5 +1,6 @@
 import type { StoreApi } from 'zustand'
 import { loadCatalogBank, saveCatalogBank } from '../lib'
+import { warnIfBankNotSaved } from '../lib'
 import { loadMaxDates, saveMaxDates } from '../lib'
 import { loadValores, saveValores } from '../lib'
 import type { BanksSlice } from '../types'
@@ -10,20 +11,27 @@ import type { StoredValores } from '../types'
 
 // Los tres bancos del simulador: no tocan el lienzo ni entran al borrador o al export. Se mezclan
 // con spread en formStore, asi que se leen con el mismo useFormStore. Cada accion guarda tambien en
-// localStorage: sobreviven a descartar un borrador. Recibe solo set: ninguna accion lee el estado
-// fuera de su callback.
+// el almacenamiento local: sobreviven a descartar un borrador. Recibe solo set: ninguna accion lee
+// el estado fuera de su callback.
+// El store se crea al importar el modulo, antes de que el almacenamiento arranque: empieza vacio y
+// hydrateBanks (que llama useLocalDbBoot al terminar el arranque) lo llena con lo guardado.
+const EMPTY_MAX_DATES: StoredMaxDates = { source: 'default', custom: null }
+const EMPTY_VALORES: StoredValores = { source: 'default', custom: null }
+
 export function createBanksSlice(set: StoreApi<FormState>['setState']): BanksSlice {
   return {
-    catalogBank: loadCatalogBank(),
-    maxDates: loadMaxDates(),
-    valores: loadValores(),
+    catalogBank: {},
+    maxDates: EMPTY_MAX_DATES,
+    valores: EMPTY_VALORES,
+    hydrateBanks: () =>
+      set({ catalogBank: loadCatalogBank(), maxDates: loadMaxDates(), valores: loadValores() }),
     setCatalogEntries: (catalogId, entries) =>
       set((state) => {
         const catalogBank: CatalogBank = {
           ...state.catalogBank,
           [catalogId]: { source: 'custom', entries },
         }
-        saveCatalogBank(catalogBank)
+        void saveCatalogBank(catalogBank).then(warnIfBankNotSaved)
 
         return { catalogBank }
       }),
@@ -37,7 +45,7 @@ export function createBanksSlice(set: StoreApi<FormState>['setState']): BanksSli
           ...state.catalogBank,
           [catalogId]: { ...stored, source },
         }
-        saveCatalogBank(catalogBank)
+        void saveCatalogBank(catalogBank).then(warnIfBankNotSaved)
 
         return { catalogBank }
       }),
@@ -45,7 +53,7 @@ export function createBanksSlice(set: StoreApi<FormState>['setState']): BanksSli
       set((state) => {
         const catalogBank: CatalogBank = { ...state.catalogBank }
         delete catalogBank[catalogId]
-        saveCatalogBank(catalogBank)
+        void saveCatalogBank(catalogBank).then(warnIfBankNotSaved)
 
         return { catalogBank }
       }),
@@ -56,7 +64,7 @@ export function createBanksSlice(set: StoreApi<FormState>['setState']): BanksSli
           fechas === null
             ? { ...state.maxDates, source: 'default' }
             : { source: 'custom', custom: fechas }
-        saveMaxDates(maxDates)
+        void saveMaxDates(maxDates).then(warnIfBankNotSaved)
 
         return { maxDates }
       }),
@@ -64,7 +72,7 @@ export function createBanksSlice(set: StoreApi<FormState>['setState']): BanksSli
     setMaxDatesSource: (source) =>
       set((state) => {
         const maxDates: StoredMaxDates = { ...state.maxDates, source }
-        saveMaxDates(maxDates)
+        void saveMaxDates(maxDates).then(warnIfBankNotSaved)
 
         return { maxDates }
       }),
@@ -75,14 +83,14 @@ export function createBanksSlice(set: StoreApi<FormState>['setState']): BanksSli
           lista === null
             ? { ...state.valores, source: 'default' }
             : { source: 'custom', custom: lista }
-        saveValores(valores)
+        void saveValores(valores).then(warnIfBankNotSaved)
 
         return { valores }
       }),
     setValoresSource: (source) =>
       set((state) => {
         const valores: StoredValores = { ...state.valores, source }
-        saveValores(valores)
+        void saveValores(valores).then(warnIfBankNotSaved)
 
         return { valores }
       }),

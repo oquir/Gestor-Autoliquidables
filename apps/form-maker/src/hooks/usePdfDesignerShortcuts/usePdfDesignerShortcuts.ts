@@ -71,9 +71,10 @@ export function usePdfDesignerShortcuts(): void {
       if (key === 's') {
         event.preventDefault()
         if (!state.design) return
-        const result: PdfSaveResult = savePdfDesign(state.design)
-        if (result.ok) state.markSaved(result.savedAt)
-        else state.setSaveError(result.error)
+        void savePdfDesign(state.design).then((result: PdfSaveResult) => {
+          if (result.ok) state.markSaved(result.savedAt)
+          else state.setSaveError(result.error)
+        })
         return
       }
 

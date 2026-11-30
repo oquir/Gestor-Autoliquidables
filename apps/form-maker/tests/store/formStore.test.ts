@@ -6,13 +6,13 @@ import { installMemoryStorage } from '../helpers/memoryStorage'
 import { later, soon, startClock, stopClock } from '../helpers/storeHarness'
 
 // Las acciones del store, sin interfaz: cada una cambia el documento como debe, limpia lo que
-// queda colgando y se deshace exacta. Los bancos del simulador leen localStorage al crear el store:
+// queda colgando y se deshace exacta. El tema y el rendimiento leen localStorage al crear el store:
 // se instala antes del import.
 installMemoryStorage()
 // El reloj falso antes del import: createBurstGate guarda Date.now al cargarse el modulo.
 startClock()
 // Modulo nuevo: sin aislamiento entre archivos el store ya cargado por otra prueba guardo el
-// Date.now del reloj real y no lee el localStorage de esta.
+// Date.now del reloj real.
 vi.resetModules()
 const { useFormStore } = await import('../../src/store/formStore')
 
