@@ -16,6 +16,7 @@ export function PreviewNumberInput({
   field,
   value,
   disabled,
+  readOnly,
   inputId,
   errorAttributes,
   className,
@@ -36,8 +37,12 @@ export function PreviewNumberInput({
       autoComplete="off"
       placeholder={placeholderOf(field)}
       disabled={disabled}
+      readOnly={readOnly}
       value={draft ?? formatForDisplay(field, value)}
-      onFocus={() => setDraft(toEditableText(value))}
+      // Solo lectura: sin borrador, asi el foco no reescribe el valor calculado al salir.
+      onFocus={() => {
+        if (!readOnly) setDraft(toEditableText(value))
+      }}
       onChange={(event) => {
         // El tope cuenta digitos de la parte entera, no caracteres: el formato no le come digitos.
         const clean: string = capIntegerDigits(

@@ -10,6 +10,8 @@ export interface PreviewDatalistInputProps {
   placeholder: string | undefined
   maxLength: number | undefined
   disabled: boolean
+  // Calculado: se enfoca y se lee, no se edita.
+  readOnly: boolean
   // Las arma PreviewFieldControl, que sabe si el campo esta en rojo.
   className: string
   onChange: (value: string) => void

@@ -7,6 +7,8 @@ export interface PreviewDateRangeInputProps {
   errorAttributes: PreviewErrorAttributes
   value: unknown
   disabled: boolean
+  // Calculado: se enfoca y se lee, no se edita.
+  readOnly: boolean
   inputId: string
   format: DateFormatId | undefined
   withTime: boolean

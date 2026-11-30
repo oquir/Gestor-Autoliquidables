@@ -10,6 +10,7 @@ export function PreviewDatalistInput({
   placeholder,
   maxLength,
   disabled,
+  readOnly,
   className,
   onChange,
 }: PreviewDatalistInputProps) {
@@ -26,6 +27,7 @@ export function PreviewDatalistInput({
         maxLength={maxLength}
         placeholder={placeholder}
         disabled={disabled}
+        readOnly={readOnly}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         className={className}

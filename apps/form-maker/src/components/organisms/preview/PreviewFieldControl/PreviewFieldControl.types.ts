@@ -11,6 +11,9 @@ export interface PreviewFieldControlProps {
   errorAttributes: PreviewErrorAttributes
   value: unknown
   disabled: boolean
+  // Un calculado: se lee y se enfoca pero no se edita. Los de elegir opciones no tienen solo lectura
+  // y quedan deshabilitados.
+  readOnly: boolean
   invalid: boolean
   // Un catalogo con dependsOn se consulta con el valor del campo padre.
   scopeValues: RuntimeValues

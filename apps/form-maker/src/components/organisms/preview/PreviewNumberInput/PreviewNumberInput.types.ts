@@ -5,6 +5,8 @@ export interface PreviewNumberInputProps {
   field: ExportedField
   value: unknown
   disabled: boolean
+  // Calculado: se enfoca y se lee, no se edita.
+  readOnly: boolean
   inputId: string
   // aria-invalid y aria-describedby hacia el error; vacio sin error a la vista.
   errorAttributes: PreviewErrorAttributes

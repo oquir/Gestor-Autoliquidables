@@ -33,7 +33,7 @@ export const HIDDEN_ON_PHONE_CLASSES: string = 'max-sm:hidden'
 
 // Fecha nativa, casillas y archivo no abren teclado; el tabindex -1 es el selector de fecha oculto.
 export const TEXT_ENTRY_SELECTOR: string =
-  'input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"], [type="date"], [type="datetime-local"], [tabindex="-1"]):not(:disabled), textarea:not(:disabled)'
+  'input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"], [type="date"], [type="datetime-local"], [tabindex="-1"]):not(:disabled, [readonly]), textarea:not(:disabled, [readonly])'
 
 // Lo que puede ser el primer error de un paso, en orden de DOM: un control marcado o el aviso de
 // las comprobaciones de un grupo (que no tiene campo propio).

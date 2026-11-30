@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/refs -- falso positivo: el hook devuelve refs junto a valores comunes */
-import { Magnifier } from 'reicon-react'
+import { Check, Magnifier } from 'reicon-react'
 import { usePreviewSearchSelect } from '../../../../hooks/usePreviewSearchSelect/usePreviewSearchSelect'
 import {
   FOOTER_BUTTON_CLASSES,
@@ -34,6 +34,7 @@ export function PreviewSearchSelect({
   return (
     <>
       <button
+        ref={search.triggerRef}
         id={inputId}
         {...errorAttributes}
         type="button"
@@ -50,6 +51,7 @@ export function PreviewSearchSelect({
       {search.isOpen && (
         <div className={OVERLAY_CLASSES}>
           <div
+            ref={search.panelRef}
             role="dialog"
             aria-modal="true"
             aria-label={`Buscar ${label}`}
@@ -80,37 +82,51 @@ export function PreviewSearchSelect({
               </p>
             ) : (
               <ul className="min-h-0 flex-1 list-none divide-y divide-border overflow-auto">
-                {search.results.map((option) => (
-                  <li
-                    key={option.id}
-                    className={option.id === search.selected?.id ? 'bg-brand-surface' : undefined}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => search.choose(option)}
-                      className={OPTION_BUTTON_CLASSES}
-                    >
-                      <span className="min-w-0">
-                        {option.code && (
-                          <span className="block text-xs font-semibold text-success">
-                            {option.code}
-                          </span>
+                {search.results.map((option) => {
+                  const isChosen: boolean = option.id === search.selected?.id
+
+                  return (
+                    <li key={option.id} className={isChosen ? 'bg-brand-surface' : undefined}>
+                      {/* La elegida se dice (aria-current) y se ve con una marca, no solo con color. */}
+                      <button
+                        type="button"
+                        aria-current={isChosen ? 'true' : undefined}
+                        onClick={() => search.choose(option)}
+                        className={OPTION_BUTTON_CLASSES}
+                      >
+                        {isChosen && (
+                          <Check
+                            size={14}
+                            weight="Filled"
+                            aria-hidden
+                            className="shrink-0 text-brand-fg"
+                          />
                         )}
-                        <span className="block text-sm text-fg">{option.label}</span>
-                      </span>
-                      {option.tarifa !== undefined ? (
-                        <span className={TARIFA_BADGE_CLASSES}>{formatTarifa(option.tarifa)}</span>
-                      ) : (
-                        showsTarifa && <span className={TARIFA_MISSING_CLASSES}>sin tarifa</span>
-                      )}
-                    </button>
-                  </li>
-                ))}
+                        <span className="min-w-0 flex-1">
+                          {option.code && (
+                            <span className="block text-xs font-semibold text-success">
+                              {option.code}
+                            </span>
+                          )}
+                          <span className="block text-sm text-fg">{option.label}</span>
+                        </span>
+                        {option.tarifa !== undefined ? (
+                          <span className={TARIFA_BADGE_CLASSES}>
+                            {formatTarifa(option.tarifa)}
+                          </span>
+                        ) : (
+                          showsTarifa && <span className={TARIFA_MISSING_CLASSES}>sin tarifa</span>
+                        )}
+                      </button>
+                    </li>
+                  )
+                })}
               </ul>
             )}
 
             <footer className={FOOTER_CLASSES}>
-              <span className="text-[11px] text-fg-subtle">
+              {/* Se anuncia al filtrar: quien no ve sabe cuantas quedan. */}
+              <span aria-live="polite" className="text-[11px] text-fg-subtle">
                 {search.results.length} de {options.length}
               </span>
               <button type="button" onClick={search.close} className={FOOTER_BUTTON_CLASSES}>

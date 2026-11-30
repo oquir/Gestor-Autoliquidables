@@ -484,7 +484,7 @@ Settled:
 
 ### Accessibility (2026-11-30)
 
-The user asked for a WCAG 2.2 AA pass over the simulator; it is the replica of what taxpayers fill in `FrontAutoliquidable`, so **every rule below is the consumer's to copy too** (nothing here travels in the JSON). Audit: code review plus axe-core and keyboard checks in headless Edge over the factory ICA form, light and dark. Block A (what blocks a screen-reader or keyboard user) is built; B and C are still open (list at the end).
+The user asked for a WCAG 2.2 AA pass over the simulator; it is the replica of what taxpayers fill in `FrontAutoliquidable`, so **every rule below is the consumer's to copy too** (nothing here travels in the JSON). Audit: code review plus axe-core and keyboard checks in headless Edge over the factory ICA form, light and dark. Blocks A (what blocks a screen-reader or keyboard user) and B are built; C is still open (at the end).
 
 Built (block A):
 
@@ -498,9 +498,18 @@ Built (block A):
 
 Checked in headless Edge after the change: the dialog and its title, Tab never reaching the form behind the modal, focus and count on a blocked step (intro and step 1), `aria-describedby` always pointing at an existing message, named groups, `aria-pressed`, no `label[for]` without a target, the required words and legend, focus on the title after closing the modal, and no repeated ids with three activities. axe reports only the open item 14.
 
+Built (block B, same day):
+
+8. **`search_select`'s panel behaves as a modal**: Tab and Shift+Tab wrap inside it (`keepTabInside` in `usePreviewSearchSelect.utils`), and closing it any way (choosing, Cancelar, Escape, Android Back) puts focus back on the trigger button (the effect's cleanup). The chosen option carries `aria-current="true"` and a check mark, not just the tinted row. The "N de M" count is `aria-live="polite"`, read as the list filters.
+9. **Calculated and always-locked fields are `readOnly`, not `disabled`** (`computed || alwaysDisabled`): the keyboard reaches them and the reader says their value, "solo lectura". Only a field turned off by a condition (`enableWhen`) stays `disabled`. Choice controls have no read-only state, so they stay `disabled`. `PreviewNumberInput` keeps no draft while read-only, so focusing and leaving can't write the computed value back. Read-only text inputs use the attribute selector `[&[readonly]]` for the grey background (`:read-only` also matches every `select`), and they leave the touch Enter-to-next chain (`TEXT_ENTRY_SELECTOR`).
+10. **The ⓘ tooltip**: its content is always in the DOM and describes the button (`aria-describedby`), so the reader says it on reaching the button without opening it. Hover is React state now, not `group-hover`, so **Escape closes it even when it was opened by the mouse** (WCAG 1.4.13). A `::before` grows the 13 px icon's touch area to 25 px without moving the label.
+11. **Affixes are part of the name**: the label carries a `sr-only` ", en $" (or `X1000`, `kW`), and the affix spans in the box are `aria-hidden` so they aren't read twice.
+12. **"Formulario válido"** reaches the reader through the step's status line (item 4), which also covers restarting.
+
+Checked in headless Edge: focus into the search panel, 40 Tabs never leaving it, focus back on the trigger after Escape and after choosing, the chosen option's `aria-current` and mark, the live count, 9 read-only and focusable fields on the activities step with none left disabled, the affix words, and a tooltip added to a field through the saved draft (description, hover then Escape, Enter then Escape).
+
 Still open:
 
-- **B**: `search_select` (focus doesn't return to the trigger, Tab leaves the panel, the chosen option is marked only by colour, the "N de M" count isn't announced); calculated fields are `disabled`, so the keyboard can't reach them to read the value (`readOnly` would); the ⓘ tooltip (content not tied to the button, Escape doesn't close it, 13 px target); the affixes (`$`, `X1000`, `kW`) aren't part of the field's name; the "Formulario válido" line is now announced through the status line, but the visible span itself isn't live.
 - **C**: `index.html` says `lang="en"` with Spanish content; no `<main>` landmark; `JsonCode`'s fold buttons (results panel, shared with the builder) have no name and are 16×20 px — the only critical axe finding left, and simulator-only.
 
 **Behind a `React.lazy` boundary** in `FormBuilder` — measured 872 kB → 762 kB initial + 117 kB on demand. What crosses is `mockCatalog.data.ts` + `preview/` tree — **not Zod** (`persistence.schema.ts`/`catalogBank.schema.ts` import it eagerly since `loadDraft` runs at startup; getting Zod out needs an async `loadDraft`, not done). Keep the boundary honest: any new eager import of `lib/mockCatalog/`, `lib/zodHydrate/`, or `components/organisms/preview/` from the builder side pulls the chunk back in.

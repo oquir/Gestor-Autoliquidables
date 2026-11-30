@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { PREVIEW_FIELD_STACK_CLASSES } from '../../../../constants'
+import { affixOf } from '../../../../lib/fieldAffix/fieldAffix'
 import { isPresentationalField } from '../../../../lib/fieldKind/fieldKind'
 import { isSimulatedCatalog } from '../../../../lib/mockCatalog/mockCatalog'
 import { isRequiredBySchema } from '../../../../lib/runtimeValidation/runtimeValidation.utils'
@@ -62,6 +63,7 @@ export function PreviewField({
           errorAttributes={{}}
           value={undefined}
           disabled
+          readOnly={false}
           invalid={false}
           scopeValues={scope.values}
           catalogBank={catalogBank}
@@ -72,12 +74,21 @@ export function PreviewField({
   }
 
   const computed: boolean = Boolean(scope.computed[field.name])
-  const disabled: boolean = scope.disabled[field.name] || computed
+  // Un calculado, o uno bloqueado siempre (los que llena el catalogo: codigo, tarifa), se lee y no
+  // se edita: solo lectura y no deshabilitado, asi el teclado y el lector llegan a su valor.
+  // Deshabilitado queda lo que una condicion (enableWhen) apaga.
+  const readOnly: boolean = computed || Boolean(field.alwaysDisabled)
+  const disabled: boolean = scope.disabled[field.name] && !readOnly
+  // $, X1000, kW: se ven dentro de la caja, pero sin esto el lector no los dice.
+  const affixes: string = [affixOf(field, 'prefix'), affixOf(field, 'suffix')]
+    .filter((affix) => affix !== undefined)
+    .join(' ')
   const showLabel: boolean = externalLabel === undefined
   const required: boolean = isRequiredBySchema(field, scope.values)
   const labelContent = (
     <>
       {field.label}
+      {affixes && <span className="sr-only">, en {affixes}</span>}
       {required && (
         <>
           {/* El asterisco es para la vista; el lector lee la palabra. */}
@@ -114,6 +125,7 @@ export function PreviewField({
         errorAttributes={errorAttributes(ids, error)}
         value={scope.values[field.name]}
         disabled={disabled}
+        readOnly={readOnly}
         invalid={Boolean(error)}
         scopeValues={scope.values}
         catalogBank={catalogBank}

@@ -27,6 +27,7 @@ export function PreviewDateInput({
   min,
   max,
   disabled,
+  readOnly,
   className,
   onChange,
 }: PreviewDateInputProps) {
@@ -43,6 +44,7 @@ export function PreviewDateInput({
         min={min}
         max={max}
         disabled={disabled}
+        readOnly={readOnly}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         className={`${className} ${NATIVE_CLASSES}`}
@@ -82,6 +84,7 @@ export function PreviewDateInput({
         {...errorAttributes}
         placeholder={datePlaceholder(pattern)}
         disabled={disabled}
+        readOnly={readOnly}
         value={displayDateText(value, pattern, withTime)}
         onChange={(event) => handleTextChange(event.target.value)}
         className={`${className} pr-10`}
@@ -101,7 +104,7 @@ export function PreviewDateInput({
       <button
         type="button"
         onClick={openPicker}
-        disabled={disabled}
+        disabled={disabled || readOnly}
         aria-label="Abrir calendario"
         title="Abrir calendario"
         className={CALENDAR_BUTTON_CLASSES}

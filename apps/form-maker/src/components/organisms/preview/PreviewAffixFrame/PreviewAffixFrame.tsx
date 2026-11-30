@@ -12,9 +12,18 @@ export function PreviewAffixFrame({ prefix, suffix, invalid, children }: Preview
     <div
       className={`${FRAME_BASE_CLASSES} ${invalid ? FRAME_INVALID_CLASSES : FRAME_IDLE_CLASSES}`}
     >
-      {prefix && <span className={AFFIX_CLASSES}>{prefix}</span>}
+      {/* El lector los oye en la etiqueta del campo (PreviewField): aca se repetirian. */}
+      {prefix && (
+        <span aria-hidden="true" className={AFFIX_CLASSES}>
+          {prefix}
+        </span>
+      )}
       {children(AFFIX_INPUT_CLASSES)}
-      {suffix && <span className={AFFIX_CLASSES}>{suffix}</span>}
+      {suffix && (
+        <span aria-hidden="true" className={AFFIX_CLASSES}>
+          {suffix}
+        </span>
+      )}
     </div>
   )
 }

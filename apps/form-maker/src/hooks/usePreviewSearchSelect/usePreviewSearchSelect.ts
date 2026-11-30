@@ -5,7 +5,7 @@ import type {
   UsePreviewSearchSelectParams,
   UsePreviewSearchSelectResult,
 } from './usePreviewSearchSelect.types'
-import { filterOptions, findSelected } from './usePreviewSearchSelect.utils'
+import { filterOptions, findSelected, keepTabInside } from './usePreviewSearchSelect.utils'
 
 // Modal del search_select: texto, opciones filtradas y la elegida. Aparte del select nativo porque
 // montar 425 x 15 opciones es lo caro.
@@ -17,6 +17,8 @@ export function usePreviewSearchSelect({
   const [isOpen, setIsOpen] = useState<boolean>(false)
   const [query, setQuery] = useState<string>('')
   const searchRef = useRef<HTMLInputElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
   // Atras de Android cierra la lista y no el simulador de abajo (S7 de docs/Plan-Movil.md).
   useBackClose(isOpen, () => setIsOpen(false))
 
@@ -35,17 +37,26 @@ export function usePreviewSearchSelect({
 
     function onKeyDown(event: KeyboardEvent): void {
       if (event.key === 'Escape') setIsOpen(false)
+      else if (event.key === 'Tab') keepTabInside(event, panelRef.current)
     }
 
     window.addEventListener('keydown', onKeyDown)
+    const trigger: HTMLButtonElement | null = triggerRef.current
 
-    return () => window.removeEventListener('keydown', onKeyDown)
+    // Al cerrar (elegir, Cancelar, Escape o Atras) el foco vuelve al boton: si no, queda en el body
+    // y quien usa teclado o lector pierde el lugar.
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      trigger?.focus()
+    }
   }, [isOpen])
 
   return {
     isOpen,
     query,
     searchRef,
+    triggerRef,
+    panelRef,
     selected,
     results,
     // Cada apertura arranca con el buscador limpio, no con lo que se tipeo la vez anterior.

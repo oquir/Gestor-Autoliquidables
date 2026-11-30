@@ -14,6 +14,7 @@ export function PreviewDateRangeInput({
   errorAttributes,
   value,
   disabled,
+  readOnly,
   inputId,
   format,
   withTime,
@@ -40,6 +41,7 @@ export function PreviewDateRangeInput({
           value={range.desde}
           max={range.hasta || max}
           disabled={disabled}
+          readOnly={readOnly}
           className={className}
           onChange={(desde) => update({ desde })}
         />
@@ -56,6 +58,7 @@ export function PreviewDateRangeInput({
           min={range.desde || undefined}
           max={max}
           disabled={disabled}
+          readOnly={readOnly}
           className={className}
           onChange={(hasta) => update({ hasta })}
         />

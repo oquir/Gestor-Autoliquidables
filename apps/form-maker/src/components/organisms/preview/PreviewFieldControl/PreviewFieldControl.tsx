@@ -40,6 +40,7 @@ export function PreviewFieldControl({
   errorAttributes,
   value,
   disabled,
+  readOnly,
   invalid,
   scopeValues,
   catalogBank,
@@ -66,6 +67,7 @@ export function PreviewFieldControl({
           maxLength={maxLengthOf(field)}
           placeholder={placeholder}
           disabled={disabled}
+          readOnly={readOnly}
           value={toInputValue(value)}
           onChange={(event) => onChange(event.target.value)}
           className={controlClasses}
@@ -83,6 +85,7 @@ export function PreviewFieldControl({
           field={field}
           value={value}
           disabled={disabled}
+          readOnly={readOnly}
           inputId={inputId}
           errorAttributes={errorAttributes}
           className={className}
@@ -111,6 +114,7 @@ export function PreviewFieldControl({
           placeholder={placeholder}
           maxLength={maxLengthOf(field)}
           disabled={disabled}
+          readOnly={readOnly}
           className={controlClasses}
           onChange={onChange}
         />
@@ -129,6 +133,7 @@ export function PreviewFieldControl({
           maxLength={maxLengthOf(field)}
           placeholder={placeholder}
           disabled={disabled}
+          readOnly={readOnly}
           value={toInputValue(value)}
           onChange={(event) => onChange(event.target.value)}
           className={controlClasses}
@@ -144,6 +149,7 @@ export function PreviewFieldControl({
           errorAttributes={errorAttributes}
           value={value}
           disabled={disabled}
+          readOnly={readOnly}
           inputId={inputId}
           format={dateFormatOf(field)}
           withTime={includesTime(field)}
@@ -160,6 +166,7 @@ export function PreviewFieldControl({
           value={toInputValue(value)}
           max={dateInputMax(field)}
           disabled={disabled}
+          readOnly={readOnly}
           className={controlClasses}
           onChange={onChange}
         />
@@ -172,7 +179,7 @@ export function PreviewFieldControl({
             id={inputId}
             {...errorAttributes}
             type="checkbox"
-            disabled={disabled}
+            disabled={disabled || readOnly}
             checked={Boolean(value)}
             onChange={(event) => onChange(event.target.checked)}
             className={OPTION_INPUT_CLASSES}
@@ -187,7 +194,7 @@ export function PreviewFieldControl({
           id={inputId}
           {...errorAttributes}
           type="file"
-          disabled={disabled}
+          disabled={disabled || readOnly}
           accept={field.fileConfig?.acceptedFormats.join(',')}
           onChange={(event) => onChange(event.target.files?.[0])}
           className={`${controlClasses} file:mr-2 file:rounded file:border-0 file:bg-surface-raised file:px-2 file:py-0.5 file:text-xs file:text-fg-soft`}
@@ -204,7 +211,7 @@ export function PreviewFieldControl({
           label={field.label}
           options={options}
           value={value}
-          disabled={disabled}
+          disabled={disabled || readOnly}
           invalid={invalid}
           showsTarifa={fillsColumn(field, 'tarifa')}
           placeholder={placeholder}
@@ -217,7 +224,7 @@ export function PreviewFieldControl({
         <select
           id={inputId}
           {...errorAttributes}
-          disabled={disabled}
+          disabled={disabled || readOnly}
           value={toInputValue(value)}
           onChange={(event) => onChange(event.target.value)}
           className={controlClasses}
@@ -243,7 +250,7 @@ export function PreviewFieldControl({
             <button
               key={option.id}
               type="button"
-              disabled={disabled}
+              disabled={disabled || readOnly}
               aria-pressed={toInputValue(value) === option.id}
               onClick={() => onChange(toInputValue(value) === option.id ? '' : option.id)}
               className={`${CHIP_BASE_CLASSES} ${
@@ -269,7 +276,7 @@ export function PreviewFieldControl({
               <input
                 type="radio"
                 name={inputId}
-                disabled={disabled}
+                disabled={disabled || readOnly}
                 checked={toInputValue(value) === option.id}
                 onChange={() => onChange(option.id)}
                 className={OPTION_INPUT_CLASSES}
@@ -294,7 +301,7 @@ export function PreviewFieldControl({
             <label key={option.id} className={OPTION_ROW_CLASSES}>
               <input
                 type="checkbox"
-                disabled={disabled}
+                disabled={disabled || readOnly}
                 checked={selected.includes(option.id)}
                 onChange={() => onChange(toggleInList(selected, option.id))}
                 className={OPTION_INPUT_CLASSES}
@@ -315,6 +322,7 @@ export function PreviewFieldControl({
           maxLength={maxLengthOf(field)}
           placeholder={placeholder}
           disabled={disabled}
+          readOnly={readOnly}
           value={toInputValue(value)}
           onChange={(event) => onChange(event.target.value)}
           className={controlClasses}
