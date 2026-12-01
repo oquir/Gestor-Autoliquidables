@@ -40,7 +40,7 @@ pnpm lint       # ESLint + chequeo de Prettier
 pnpm lint:fix   # ESLint --fix + Prettier --write
 pnpm format     # Prettier --write
 pnpm preview    # sirve el build en el mismo puerto
-pnpm verify     # typecheck del contrato + arnés del motor (88 comprobaciones)
+pnpm verify     # typecheck del contrato + arnés del motor (91 comprobaciones)
 ```
 
 pnpm (versión fijada por `devEngines` en la raíz). No hay suite de tests; el motor tiene `pnpm verify`.

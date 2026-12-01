@@ -1,14 +1,17 @@
 import type { Activity, CatalogOption, CityDto, DepartmentDto, DocumentDto } from '../../types'
 import {
+  ANIOS_GRAVABLES_MOCK,
+  CLASIFICACIONES_CONTRIBUYENTE_MOCK,
   PERIODOS_ANUALES_MOCK,
   TARIFA_POR_MIL_MOCK,
   TIPOS_DECLARACION_MOCK,
   TIPOS_PERSONA_MOCK,
+  TIPOS_REPRESENTANTE_MOCK,
   TIPOS_SANCION_MOCK,
 } from '../../data/catalogos.mock'
 import type { CatalogosDisponibles } from './catalogResolver.types'
 
-// Traduce los nombres de catalogo del JSON a opciones reales; vive en processes/ porque una entity no puede importar a otra (@entities/location, activity, document-type).
+// Traduce los nombres de catalogo del JSON a opciones reales.
 // El id va SIEMPRE como texto: coerceValue no lo convierte para los tipos con opciones, y un id numerico reprueba un campo bien llenado sin forma de corregirlo.
 
 export function departamentoAOpcion(dto: DepartmentDto): CatalogOption {
@@ -53,9 +56,12 @@ export const CATALOGOS_SOPORTADOS: ReadonlySet<string> = new Set([
   'periodos_anuales',
   'tipos_declaracion',
   'tipos_sancion',
+  'anios_gravables',
+  'clasificaciones_contribuyente',
+  'tipos_representante',
 ])
 
-// Los ocho catalogos del JSON: cuatro del cache de @entities/catalog y cuatro de un mock.
+// Los once catalogos del JSON: cuatro de los que carga providers/catalog y siete de un mock.
 export function resolverCatalogo(
   nombre: string,
   datos: CatalogosDisponibles,
@@ -85,6 +91,15 @@ export function resolverCatalogo(
 
     case 'tipos_sancion':
       return TIPOS_SANCION_MOCK
+
+    case 'anios_gravables':
+      return ANIOS_GRAVABLES_MOCK
+
+    case 'clasificaciones_contribuyente':
+      return CLASIFICACIONES_CONTRIBUYENTE_MOCK
+
+    case 'tipos_representante':
+      return TIPOS_REPRESENTANTE_MOCK
 
     // Un catalogo desconocido devuelve vacio en vez de romper la pantalla.
     default:

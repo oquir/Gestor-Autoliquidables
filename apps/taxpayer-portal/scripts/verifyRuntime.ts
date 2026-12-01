@@ -6,12 +6,14 @@ import formSchemaMock from '../src/data/formSchema.mock.json'
 import type { CityDto, DepartmentDto } from '../src/types'
 import { CATALOGOS_SOPORTADOS, resolverCatalogo } from '../src/lib/catalogResolver/catalogResolver'
 import type { CatalogosDisponibles } from '../src/lib/catalogResolver/catalogResolver.types'
+import { buildRuntimeContext } from '../src/lib/contextTables/contextTables'
 import {
   buildPayload,
   buildRuntimeModel,
   checkKey,
   createInitialState,
   hasReservedPathKey,
+  isOptionBasedField,
   mappedFieldCount,
   resolveRuntime,
   unsupportedRequires,
@@ -373,11 +375,53 @@ const mockeados: string[] = [
   'periodos_anuales',
   'tipos_declaracion',
   'tipos_sancion',
+  'anios_gravables',
+  'clasificaciones_contribuyente',
+  'tipos_representante',
 ]
 igual(
-  'los cuatro catalogos sin endpoint responden desde el mock',
+  'los siete catalogos sin endpoint responden desde el mock',
   mockeados.filter((nombre) => resolverCatalogo(nombre, CATALOGOS).length > 0).length,
-  4,
+  7,
+)
+
+// Un campo con opciones que no trae las suyas ni un catalogo que este consumidor sepa traer queda
+// vacio, y si es obligatorio no hay forma de seguir (asi quedo el ano gravable hasta 2026-12-01).
+const todosLosCampos: ExportedField[] = [
+  ...(form.setupConfig.introModal?.steps ?? []).flatMap((paso) =>
+    paso.rows.flatMap((r) => r.fields),
+  ),
+  // Las filas del grupo repetible estan en step.rows (con groupId): no hace falta recorrer groups.
+  ...form.formSchema.steps.flatMap((paso) => paso.rows.flatMap((r) => r.fields)),
+]
+const sinOpciones: string[] = todosLosCampos
+  .filter((campo) => isOptionBasedField(campo.type))
+  .filter((campo) => {
+    if (campo.options && campo.options.length > 0) return false
+    const catalogo: string | undefined = campo.dataSource?.catalog
+    if (!catalogo || !CATALOGOS_SOPORTADOS.has(catalogo)) return true
+    // Un catalogo con padre arranca vacio a proposito: se llena al elegir el padre.
+    return !campo.dataSource?.dependsOn && resolverCatalogo(catalogo, CATALOGOS).length === 0
+  })
+  .map((campo) => campo.name)
+ok(
+  'ningun campo con opciones del JSON queda sin opciones',
+  sinOpciones.length === 0,
+  sinOpciones.join(', '),
+)
+
+const anios: CatalogOption[] = resolverCatalogo('anios_gravables', CATALOGOS)
+const anioActual: number = new Date().getFullYear()
+igual(
+  'el ano gravable mas reciente es el anterior al actual (ICA declara el ano vencido)',
+  anios[0]?.id,
+  String(anioActual - 1),
+)
+const reglas = buildRuntimeContext('ica').reglas ?? []
+ok(
+  'cada ano gravable tiene fecha limite en la tabla de ejemplo (si no, no hay sancion ni mora)',
+  anios.every((anio) => reglas.some((regla) => String(regla.anio) === anio.id)),
+  anios.map((anio) => anio.id).join(','),
 )
 ok(
   'tipos_sancion trae los ids "1" y "4", que el JSON tiene escritos a mano',
