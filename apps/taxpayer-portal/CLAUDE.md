@@ -26,7 +26,7 @@ Desde la raíz: `pnpm dev:portal` solo esta app, `pnpm dev` las tres.
 
 **ESLint + Prettier con la configuración de la raíz** (`eslint.config.js`, `.prettierrc.json`): 2 espacios, comillas simples, sin punto y coma, 100 columnas. La app venía de Biome y se pasó al estándar el 2026-11-30 en dos commits: la configuración y uno solo de formato. No hay orden automático de clases de Tailwind: el orden es manual.
 
-Dos reglas de `react-hooks` 7 (`set-state-in-effect` y `refs`) y `no-non-null-assertion` están en **aviso**, no en error, solo para esta app: señalan efectos y refs escritos antes de que existieran (`useIcaDeclaracion`, `useEntity`, `useDataListMun`, `SearchSelect`, `ThemeProvider`, `useIsMobile`). Son deuda conocida para revisar una por una, no ruido para silenciar. Biome también avisaba de accesibilidad en los íconos SVG y de índices como `key`; ESLint no trae esas reglas y no se agregó `jsx-a11y`.
+Las reglas de `react-hooks` 7 (`set-state-in-effect`, `refs`) y `no-non-null-assertion` están en **error**, igual que en las otras dos apps (la app las tuvo en aviso hasta el 2026-12-01). Dos efectos conservan un `eslint-disable-next-line react-hooks/set-state-in-effect` con su motivo: el de `useEntity` y el de `useDataListMun`, que cargan al montar y cuyo `run()` marca "cargando" antes de pedir los datos. Biome también avisaba de accesibilidad en los íconos SVG y de índices como `key`; ESLint no trae esas reglas y no se agregó `jsx-a11y`.
 
 No hay suite de tests y no la va a haber. Lo que hay es `pnpm verify`, un arnés versionado del motor (ver abajo). No es un test runner: es lo que permite re-comprobar el motor cuando cambia el JSON.
 
@@ -242,7 +242,7 @@ Implementado pero sin probar contra datos reales: `checkbox`, `checkbox_group`, 
 
 ### El bundle
 
-`/ICA` se carga con `lazy` + `Suspense` (`routes.tsx`): el motor, `zod`, el renderer y el hook `useIcaDeclaracion` viajan en el chunk de ICA (~340 kB) y no en el inicial (~246 kB). Salen en chunks aparte, por `import()` dinámico: el ICA de fábrica (~50 kB) y las 450 actividades (~54 kB).
+`/ICA` se carga con `lazy` + `Suspense` (`routes.tsx`): el motor, `zod`, el renderer y el hook `useIcaDeclaracion` viajan en el chunk de ICA (~440 kB) y no en el inicial (~294 kB). Salen en chunks aparte, por `import()` dinámico: el ICA de fábrica (~50 kB) y las 450 actividades (~54 kB). Las cifras subieron con Vite 8 (antes ~340 y ~246 kB); `zod` y el motor siguen sin estar en el inicial.
 
 **Qué se deja fuera de los índices, a propósito**, para que el motor y `zod` no entren al chunk inicial (se importan por su carpeta, igual que las lazy boundaries de FormMaker):
 
@@ -250,7 +250,7 @@ Implementado pero sin probar contra datos reales: `checkbox`, `checkbox_group`, 
 - Los hooks `useIcaDeclaracion` y `useSearchSelect` (`hooks/index.ts` solo exporta `useIsMobile`).
 - `lib/` no tiene `index.ts`: cada carpeta se importa por separado.
 
-No hay `check:chunks` en esta app: se comprueba con `pnpm build` mirando el tamaño de los chunks. Si el inicial sube mucho de ~246 kB, algo del motor se coló por un índice.
+No hay `check:chunks` en esta app: se comprueba con `pnpm build` mirando el tamaño de los chunks. Si el inicial sube mucho de ~294 kB, algo del motor se coló por un índice.
 
 ## Restricciones
 
