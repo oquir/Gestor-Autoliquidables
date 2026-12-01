@@ -19,7 +19,7 @@ src/
 
 Las dos aplicaciones que viven aquí son de naturaleza opuesta y eso es deliberado: **RIT** son tres trámites de JSX escrito a mano, e **ICA** es un consumidor del JSON que produce Form-Orchestrator — cero campos hardcodeados, la estructura llega en runtime. Ver `CLAUDE.md`.
 
-La regla de capas se hace cumplir con Biome (`noRestrictedImports` en `biome.json`), no solo por convención — `pnpm lint` falla ante una violación real. Ver `CLAUDE.md` para la arquitectura completa (qué vive en cada capa, la jerarquía de rutas/contextos, estructura de los formularios de RIT, wizards, mapeo de payloads, y las decisiones de diseño ya asentadas).
+La regla de capas se hace cumplir con ESLint (`no-restricted-imports` por capa en el `eslint.config.js` de la raíz), no solo por convención — `pnpm lint` falla ante una violación real. Ver `CLAUDE.md` para la arquitectura completa (qué vive en cada capa, la jerarquía de rutas/contextos, estructura de los formularios de RIT, wizards, mapeo de payloads, y las decisiones de diseño ya asentadas).
 
 ## Comandos
 
@@ -27,11 +27,11 @@ La regla de capas se hace cumplir con Biome (`noRestrictedImports` en `biome.jso
 pnpm install    # instalar dependencias
 pnpm dev        # servidor de desarrollo con HMR en localhost:5173
 pnpm build      # type-check (tsc -b) + build de producción → dist/
-pnpm lint       # Biome check (lint + formato)
-pnpm lint:fix   # Biome check con auto-fix
-pnpm format     # Biome format --write
+pnpm lint       # ESLint + chequeo de Prettier
+pnpm lint:fix   # ESLint --fix + Prettier --write
+pnpm format     # Prettier --write
 pnpm preview    # sirve el build de producción localmente
 pnpm verify     # solo ICA: typecheck del contrato + arnés del motor
 ```
 
-Gestor de paquetes: **pnpm** (versión fijada en `packageManager`). Linter y formateador: **Biome** (`biome.json`) — no hay ESLint ni Prettier. No hay suite de tests y no la va a haber; para el motor de ICA hay un arnés versionado (`pnpm verify`).
+Gestor de paquetes: **pnpm** (versión fijada por `devEngines` en la raíz del monorepo). Linter y formateador: **ESLint + Prettier**, con la configuración de la raíz. No hay suite de tests y no la va a haber; para el motor de ICA hay un arnés versionado (`pnpm verify`).

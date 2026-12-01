@@ -13,18 +13,18 @@ Package manager is **pnpm** (`pnpm-lock.yaml` present, version pinned in `packag
 ```bash
 pnpm dev        # Dev server with HMR at localhost:5173
 pnpm build      # Type-check (tsc -b) + Vite bundle → dist/
-pnpm lint       # Biome check (lint + format check + FSD boundary rules)
-pnpm lint:fix   # Biome check with auto-fix
-pnpm format     # Biome format, write mode
+pnpm lint       # ESLint (con las reglas de capas) + chequeo de Prettier
+pnpm lint:fix   # ESLint --fix + Prettier --write
+pnpm format     # Prettier --write
 pnpm preview    # Serve production build locally
 pnpm verify     # ICA only: contract typecheck + runtime harness (see "ICA" below)
 ```
 
-**Biome is the linter and formatter** (`biome.json`), replacing ESLint + Prettier. Style matches the old `.prettierrc`: 4-space indent, single quotes (double in JSX), semicolons, 100-char line width. There is **no automatic Tailwind class sorting** — `prettier-plugin-tailwindcss` had no stable Biome equivalent at migration time: Biome's `useSortedClasses` is still nursery and only takes `attributes`/`functions` options, so it cannot read this project's Tailwind v4 `@theme` tokens (`--color-gray-45`, `fontInter`, the `xxs`/`xs2` breakpoints). Class order is manual from here on, same as in Form-Orchestrator.
+**ESLint + Prettier son el linter y el formateador, y su configuración es la de la raíz del monorepo** (`eslint.config.js`, `.prettierrc.json`): 2 espacios, comillas simples, sin punto y coma, 100 columnas. Esta app venía de Biome (4 espacios y punto y coma) y se pasó al estándar el 2026-11-30 en dos commits: la configuración y uno solo de formato. No hay orden automático de clases de Tailwind: el orden es manual.
 
-`biome.json` downgrades several rules to `warn` — the migration verified the code is byte-identical in formatting to the old Prettier output, but Biome's linter surfaced real pre-existing issues ESLint's config never had a rule for (or reported only as a non-blocking warning): 14× `a11y/noSvgWithoutTitle` (icon components with no accessible title), 4× `style/noNonNullAssertion`, 4× `suspicious/noArrayIndexKey` (array index used as React `key` in the Skeleton components and `FileList`), 3× `correctness/useExhaustiveDependencies` (missing `mapErr` in `useCallback` deps, in `useDataListMun.ts` and `useEntity.ts` — the auto-fix would add it to the dependency array, which changes when the callback is recreated, so it was left for a deliberate follow-up rather than applied blind), plus one each of `useSemanticElements`, `useKeyWithClickEvents`, `noStaticElementInteractions`, `noNoninteractiveElementToInteractiveRole`. These are visible on every `pnpm lint` run but do not fail it — treat them as known debt to fix separately, not as noise to silence further.
+Dos reglas nuevas de `react-hooks` 7 (`set-state-in-effect` y `refs`) y `no-non-null-assertion` están en **aviso**, no en error, para esta app: señalan efectos y refs que se escribieron antes de que existieran (`useIcaDeclaracion`, `useEntity`, `useDataListMun`, `SearchSelect`, `ThemeProvider`). Son deuda conocida para revisar una por una, no ruido para silenciar. Biome también avisaba de accesibilidad en los íconos SVG (`noSvgWithoutTitle`) y de índices como `key`; ESLint no trae esas reglas y no se agregó `jsx-a11y` todavía.
 
-**`biome.json` also enforces the FSD layer boundaries** via `overrides` + `lint/style/noRestrictedImports`, one override per layer — see "Architecture" below. A boundary violation is an **error**, not a warning: `pnpm lint` fails on it.
+**El `eslint.config.js` de la raíz también hace cumplir las capas FSD** con `no-restricted-imports`, un bloque por capa (ver "Architecture" abajo). Una violación es un **error**: `pnpm lint` falla.
 
 There is no test suite and there will not be one. What exists instead is `pnpm verify`, a versioned harness for the ICA engine — see "ICA — the schema-driven declaration" below. It is not a test runner: it is the thing that lets you re-check the engine when the JSON changes.
 
@@ -43,9 +43,9 @@ Husky is installed but its hook is **not active**: there is no `core.hooksPath` 
 @shared/*     → src/shared/*
 ```
 
-**Always import cross-layer with the layer alias, never with the bare `@/`.** `@shared/ui/base` and `@/shared/ui/base` resolve to the same file, but only the first is visible to the Biome boundary rules below — `noRestrictedImports`' patterns match on `@shared/**` etc., not on `@/shared/**`. A `@/...` import silently escapes enforcement.
+**Always import cross-layer with the layer alias, never with the bare `@/`.** `@shared/ui/base` and `@/shared/ui/base` resolve to the same file, but only the first is matched by the ESLint boundary rules below, which also forbid `@/**` outright.
 
-**Within your own slice, import with a relative path, not the alias.** `src/pages/rit/components/views/CancelForm/CancelForm.tsx` importing a sibling under `pages/rit/` should say `../../constants` or similar, not `@pages/rit/constants`. This is what lets the Biome rule below tell "this file reaches into a forbidden layer" apart from "this file names its own slice by its full alias path" — the latter is a style violation the rule also catches (on purpose, see below), and the fix is always to switch to a relative path, never to add an exception.
+**Within your own slice, import with a relative path, not the alias.** `src/pages/rit/components/views/CancelForm/CancelForm.tsx` importing a sibling under `pages/rit/` should say `../../constants` or similar, not `@pages/rit/constants`. This is what lets the ESLint rule below tell "this file reaches into a forbidden layer" apart from "this file names its own slice by its full alias path" — the latter is a style violation the rule also catches (on purpose, see below), and the fix is always to switch to a relative path, never to add an exception.
 
 ## Environment Variables
 
@@ -73,11 +73,11 @@ shared      →  business-agnostic: UI kit, generic hooks/libs, api client, conf
 
 ### The rule is enforced, not just written down
 
-`biome.json` has one `overrides` entry per layer (`src/pages/**`, `src/processes/**`, `src/widgets/**`, `src/features/**`, `src/entities/**`), each setting `lint/style/noRestrictedImports` to `error` against the aliases of every layer at or above it. `pnpm lint` — and therefore `pnpm build`'s CI equivalent — fails on a violation.
+El `eslint.config.js` de la raíz tiene un bloque por capa (`src/pages/**`, `src/processes/**`, `src/widgets/**`, `src/features/**`, `src/entities/**`, `src/shared/**`) con `no-restricted-imports` en `error` contra los alias de cada capa de arriba, y un permiso extra para que `entities/catalog` lea `@entities/municipality`. `pnpm lint` falla ante una violación.
 
 **Watch the glob syntax if you ever touch these rules**: `noRestrictedImports`' `group` patterns are gitignore-style, and a single `*` does not cross `/`. `@pages/*` matches `@pages/rit` (one segment) but silently does **not** match `@pages/rit/components` (two segments) — half the real violations in this codebase went undetected on the first pass because of this. Every pattern here uses `**`.
 
-`entities/catalog/**` gets a **narrower, separate override** that relaxes the entities rule to allow `@entities/municipality/**`: `useDataListMun` needs the active municipality's `codigo` to know which department/city/document list to fetch, since catalog data is scoped per municipality. This is the one entity-to-entity reference in the codebase, and it is the kind FSD itself treats as the standard tolerated exception (one entity referencing another's identifier) rather than a sign the layer map is wrong. It is intentionally the *only* such exception — do not add another one to silence a real violation; move the offending code instead (see the worked examples below for what that looked like in practice).
+`entities/catalog/**` gets a **narrower, separate override** that relaxes the entities rule to allow `@entities/municipality/**`: `useDataListMun` needs the active municipality's `codigo` to know which department/city/document list to fetch, since catalog data is scoped per municipality. This is the one entity-to-entity reference in the codebase, and it is the kind FSD itself treats as the standard tolerated exception (one entity referencing another's identifier) rather than a sign the layer map is wrong. It is intentionally the _only_ such exception — do not add another one to silence a real violation; move the offending code instead (see the worked examples below for what that looked like in practice).
 
 ### What lives where
 
@@ -91,7 +91,7 @@ shared      →  business-agnostic: UI kit, generic hooks/libs, api client, conf
 - **`widgets/`**
   - `widgets/wizard-shell/` — the carcasa shared by the three trámites: fondo, `Header`, `StepperBar`, `TitleStep`, the field slot, and the footer actions. `FormProvider` deliberately stays **outside** it, in each `*Form.tsx` — the widget doesn't know react-hook-form exists, which is what will let ICA reuse it with a different state source.
   - `widgets/schema-form/` — the renderer that draws any JSON of the contract: `SchemaForm` → `SchemaStep` → `SchemaRowsGrid` → `SchemaField`, plus `SchemaGroupBand` (repeatable groups), `SchemaIntroModal` and `ui/` (one control per field type). **Nothing in here may name ICA.**
-  - `widgets/rit-page-shell/` — `Banner`, `Title`, and `SkeletonLayout` (a loading placeholder that visually mimics the RIT page using the *real* `Banner`/`Title`, not generic stand-ins). Consumed by two different `pages/` slices (`pages/not-found/NotFound.tsx` and `pages/rit/.../FormLoader.tsx` / `FormErrorHandler.tsx`), which is exactly why it can't live inside either page.
+  - `widgets/rit-page-shell/` — `Banner`, `Title`, and `SkeletonLayout` (a loading placeholder that visually mimics the RIT page using the _real_ `Banner`/`Title`, not generic stand-ins). Consumed by two different `pages/` slices (`pages/not-found/NotFound.tsx` and `pages/rit/.../FormLoader.tsx` / `FormErrorHandler.tsx`), which is exactly why it can't live inside either page.
 - **`features/`** — `switch-tramite/` (`Nav`, `TabContext`/`TabProvider`, `useChangeForm`, `useNavBar`, `useTabContext`, the tab list `TypeForm` and the `TypesForm` union), `legal-representative/` (`LegalRepresentative` + `useLegalRepresentative`), `accountant/` (`Accountant`). There is no `upload-documents/` feature — see "Deviations from the original plan" below.
 - **`entities/`** — `municipality/` (`EntityContext`/`EntityProvider`, `useEntity(Context)`, `DataEntity`, `RepLegMock`, the `EntityServices` API call), `activity/` (`Activity` type + the whole `OptimizedSelect` tree), `location/` (`CityDto`, `DepartmentDto`), `document-type/` (`DocumentDto`), `catalog/` (`DataListMunContext`/`Provider`, `useDataListMun(Context)`, `useDepartamentoMun`, `DataListMunServices`), `declaracion-ica/` (the ICA-specific half: schema + payload services, the `DeclaracionIcaE` contract with its type coercion, the context tables, and the mocks for what the backend does not expose yet), and `rit-tramite/` (see below).
 - **`shared/`** — `ui/` (the design system, still split into `base/feedback/navigation/overlays/wizard-actions` — the semantic grouping was kept on purpose over a flat list, see the pnpm/Biome migration history), `providers/theme/` and `providers/dialog/` (context + provider + hook, co-located — see "Why Theme/Dialog live in shared, not app" below), `lib/` (generic hooks: `useIsMobile`, `useContainerClasses`; helpers: `getFieldErrorMessage`, `inputClasses`), `api/` (`http.ts`, `ApiResponse`/`ApiResponseSingle`), `config/` (`FormDialogs`, `FileAcceptTypes` — the latter has zero consumers, pre-existing dead code, not removed), `icons/`, `types/` (`ThemePalette` **plus the whole Form-Orchestrator contract** — `formSchema.ts` and friends), and `lib/form-runtime/` (the 17 ported libraries that execute that contract; React-free, business-agnostic).
@@ -100,15 +100,15 @@ shared      →  business-agnostic: UI kit, generic hooks/libs, api client, conf
 
 The three trámite step-configs (`cancelSteps`/`inscriptionSteps`/`modificationSteps`, i.e. which fields belong to which step) and the three `*FormValues` types were originally sitting in `pages/rit/` — right next to the form components, by file-naming convention (`<Form>.config.ts` beside `<Form>.tsx`). Moving the wizard hooks into `processes/rit-tramite/` exposed that this was a **real circular dependency, not a misplaced-file accident**: the process needed the page's config to validate per step and type its `useForm<T>()`, while the page needed the process's hook to run the wizard. Neither direction alone is wrong — the data was just in the wrong layer.
 
-Checking whether `pages/rit`'s own step *components* (`EntityStep.tsx`, `ContributorStep.tsx`, ...) ever read `CancelFormValues` or `cancelSteps` directly confirmed they don't — those files are untyped RHF field lists, oblivious to the specific form-values shape. The config and the values type are process-only data that happened to be filed under the page.
+Checking whether `pages/rit`'s own step _components_ (`EntityStep.tsx`, `ContributorStep.tsx`, ...) ever read `CancelFormValues` or `cancelSteps` directly confirmed they don't — those files are untyped RHF field lists, oblivious to the specific form-values shape. The config and the values type are process-only data that happened to be filed under the page.
 
-Moving them into a **new entity**, `entities/rit-tramite/`, rather than into `processes/rit-tramite/` itself, was necessary because `features/legal-representative` *also* needs `InscriptionFormValues` and `inscriptionSteps` (to compute `RL_FIELDS`/`ACC_FIELDS`), and `processes/rit-tramite` already needs `RL_FIELDS`/`ACC_FIELDS` back from that feature. Putting the config/types in `processes` would have traded one cycle (processes↔pages) for another (processes↔features). An entity sitting below both breaks it cleanly: both import downward, neither imports the other.
+Moving them into a **new entity**, `entities/rit-tramite/`, rather than into `processes/rit-tramite/` itself, was necessary because `features/legal-representative` _also_ needs `InscriptionFormValues` and `inscriptionSteps` (to compute `RL_FIELDS`/`ACC_FIELDS`), and `processes/rit-tramite` already needs `RL_FIELDS`/`ACC_FIELDS` back from that feature. Putting the config/types in `processes` would have traded one cycle (processes↔pages) for another (processes↔features). An entity sitting below both breaks it cleanly: both import downward, neither imports the other.
 
 The four `Solicitud*E.ts` payload types (what actually gets POSTed) and `InsertDataRequest.ts` did **not** need this treatment — nothing outside `processes/rit-tramite` reads them, so they moved straight into `processes/rit-tramite/` with no entity involved.
 
 ### Why Theme/Dialog providers live in `shared/`, not `app/`
 
-The original plan called for `ThemeProvider`/`DialogProvider` to live in `app/providers/`, on the reasoning that "the provider is bootstrap." That turned out to be wrong once checked against real consumers: `widgets/wizard-shell/Header.tsx` and `shared/ui/wizard-actions/Footer.tsx` both call `useThemeContext()` directly. If the provider (and its context, and its hook) lived in `app/` — the topmost layer — nothing in `shared/` or `widgets/` could import the hook without reaching *upward*, which `noRestrictedImports` forbids and which makes no structural sense (the top layer exists to compose everything below it, not to be reached into).
+The original plan called for `ThemeProvider`/`DialogProvider` to live in `app/providers/`, on the reasoning that "the provider is bootstrap." That turned out to be wrong once checked against real consumers: `widgets/wizard-shell/Header.tsx` and `shared/ui/wizard-actions/Footer.tsx` both call `useThemeContext()` directly. If the provider (and its context, and its hook) lived in `app/` — the topmost layer — nothing in `shared/` or `widgets/` could import the hook without reaching _upward_, which `noRestrictedImports` forbids and which makes no structural sense (the top layer exists to compose everything below it, not to be reached into).
 
 The fix: `ThemeContext`/`ThemeProvider`/`useThemeContext` and `DialogContext`/`DialogProvider`/`useDialogContext` all live in `shared/providers/theme/` and `shared/providers/dialog/` — co-located, each folder self-contained. `app/router/Routes.tsx` still does the **composition** (nests `ThemeProvider > EntityProvider > ... > DialogProvider` per route), which is what "providers composition lives in app" actually means in practice: the wiring is in `app`, the implementation is in `shared`.
 
@@ -196,9 +196,9 @@ The form component (in `pages/rit/`) reads `methods`, `step`, `isLastStep`, `lab
 `use<Form>Wizard.utils.ts` is the per-trámite mapper. It receives the form values + the `codigo` from `useEntityContext()` (`@entities/municipality`) and builds a `FormData` with the backend's expected keys:
 
 ```ts
-fd.append('CodigoMunicipio', codigo);
-fd.append('IdTipoSolicitud', '3'); // 1=inscripción, 2=actualización, 3=cancelación
-fd.append('IdTipoDocumento', String(form.tipoDocumento));
+fd.append('CodigoMunicipio', codigo)
+fd.append('IdTipoSolicitud', '3') // 1=inscripción, 2=actualización, 3=cancelación
+fd.append('IdTipoDocumento', String(form.tipoDocumento))
 // ...
 ```
 
@@ -235,7 +235,7 @@ The Nav (`@features/switch-tramite`) drives `TabContext.typeForm`; `FormRenderer
 All HTTP calls go through the axios instance in `shared/api/http.ts`:
 
 ```ts
-axios.create({ baseURL: import.meta.env.VITE_API_BASE ?? '/' });
+axios.create({ baseURL: import.meta.env.VITE_API_BASE ?? '/' })
 ```
 
 The services (`EntityServices` in `entities/municipality/api/`, `DataListMunServices` in `entities/catalog/api/`, `InsertDataRequest` in `processes/rit-tramite/`) return the raw response body typed as `ApiResponseSingle<T>` / `ApiResponse<T>` (`shared/api/`). There is **no runtime validation** of API payloads — the backend contract is trusted, and TypeScript types are the only safety net.
@@ -246,17 +246,17 @@ Even though `InscriptionForm`, `ModificationForm`, and `CancelForm` share large 
 
 When fixing a shared concern (Dialog handling, Loader, common validation), apply the change to all three forms manually. **Do not extract a unified component or an HOC for their logic.** Helper functions (pure utilities) are fine, and so is a shared **visual** shell.
 
-**The visual carcasa (`widgets/wizard-shell/`) is the one thing that *is* shared**, and this is a deliberate refinement of the rule above, not an exception to it: the three forms had byte-for-byte identical JSX for their fondo/`Header`/`StepperBar`/`TitleStep`/footer, which is presentation, not trámite-specific behavior. `FormProvider` stays outside the widget in each `*Form.tsx` for exactly this reason — the widget doesn't know react-hook-form exists, so a municipality that needs a different shell for one trámite can still just not use it, or pass different props; nothing about sharing the shell couples the three forms' actual logic together.
+**The visual carcasa (`widgets/wizard-shell/`) is the one thing that _is_ shared**, and this is a deliberate refinement of the rule above, not an exception to it: the three forms had byte-for-byte identical JSX for their fondo/`Header`/`StepperBar`/`TitleStep`/footer, which is presentation, not trámite-specific behavior. `FormProvider` stays outside the widget in each `*Form.tsx` for exactly this reason — the widget doesn't know react-hook-form exists, so a municipality that needs a different shell for one trámite can still just not use it, or pass different props; nothing about sharing the shell couples the three forms' actual logic together.
 
 One concrete case where "share logic" was tempting and got resolved differently instead: `LegalRepresentative`/`Accountant` (`features/`) used to read `useTabContext()` themselves to compute `isModificate` (whether to show "Actualizado" copy on two labels). That's a `features/` file reaching into another `features/` slice, and it was also unnecessary — the step component that renders them (`InscriptionForm`'s vs. `ModificationForm`'s `LegalRepresentativeStep.tsx`) already knows statically which trámite it is, being literally a different file. `isModificate` is now a plain boolean **prop**, hardcoded `false`/`true` at each of the two call sites. Same computed value, zero cross-feature context read.
 
 ## ICA — the schema-driven declaration
 
-`pages/ica/` is **not** a hand-written form. It receives the JSON that **Form-Orchestrator** (`../../Form-Orchestrator`, a separate repo in the same workspace) exports and *executes* it: it renders the steps and fields the JSON declares, runs the chained calculations, validates per screen, builds the `DeclaracionIcaE` payload and submits it.
+`pages/ica/` is **not** a hand-written form. It receives the JSON that **Form-Orchestrator** (`../../Form-Orchestrator`, a separate repo in the same workspace) exports and _executes_ it: it renders the steps and fields the JSON declares, runs the chained calculations, validates per screen, builds the `DeclaracionIcaE` payload and submits it.
 
-**The rule that governs every line of it: the consumer may not know anything about ICA that does not come in the JSON.** A hardcoded field name, formula or validation is a bug, not a shortcut — that is exactly the engine that was already reverted once (`0e2fd78`, the `SchemaForm` engine that lived in `shared/forms/`). The only thing legitimately hardcoded is *how the contract is interpreted*, never *what the contract says*.
+**The rule that governs every line of it: the consumer may not know anything about ICA that does not come in the JSON.** A hardcoded field name, formula or validation is a bug, not a shortcut — that is exactly the engine that was already reverted once (`0e2fd78`, the `SchemaForm` engine that lived in `shared/forms/`). The only thing legitimately hardcoded is _how the contract is interpreted_, never _what the contract says_.
 
-This is the opposite of RIT by design, and both live in this project on purpose. RIT is three hand-written JSX trámites whose divergence per municipality is cheap because the code is physically separate; ICA is one renderer whose divergence per municipality costs nothing because the *form* is data.
+This is the opposite of RIT by design, and both live in this project on purpose. RIT is three hand-written JSX trámites whose divergence per municipality is cheap because the code is physically separate; ICA is one renderer whose divergence per municipality costs nothing because the _form_ is data.
 
 ### Where each piece lives
 
@@ -305,7 +305,7 @@ Precedencias que hay que respetar al pie: **`visibleWhen` → `alwaysDisabled` �
 
 ### Por qué ICA no usa react-hook-form
 
-Porque lo difícil no es la capa de estado sino el runtime, y una **bolsa de valores plana** hace mucho más fácil lo que sí es difícil: que un script escriba de vuelta sobre un campo, y que cada repetición de un grupo tenga su propio ámbito (dentro de una actividad `{campo}` es el escalar de *esa* fila; desde la raíz el mismo nombre es la columna entera como array).
+Porque lo difícil no es la capa de estado sino el runtime, y una **bolsa de valores plana** hace mucho más fácil lo que sí es difícil: que un script escriba de vuelta sobre un campo, y que cada repetición de un grupo tenga su propio ámbito (dentro de una actividad `{campo}` es el escalar de _esa_ fila; desde la raíz el mismo nombre es la columna entera como array).
 
 RIT sigue con RHF y no se toca. **Los campos no se comparten entre los dos**: los de `shared/ui/base` están atados a `useController` y son de RIT; los de `widgets/schema-form/ui/` los maneja el runtime. Esa duplicación es la decisión, no un descuido.
 
@@ -313,7 +313,7 @@ Lo único que sí se comparte es la carcasa visual (`widgets/wizard-shell/`), qu
 
 ### Dos trampas de tipos que ya costaron sangre
 
-1. **Los ids de catálogo van como TEXTO, siempre.** Los endpoints devuelven `number`. Las *condiciones* toleran la diferencia (`looseEquals` normaliza los dos lados), pero la *validación* no: `coerceValue` no convierte a texto para `select`/`search_select`/`toggle_group`/`radio_group`, así que un id numérico llega crudo a `z.string()` y **reprueba un campo que el contribuyente llenó bien y no tiene forma de corregir**. La conversión va en el adaptador (`processes/ica-declaracion/catalogResolver.ts`), nunca en el control.
+1. **Los ids de catálogo van como TEXTO, siempre.** Los endpoints devuelven `number`. Las _condiciones_ toleran la diferencia (`looseEquals` normaliza los dos lados), pero la _validación_ no: `coerceValue` no convierte a texto para `select`/`search_select`/`toggle_group`/`radio_group`, así que un id numérico llega crudo a `z.string()` y **reprueba un campo que el contribuyente llenó bien y no tiene forma de corregir**. La conversión va en el adaptador (`processes/ica-declaracion/catalogResolver.ts`), nunca en el control.
 
 2. **Y a la salida, al revés.** El formulario guarda los ids como texto y el contrato del backend declara esas hojas como `number`, así que el payload que arma el motor manda `"2"` donde se espera `2` y System.Text.Json rechazaría la declaración entera. `coerceIcaPayload` (`entities/declaracion-ica/model/payloadSchema.ts`) convierte cada hoja al tipo que declara el contrato. Un valor que no se puede convertir se devuelve **tal cual**, nunca como 0 ni como NaN: que el backend lo rechace es preferible a mandar un número inventado en una declaración tributaria.
 
@@ -327,13 +327,13 @@ El redondeo (al millar), los decimales y el recorte de signo corren **al salir d
 
 Cada uno en su archivo, anotado con el endpoint que lo reemplaza. **Ninguno impide trabajar; los tres primeros impiden salir a producción.**
 
-| Mock | Reemplaza | Qué pasa sin él |
-|---|---|---|
-| `api/catalogos.mock.ts` → `TARIFA_POR_MIL_MOCK` | la columna `tarifaXMil` de `ListaActividadesEconomicas` | **El impuesto de cada actividad da 0, y como toda la cadena cuelga de ahí, del renglón 17 al 40 dan cero.** Es un solo número para todas las actividades a propósito: una tabla inventada se leería como datos reales. |
-| `api/catalogos.mock.ts` → los cuatro catálogos | endpoints de `tipos_persona`, `periodos_anuales`, `tipos_declaracion`, `tipos_sancion` | Esos campos quedan sin opciones. Ojo con `tipos_persona`: Form-Orchestrator anota que el endpoint sería `ListaTipoPersonaNoConvencional` (consorcio / patrimonio autónomo), que **no** es natural contra jurídica. |
-| `api/contextTables.mock.ts` | endpoints de fechas máximas de presentación y de UVT/SMMLV | La sanción por extemporaneidad (renglón 31) y los intereses de mora (37) no se autoliquidan. El diseño **falla abierto**: sin tabla no hay mora, y el campo queda escribible a mano en vez de mostrar un 0 bloqueado que parece un cálculo ya hecho. |
-| `api/FormSchemaServices.mock.ts` | `GET /CommonApi/FormSchema/{codigo}/{formType}` (**contrato propuesto, sin acordar**) | — |
-| `api/DeclaracionIcaServices.ts` | el endpoint del POST está **propuesto, sin acordar** | — |
+| Mock                                            | Reemplaza                                                                              | Qué pasa sin él                                                                                                                                                                                                                                      |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `api/catalogos.mock.ts` → `TARIFA_POR_MIL_MOCK` | la columna `tarifaXMil` de `ListaActividadesEconomicas`                                | **El impuesto de cada actividad da 0, y como toda la cadena cuelga de ahí, del renglón 17 al 40 dan cero.** Es un solo número para todas las actividades a propósito: una tabla inventada se leería como datos reales.                               |
+| `api/catalogos.mock.ts` → los cuatro catálogos  | endpoints de `tipos_persona`, `periodos_anuales`, `tipos_declaracion`, `tipos_sancion` | Esos campos quedan sin opciones. Ojo con `tipos_persona`: Form-Orchestrator anota que el endpoint sería `ListaTipoPersonaNoConvencional` (consorcio / patrimonio autónomo), que **no** es natural contra jurídica.                                   |
+| `api/contextTables.mock.ts`                     | endpoints de fechas máximas de presentación y de UVT/SMMLV                             | La sanción por extemporaneidad (renglón 31) y los intereses de mora (37) no se autoliquidan. El diseño **falla abierto**: sin tabla no hay mora, y el campo queda escribible a mano en vez de mostrar un 0 bloqueado que parece un cálculo ya hecho. |
+| `api/FormSchemaServices.mock.ts`                | `GET /CommonApi/FormSchema/{codigo}/{formType}` (**contrato propuesto, sin acordar**)  | —                                                                                                                                                                                                                                                    |
+| `api/DeclaracionIcaServices.ts`                 | el endpoint del POST está **propuesto, sin acordar**                                   | —                                                                                                                                                                                                                                                    |
 
 **Los ids de catálogo son contrato compartido y el JSON tiene tres escritos a mano**: `tipo_sancion === "1"` decide si la sanción se autoliquida, `tipo_sancion === "4"` revela la descripción, y `tipo_documento === "2"` es NIT. Si el backend reordena esos catálogos, esas reglas se rompen **en silencio**.
 
@@ -382,7 +382,7 @@ Implementado pero sin probar contra datos reales: `checkbox`, `checkbox_group`, 
 - Tailwind CSS v4 (not v3) — no `tailwind.config.js`; configuration lives in CSS via `@theme`.
 - `OptimizedSelect` (`entities/activity/ui/OptimizedSelect/`) uses `react-window` virtualization (**`react-select` + `react-window`**, not `rc-select` — `rc-select` and `react-widgets` are both declared in `package.json` with zero consumers anywhere in `src/`, pre-existing dead dependencies). Do not replace with a native `<select>` for the large activity list (1000+ options).
 - Multi-tenancy is driven by the `?c=<codigoMunicipio>` query string; the value will be encrypted in the future, so do not encode it into hardcoded URLs.
-- **A cross-layer import must use the layer alias (`@shared/...`, `@entities/...`, ...), never the bare `@/...`.** Biome's boundary rules only see the layer aliases; `@/shared/foo` and `@shared/foo` resolve identically at build time but only the second is checked.
+- **A cross-layer import must use the layer alias (`@shared/...`, `@entities/...`, ...), never the bare `@/...`.** the ESLint boundary rules reject `@/...` imports.
 - **A same-slice import must be relative, never the full alias path.** `pnpm lint` treats `@pages/rit/foo` written from inside `pages/rit/bar` the same as a genuine cross-layer violation — the fix is always a relative path, never an override exception.
 - **Nothing about ICA may be hardcoded outside its JSON** — not a field name, not a formula, not a step. That is the mistake the reverted `SchemaForm` engine (`0e2fd78`) already made once.
 - **`shared/types/formSchema.ts` is a calque, not a redaction.** It is copied from `Form-Orchestrator/src/types/exportForm.ts`; when the emitter changes, re-copy it. Re-typing it by hand is how the two definitions drift apart without anything warning.
