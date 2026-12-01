@@ -4,6 +4,7 @@ import { ACTION_TIER_CLASSES } from '../../../constants'
 // cuentan la espera.
 export const UPLOAD_BUTTON_CLASSES: string = ACTION_TIER_CLASSES.primary.compact
 
-export const UPLOAD_LABEL: string = 'Revisar el formulario y subirlo a la API'
+export const uploadLabel = (municipio: string): string =>
+  `Revisar el formulario y publicarlo para el municipio ${municipio}`
 
-export const UPLOADING_LABEL: string = 'Subiendo el formulario…'
+export const UPLOADING_LABEL: string = 'Publicando el formulario…'

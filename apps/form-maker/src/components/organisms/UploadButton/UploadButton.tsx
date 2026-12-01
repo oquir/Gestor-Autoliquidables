@@ -1,16 +1,19 @@
 import { CloudUpload } from 'reicon-react'
 import { useExportReview } from '../../../hooks/useExportReview/useExportReview'
+import { readMunicipioParam } from '../../../lib/formUpload/formUpload'
 import { useFormUpload } from '../../../hooks/useFormUpload/useFormUpload'
 import { ExportReviewModal } from '../ExportReviewModal/ExportReviewModal'
-import { UPLOAD_BUTTON_CLASSES, UPLOAD_LABEL, UPLOADING_LABEL } from './UploadButton.constants'
+import { UPLOAD_BUTTON_CLASSES, UPLOADING_LABEL, uploadLabel } from './UploadButton.constants'
 import type { UploadButtonProps } from './UploadButton.types'
 import { Spinner, Tooltip } from '../../atoms'
 
-// La accion principal: pasa por la misma revision que Exportar y sube el JSON a la API.
+// La accion principal: pasa por la misma revision que Exportar y lo publica en el dashboard para el consumidor.
 export function UploadButton({ iconOnly = false }: UploadButtonProps) {
   const { isUploading, upload } = useFormUpload()
   const { problems, hasErrors, request, proceedAnyway, goTo, close } = useExportReview(upload)
-  const label: string = isUploading ? UPLOADING_LABEL : UPLOAD_LABEL
+  const label: string = isUploading
+    ? UPLOADING_LABEL
+    : uploadLabel(readMunicipioParam(window.location.search))
 
   return (
     <>
