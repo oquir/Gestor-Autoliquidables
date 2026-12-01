@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import ThemeContext from './ThemeContext'
 import type { ThemePalette, Props } from './ThemeProvider.types'
 
@@ -62,8 +62,9 @@ function normalizeRgbOrHex(colorStr: string): string | null {
 
 function mixHex(baseHex: string, mixWithHex: string, weight: number) {
   const w = clamp01(weight)
-  const b = hexToRgb(baseHex)!
-  const m = hexToRgb(mixWithHex)!
+  const b = hexToRgb(baseHex)
+  const m = hexToRgb(mixWithHex)
+  if (!b || !m) return baseHex
   const r = b.r * (1 - w) + m.r * w
   const g = b.g * (1 - w) + m.g * w
   const bl = b.b * (1 - w) + m.b * w
@@ -89,11 +90,15 @@ const ThemeProvider = ({
     buildPalette(initialHex, lightenPct, darkenPct),
   )
 
-  // Si el padre cambia initialColor: solo actualiza si el formato es válido (hex/rgb).
-  useEffect(() => {
+  // Si el padre cambia initialColor: solo actualiza si el formato es válido (hex/rgb). Se ajusta
+  // durante el render (no en un efecto) comparando con lo recibido la vez anterior.
+  const entrada: string = `${initialColor}|${lightenPct}|${darkenPct}`
+  const [entradaPrevia, setEntradaPrevia] = useState<string>(entrada)
+  if (entrada !== entradaPrevia) {
+    setEntradaPrevia(entrada)
     const hex = normalizeRgbOrHex(initialColor)
     if (hex) setColors(buildPalette(hex, lightenPct, darkenPct))
-  }, [initialColor, lightenPct, darkenPct])
+  }
 
   const onchangecolor = useCallback(
     (colorStr: string) => {

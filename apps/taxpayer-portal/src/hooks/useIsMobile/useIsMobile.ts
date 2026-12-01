@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useCallback } from 'react'
+import { useCallback, useSyncExternalStore } from 'react'
 import type { UseIsMobileOptions, NavigatorWithUserAgentData } from './useIsMobile.types'
 
 function getIsMobile(breakpoint: number, layoutOnly: boolean = false): boolean {
@@ -33,57 +33,56 @@ function getIsMobile(breakpoint: number, layoutOnly: boolean = false): boolean {
 function useIsMobile(options: UseIsMobileOptions = {}): boolean {
   const { breakpoint = 768, layoutOnly = false } = options
 
-  const [isMobile, setIsMobile] = useState<boolean>(() => getIsMobile(breakpoint, layoutOnly))
+  // El navegador es la fuente de verdad: useSyncExternalStore lee el valor al renderizar y avisa
+  // cuando una media query, la orientacion o el tamano de la ventana lo cambian.
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      const mediaQueries: MediaQueryList[] = [
+        window.matchMedia(`(max-width: ${breakpoint}px)`),
+        window.matchMedia('(pointer: coarse)'),
+        window.matchMedia('(hover: none)'),
+      ]
 
-  const mediaQueries = useMemo(() => {
-    if (typeof window === 'undefined') return null
-    return {
-      width: window.matchMedia(`(max-width: ${breakpoint}px)`),
-      pointer: window.matchMedia('(pointer: coarse)'),
-      hover: window.matchMedia('(hover: none)'),
-    }
-  }, [breakpoint])
-
-  const updateIsMobile = useCallback(() => {
-    const newValue = getIsMobile(breakpoint, layoutOnly)
-    setIsMobile((prev) => (prev !== newValue ? newValue : prev))
-  }, [breakpoint, layoutOnly])
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || !mediaQueries) return
-
-    const { width, pointer, hover } = mediaQueries
-
-    const handleChange = () => requestAnimationFrame(updateIsMobile)
-
-    const listeners: Array<{ mq: MediaQueryList; handler: () => void }> = []
-    ;[width, pointer, hover].forEach((mq) => {
-      const handler = () => handleChange()
-      if ('addEventListener' in mq) {
-        mq.addEventListener('change', handler)
-        listeners.push({ mq, handler })
-      } else if ('addListener' in mq) {
-        ;(mq as unknown as { addListener: (h: () => void) => void }).addListener(handler)
-        listeners.push({ mq, handler })
+      // Se espera un cuadro: al girar el telefono el layout todavia no se asento en el evento.
+      let frame: number | null = null
+      const handleChange = () => {
+        if (frame !== null) cancelAnimationFrame(frame)
+        frame = requestAnimationFrame(() => {
+          frame = null
+          onChange()
+        })
       }
-    })
 
-    window.addEventListener('orientationchange', handleChange)
-    window.addEventListener('resize', handleChange)
-    updateIsMobile()
-
-    return () => {
-      listeners.forEach(({ mq, handler }) => {
-        if ('removeEventListener' in mq) mq.removeEventListener('change', handler)
-        else if ('removeListener' in mq)
-          (mq as unknown as { removeListener: (h: () => void) => void }).removeListener(handler)
+      mediaQueries.forEach((mq) => {
+        if ('addEventListener' in mq) mq.addEventListener('change', handleChange)
+        else if ('addListener' in mq)
+          (mq as unknown as { addListener: (h: () => void) => void }).addListener(handleChange)
       })
-      window.removeEventListener('orientationchange', handleChange)
-      window.removeEventListener('resize', handleChange)
-    }
-  }, [mediaQueries, updateIsMobile])
+      window.addEventListener('orientationchange', handleChange)
+      window.addEventListener('resize', handleChange)
 
-  return isMobile
+      return () => {
+        if (frame !== null) cancelAnimationFrame(frame)
+        mediaQueries.forEach((mq) => {
+          if ('removeEventListener' in mq) mq.removeEventListener('change', handleChange)
+          else if ('removeListener' in mq)
+            (mq as unknown as { removeListener: (h: () => void) => void }).removeListener(
+              handleChange,
+            )
+        })
+        window.removeEventListener('orientationchange', handleChange)
+        window.removeEventListener('resize', handleChange)
+      }
+    },
+    [breakpoint],
+  )
+
+  const getSnapshot = useCallback(
+    () => getIsMobile(breakpoint, layoutOnly),
+    [breakpoint, layoutOnly],
+  )
+
+  return useSyncExternalStore(subscribe, getSnapshot, () => false)
 }
 
 function useIsNarrowScreen(breakpoint: number = 768): boolean {

@@ -47,8 +47,16 @@ const useDataListMun = (opts: Options = {}) => {
     error: null,
   })
 
-  const { departments, cities, documents, activities, codigoMunicipio, status, loading, error } =
-    state
+  const {
+    departments,
+    cities,
+    documents,
+    activities,
+    codigoMunicipio,
+    status,
+    loading: loadingEstado,
+    error,
+  } = state
 
   const activitiesCacheRef = useRef<Map<string, Activity[]>>(new Map())
   const mountedRef = useRef(true)
@@ -195,18 +203,15 @@ const useDataListMun = (opts: Options = {}) => {
   useEffect(() => {
     mountedRef.current = true
 
-    if (!auto) {
-      setState((s) => ({ ...s, loading: false }))
-    } else if (!isEntityReady) {
-      setState((s) => ({ ...s, loading: true }))
-    } else {
-      void run(initialCode)
-    }
+    if (auto && isEntityReady) void run(initialCode)
 
     return () => {
       mountedRef.current = false
     }
   }, [auto, isEntityReady, initialCode, run])
+
+  // Sin auto no hay nada que cargar; con auto, mientras el municipio no este listo se espera.
+  const loading: boolean = !auto ? false : !isEntityReady ? true : loadingEstado
 
   const loadingComputed = entityLoading || status === 'loading' || status === 'idle'
 

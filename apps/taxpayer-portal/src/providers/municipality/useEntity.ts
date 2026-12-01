@@ -7,6 +7,16 @@ const useEntity = (opts: Options = {}) => {
   const { onchangecolor } = useThemeContext()
   const { auto = true, initialCode } = opts
 
+  // 🔹 Lee ?c= si no te pasaron initialCode
+  const urlCode = useMemo(() => {
+    if (typeof window === 'undefined') return undefined
+    const params = new URLSearchParams(window.location.search)
+    const c = params.get('c') ?? ''
+    return c || undefined
+  }, [])
+
+  const effectiveCode = initialCode ?? urlCode
+
   // 🔹 Estado único: un solo objeto para todo
   const [state, setState] = useState<{
     status: Status
@@ -18,7 +28,7 @@ const useEntity = (opts: Options = {}) => {
     status: 'idle',
     loading: auto,
     error: null,
-    codigo: null,
+    codigo: effectiveCode ?? null,
     data: null,
   })
 
@@ -26,16 +36,6 @@ const useEntity = (opts: Options = {}) => {
 
   const mountedRef = useRef(true)
   const lastCodeRef = useRef<string | undefined>(undefined)
-
-  // 🔹 Lee ?c= si no te pasaron initialCode
-  const urlCode = useMemo(() => {
-    if (typeof window === 'undefined') return undefined
-    const params = new URLSearchParams(window.location.search)
-    const c = params.get('c') ?? ''
-    return c || undefined
-  }, [])
-
-  const effectiveCode = initialCode ?? urlCode
 
   // 🔹 Mapeo de errores
   const mapErr = (err: unknown) =>
@@ -120,13 +120,8 @@ const useEntity = (opts: Options = {}) => {
   // 🔹 Efecto inicial
   useEffect(() => {
     mountedRef.current = true
-    setState((s) => ({ ...s, codigo: effectiveCode ?? null }))
 
-    if (auto) {
-      void run(effectiveCode)
-    } else {
-      setState((s) => ({ ...s, loading: false }))
-    }
+    if (auto) void run(effectiveCode)
 
     return () => {
       mountedRef.current = false
