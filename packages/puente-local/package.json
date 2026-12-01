@@ -1,0 +1,21 @@
+{
+  "name": "@autoliquidables/puente-local",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./anfitrion": "./src/anfitrion.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "lint": "eslint . && prettier --check . --ignore-path ../../.gitignore --ignore-path ../../.prettierignore",
+    "format": "prettier --write . --ignore-path ../../.gitignore --ignore-path ../../.prettierignore"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "6.2.8",
+    "typescript": "6.0.3",
+    "vitest": "5.1.0"
+  }
+}

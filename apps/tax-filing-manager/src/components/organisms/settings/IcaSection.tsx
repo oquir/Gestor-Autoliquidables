@@ -217,7 +217,7 @@ export default function IcaSection({ b, change, editable, errors, taxes }: IcaSe
           }
           value={withSelfWithholding && b.crossCheckSelfWithholdings}
           isDisabled={!editable || !withSelfWithholding}
-          onChange={(v) => change({ crossCheckSelfWithholdings: v })} 
+          onChange={(v) => change({ crossCheckSelfWithholdings: v })}
         />
       </div>
     </Section>

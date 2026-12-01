@@ -14,6 +14,7 @@
     "check:chunks": "tsx scripts/checkChunks.ts"
   },
   "dependencies": {
+    "@autoliquidables/puente-local": "workspace:*",
     "@codemirror/autocomplete": "6.20.3",
     "@codemirror/commands": "6.11.0",
     "@codemirror/lang-javascript": "6.2.5",

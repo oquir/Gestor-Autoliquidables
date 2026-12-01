@@ -1,6 +1,7 @@
 export const UPLOAD_TOAST_COPY = {
-  loading: 'Subiendo el formulario…',
-  loadingDescription: 'Enviando el JSON a la API.',
-  success: 'Formulario subido',
-  error: 'No se pudo subir el formulario',
+  loading: 'Publicando el formulario…',
+  loadingDescription: 'Guardándolo en el dashboard para que el consumidor lo cargue.',
+  success: 'Formulario publicado',
+  simulated: 'Subida simulada',
+  error: 'No se pudo publicar el formulario',
 } as const

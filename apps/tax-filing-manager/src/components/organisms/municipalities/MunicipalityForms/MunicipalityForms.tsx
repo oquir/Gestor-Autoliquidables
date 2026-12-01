@@ -1,26 +1,37 @@
 import { useState } from 'react'
-import { ArrowUpRight } from 'reicon-react'
-import { FORM_BUILDER_URL } from '../../../../constants'
 import { taxLabel, goLiveText, can, useSession, TAXES } from '../../../../lib'
+import {
+  TIENE_CONSUMIDOR,
+  claveFormulario,
+  declarationUrl,
+  formBuilderUrl,
+  usePublishedForms,
+} from '../../../../lib/puente'
 import type { Tax } from '../../../../types'
 import { Card, Switch } from '../../../atoms'
 import { CardHeader, DisabledBadge, InfoTip, Tooltip } from '../../../molecules'
 import GoLiveModal from '../GoLiveModal'
+import FormLink from './FormLink'
+import PublicationStatus from './PublicationStatus'
 import { COLUMN_INFO, GROUPS } from './MunicipalityForms.constants'
 import type { MunicipalityModulesProps, FormOption } from './MunicipalityForms.types'
 
 /**
  * Matriz de los formularios del municipio: cuáles gestiona y, para cada uno, su revisión y lo que recibe en la ventanilla.
  * La primera vez que se activa un formulario se pide su fecha de salida a producción.
- * De cada formulario que gestiona se abre FormMaker, en otra pestaña, para editarlo.
+ * De cada formulario que gestiona se abre FormMaker, en otra pestaña, para editarlo, y se ve cuándo se publicó la última versión.
+ * El ICA además abre la declaración del contribuyente, que carga ese formulario publicado.
  */
 export default function MunicipalityForms({
+  daneCode,
   switches: sw,
   pausas,
   change,
 }: MunicipalityModulesProps) {
   const { user } = useSession()
   const canOpenBuilder = can(user?.role, 'openFormBuilder')
+  /** Lo que FormMaker ha publicado para este municipio; `null` mientras carga. */
+  const published = usePublishedForms()
   /** El impuesto que se activa por primera vez, mientras se pide su fecha. */
   const [requesting, setRequesting] = useState<Tax | null>(null)
 
@@ -98,20 +109,29 @@ export default function MunicipalityForms({
                     <span className="mt-0.5 block text-xs font-normal text-fg-muted">
                       {goLiveText(sw.inProductionSince[i])}
                     </span>
-                    {manages && canOpenBuilder && (
-                      // Por ahora abre FormMaker sin contexto; después llevará el municipio y quizá el impuesto.
-                      <a
-                        href={FORM_BUILDER_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-brand-fg hover:underline"
-                      >
-                        Editar formulario
-                        <ArrowUpRight className="size-3.5" aria-hidden />
-                        <span className="sr-only">
-                          de {taxLabel[i]} (se abre en una pestaña nueva)
-                        </span>
-                      </a>
+                    {manages && (
+                      <PublicationStatus
+                        publication={published?.get(claveFormulario(daneCode, i))}
+                        loading={published === null}
+                      />
+                    )}
+                    {manages && (
+                      <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
+                        {canOpenBuilder && (
+                          <FormLink
+                            href={formBuilderUrl(daneCode, i)}
+                            label="Editar formulario"
+                            tax={i}
+                          />
+                        )}
+                        {TIENE_CONSUMIDOR[i] && (
+                          <FormLink
+                            href={declarationUrl(daneCode)}
+                            label="Abrir declaración"
+                            tax={i}
+                          />
+                        )}
+                      </div>
                     )}
                   </th>
                   <td className="px-3 py-3 text-center align-top">

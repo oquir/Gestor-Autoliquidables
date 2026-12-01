@@ -1,0 +1,21 @@
+@import 'tailwindcss';
+
+body {
+  font-family: 'Montserrat Variable', 'Inter Variable', sans-serif;
+}
+
+@utility fontInter {
+  font-family: 'Inter Variable', sans-serif;
+}
+
+@theme {
+  --color-secondary: #e1e1e1;
+  --color-gray-25: #efefef;
+  --color-gray-45: #717171;
+  --color-gray-55: #e2e0e0;
+  --color-gray-75: #333534;
+  --breakpoint-xxs: 320px;
+  --breakpoint-xs: 360px;
+  --breakpoint-xs2: 390px;
+  --breakpoint-xsL: 414px;
+}

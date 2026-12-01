@@ -1,5 +1,6 @@
 packages:
   - apps/*
+  - packages/*
 
 # pnpm no ejecuta los scripts de instalación de una dependencia salvo que se los apruebe acá. Es
 # una defensa contra el postinstall de un paquete comprometido, y por eso la lista se declara en el
@@ -11,6 +12,7 @@ packages:
 allowBuilds:
   core-js: false
   esbuild: true
+  '@tailwindcss/oxide': true
 
 # No instalar versiones publicadas hace menos de 7 días (en minutos).
 minimumReleaseAge: 10080

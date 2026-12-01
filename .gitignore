@@ -28,3 +28,6 @@ dist-ssr
 skills-lock.json
 **/.claude/skills
 .agents
+
+# Informe de tamaño del bundle (rollup-plugin-visualizer)
+bundle-stats.html

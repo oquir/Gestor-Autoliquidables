@@ -2,10 +2,10 @@
 // a listo. Corre despues de la revision (useExportReview). El en-curso vive en el store y no aca: si
 // se pliega el panel a mitad de la subida, el boton del chip tiene que seguir bloqueado.
 import { toast } from 'sonner'
-import { buildFormExportFile } from '../../lib/exportForm/exportForm'
+import { buildFormExport } from '../../lib/exportForm/exportForm'
 import { uploadFormExport } from '../../lib/formUpload/formUpload'
 import { useFormStore } from '../../store/formStore'
-import type { FormExportFile } from '../../types/exportForm'
+import type { FormExport } from '../../types/exportForm'
 import type { FormState } from '../../types/formStoreTypes'
 import type { FormUploadResult } from '../../types/upload'
 import { UPLOAD_TOAST_COPY } from './useFormUpload.constants'
@@ -27,7 +27,8 @@ export function useFormUpload(): UseFormUploadResult {
 
     // Se arma dentro de la promesa: un fallo al compilar tambien termina en el toast de error.
     const request: Promise<FormUploadResult> = Promise.resolve().then(() => {
-      const file: FormExportFile = buildFormExportFile(
+      // Sin builderDraft: el consumidor no lo usa y pesa lo que el formulario entero.
+      const file: FormExport = buildFormExport(
         state.formSteps,
         state.setupConfig,
         state.introModal.steps,
@@ -38,10 +39,15 @@ export function useFormUpload(): UseFormUploadResult {
 
     request
       .then((result) => {
-        toast.success(UPLOAD_TOAST_COPY.success, {
-          id: toastId,
-          description: describeUpload(result),
-        })
+        // Simulada: el dashboard no respondio y nada se guardo; no se celebra como si hubiera llegado.
+        const show = result.mode === 'publicado' ? toast.success : toast.warning
+        show(
+          result.mode === 'publicado' ? UPLOAD_TOAST_COPY.success : UPLOAD_TOAST_COPY.simulated,
+          {
+            id: toastId,
+            description: describeUpload(result),
+          },
+        )
       })
       .catch((error: unknown) => {
         toast.error(UPLOAD_TOAST_COPY.error, {
