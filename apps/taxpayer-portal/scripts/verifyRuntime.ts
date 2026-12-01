@@ -1,17 +1,11 @@
 // El arnes del motor (pnpm verify): corre el JSON real contra el runtime y afirma que los renglones calculan bien; escenarios en multiplos de 1000 para que el rounding sea neutro.
 
-import type { DeclaracionIcaE } from '../src/entities/declaracion-ica/model/DeclaracionIcaE'
-import {
-  coerceIcaPayload,
-  flattenLeaves,
-} from '../src/entities/declaracion-ica/model/payloadSchema'
-import formSchemaMock from '../src/entities/declaracion-ica/api/formSchema.mock.json'
-import type { CityDto, DepartmentDto } from '../src/entities/location'
-import {
-  CATALOGOS_SOPORTADOS,
-  resolverCatalogo,
-} from '../src/processes/ica-declaracion/catalogResolver'
-import type { CatalogosDisponibles } from '../src/processes/ica-declaracion/catalogResolver.types'
+import type { DeclaracionIcaE } from '../src/types/declaracionIca'
+import { coerceIcaPayload, flattenLeaves } from '../src/lib/payloadSchema/payloadSchema'
+import formSchemaMock from '../src/data/formSchema.mock.json'
+import type { CityDto, DepartmentDto } from '../src/types'
+import { CATALOGOS_SOPORTADOS, resolverCatalogo } from '../src/lib/catalogResolver/catalogResolver'
+import type { CatalogosDisponibles } from '../src/lib/catalogResolver/catalogResolver.types'
 import {
   buildPayload,
   buildRuntimeModel,
@@ -23,21 +17,21 @@ import {
   unsupportedRequires,
   validateRuntime,
   visibleSteps,
-} from '../src/shared/lib/form-runtime'
+} from '../src/lib/form-runtime'
 import type {
   PreviewState,
   RuntimeSnapshot,
   RuntimeValues,
   ValidationResult,
-} from '../src/shared/types/formRuntime'
-import type { SchemaLeaf } from '../src/entities/declaracion-ica/model/payloadSchema.types'
-import type { CatalogOption } from '../src/shared/types/catalog'
+} from '../src/types/formRuntime'
+import type { SchemaLeaf } from '../src/lib/payloadSchema/payloadSchema.types'
+import type { CatalogOption } from '../src/types/catalog'
 import type {
   ExportedField,
   ExportedGroupCheck,
   ExportedRepeatableGroup,
   FormExport,
-} from '../src/shared/types/formSchema'
+} from '../src/types/formSchema'
 
 // El calco del contrato ya se comprueba por tipos en checkContract.ts; aca solo hace falta el valor.
 const form: FormExport = formSchemaMock as unknown as FormExport

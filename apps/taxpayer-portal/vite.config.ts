@@ -17,16 +17,4 @@ export default defineConfig({
   // Puerto propio: el dashboard usa 5173 y FormMaker 5174.
   server: { port: 5175, strictPort: true },
   preview: { port: 5175, strictPort: true },
-  resolve: {
-    alias: {
-      '@': '/src',
-      '@app': '/src/app',
-      '@processes': '/src/processes',
-      '@pages': '/src/pages',
-      '@widgets': '/src/widgets',
-      '@features': '/src/features',
-      '@entities': '/src/entities',
-      '@shared': '/src/shared',
-    },
-  },
 })

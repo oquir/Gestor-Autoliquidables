@@ -1,7 +1,7 @@
 // Gate del contrato: comprueba, solo compilando, que el tipo calcado acepta el JSON real de Form-Orchestrator.
 
-import formSchemaMock from '../src/entities/declaracion-ica/api/formSchema.mock.json'
-import type { FormExport } from '../src/shared/types/formSchema'
+import formSchemaMock from '../src/data/formSchema.mock.json'
+import type { FormExport } from '../src/types/formSchema'
 
 // Ensancha las uniones del contrato a su tipo primitivo, que es como llega un modulo JSON, y deja intacto lo demas (claves, anidamiento, arrays).
 type Widened<T> = T extends string
