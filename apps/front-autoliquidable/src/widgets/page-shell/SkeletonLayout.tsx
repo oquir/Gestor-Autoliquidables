@@ -14,7 +14,7 @@ const SkeletonLayout = ({
         <div className="bg-gray-25 min-h-screen">
             <div className="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-8">
                 <header className="flex flex-col items-center gap-5">
-                    <Title typeLabel={'inscripcion'} />
+                    <Title />
                     <Banner />
                 </header>
 

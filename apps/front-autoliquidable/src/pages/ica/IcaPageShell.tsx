@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Banner } from '@widgets/rit-page-shell';
+import { Banner } from '@widgets/page-shell';
 
 // La carcasa de ICA: mismo ancho que RIT, copy propio (Title de rit-page-shell nombra sus tres tramites); el Banner si se reusa.
 const IcaPageShell = ({ children }: { children: ReactNode }) => (

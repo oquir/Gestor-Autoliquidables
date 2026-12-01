@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { useThemeContext } from '@shared/providers/theme';
 import { useDialogContext } from '@shared/providers/dialog';
 import { BASE_DIALOG_CONFIG, ERROR_DIALOGS } from '@shared/config';
-import { SkeletonLayout } from '@widgets/rit-page-shell';
+import { SkeletonLayout } from '@widgets/page-shell';
 import isInvalidAccess from './isInvalidAccess';
 
 const NotFound = () => {
@@ -17,8 +17,8 @@ const NotFound = () => {
 
     const onConfirm = useCallback(() => {
         const redirectUrl = searchParams.get('c')?.trim()
-            ? `/RIT?c=${searchParams.get('c')?.trim()}`
-            : '/RIT';
+            ? `/ICA?c=${searchParams.get('c')?.trim()}`
+            : '/ICA';
         navigate(redirectUrl);
     }, [navigate, searchParams]);
 
