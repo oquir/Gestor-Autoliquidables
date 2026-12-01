@@ -97,7 +97,7 @@ export default function AccountStatement() {
       description={`Estado de cuenta · ${documentFormat(latest.taxpayer)} · ${municipality?.name}`}
       actions={
         isWithholdingAgent && (
-          <Button 
+          <Button
             variant="secondary"
             disabled={reteica.length === 0}
             onClick={() => municipality && downloadExogenous(reteica)}

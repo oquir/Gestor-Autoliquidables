@@ -85,9 +85,9 @@ export default function Declarants() {
       </DateQueryBar>
 
       {!withRitVisible ? (
-      <Card>
-        <EmptyState title={NO_RIT.title} description={NO_RIT.description} />
-      </Card>
+        <Card>
+          <EmptyState title={NO_RIT.title} description={NO_RIT.description} />
+        </Card>
       ) : !query ? (
         <Card>
           <EmptyState title={NO_QUERY.title} description={NO_QUERY.description} />
