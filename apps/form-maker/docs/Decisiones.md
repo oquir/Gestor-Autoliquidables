@@ -20,7 +20,7 @@ Known gaps:
 - `persistence.ts` versions and migrates drafts (`DRAFT_SCHEMA_VERSION`) before validating. Zod validates _shape_, not coherence (`colSpan: -999`, a `dataSource` on a `text` field, a dangling `labelFor` all pass).
 - `validations.pattern` isn't validated while typing (a `try { new RegExp(value) }` guard in `ValidationsPanel` was offered, not built), but the export review blocks an invalid regex from shipping.
 - **Renglón 31 hardcodes two catalog ids**: `TIPO_SANCION_OTRA = "4"` and `TIPO_SANCION_EXTEMPORANEIDAD = "1"` in `baseTemplate.constants.ts`. Reordering `tipos_sancion` breaks both in silence. Fix (read the catalog bank, not `lib/mockCatalog`) is scoped and deferred.
-- **Two catalog-fed selects still use path-inference instead of `dataSource`**: `periodo_anio`, `clasificacion_contribuyente` (+ the `tipo_representante` toggle). `CATALOGS` declares 9 names, only 8 are wired. `juegos_permitidos` has no field pointing at it yet. Catalog ids are unconfirmed contract names with the consumer.
+- **No catalog-fed field uses path inference any more** (2026-12-01): `periodo_anio` → `anios_gravables`, `clasificacion_contribuyente` → `clasificaciones_contribuyente`, `tipo_representante` → `tipos_representante`, declared in the template and added to saved drafts by migration 7 → 8 (matched by `apiBinding.path`, only when the field has no `dataSource`). The consumer never inferred: it reads `options` or `dataSource`, so the year was empty and the intro modal had no way out. The years are the 10 of the default deadline table (`aniosGravables`, `lib/mockCatalog/mockCatalog.utils`), newest first, so each one has a deadline. `CATALOGS` declares 12 names, 11 wired; `juegos_permitidos` has no field pointing at it yet. Catalog ids are unconfirmed contract names with the consumer.
 - **Renglones 31 and 37 need the intro modal** (`{{periodo_anio}}` lives there). The wizard always creates it for `industria_comercio` (step 2 is skipped), but nothing stops deleting those intro steps afterwards. Without them the field stays typeable but uncalculated — no longer silently: the unknown `{{periodo_anio}}` shows red and the export review blocks.
 - Selects mapped to `number` leaves show a permanent `⚠ tipo` warning (a two-line fix in `fieldMatchesSchemaType` has been offered, not approved).
 
@@ -728,7 +728,7 @@ Option-based types (`select`, `search_select`, `toggle_group`, `radio_group`, `c
 
 1. `options[]` present → use them (only ever emitted for excluded or concept, no-`dataSource` fields).
 2. `dataSource` present → query `dataSource.catalog`, gated by `dependsOn` if set.
-3. Neither, `apiBinding.kind === "mapped"` → infer catalog from `apiBinding.path` (legacy fallback, most ICA selects still here).
+3. Neither, `apiBinding.kind === "mapped"` → the simulator infers the catalog from `apiBinding.path` (`MOCK_BY_LEAF`). **The consumer does not**: such a field is empty there. Legacy only; every template field declares `dataSource` since 2026-12-01.
 
 **`options[]` and `dataSource` are mutually exclusive by construction** — `allowsManualOptions` returns false whenever `dataSource` is set, so the JSON can never carry both.
 

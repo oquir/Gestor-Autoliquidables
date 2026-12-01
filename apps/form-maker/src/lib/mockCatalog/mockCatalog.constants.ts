@@ -1,5 +1,7 @@
 import {
   CATALOG_ACTIVIDADES,
+  CATALOG_ANIOS_GRAVABLES,
+  CATALOG_CLASIFICACIONES_CONTRIBUYENTE,
   CATALOG_DEPARTAMENTOS,
   CATALOG_JUEGOS_PERMITIDOS,
   CATALOG_MUNICIPIOS,
@@ -7,6 +9,7 @@ import {
   CATALOG_TIPOS_DECLARACION,
   CATALOG_TIPOS_DOCUMENTO,
   CATALOG_TIPOS_PERSONA,
+  CATALOG_TIPOS_REPRESENTANTE,
   CATALOG_TIPOS_SANCION,
 } from '../../constants'
 import type { CatalogOption } from '../../types'
@@ -21,8 +24,23 @@ import {
   TIPOS_PERSONA,
   TIPOS_SANCION,
 } from './mockCatalog.data'
+import { aniosGravables } from './mockCatalog.utils'
 
 export const MOCK_OPTION_COUNT = 3
+
+// Inventados: nunca vinieron en un volcado de los endpoints (por eso no van en mockCatalog.data).
+export const CLASIFICACIONES_CONTRIBUYENTE: CatalogOption[] = [
+  { id: '1', label: 'Régimen común' },
+  { id: '2', label: 'Régimen simplificado' },
+  { id: '3', label: 'Gran contribuyente' },
+  { id: '4', label: 'Autorretenedor' },
+]
+
+export const TIPOS_REPRESENTANTE: CatalogOption[] = [
+  { id: '1', label: 'Representante legal' },
+  { id: '2', label: 'Apoderado' },
+  { id: '3', label: 'Revisor fiscal' },
+]
 
 export const MOCK_CATALOGS: Record<string, (parent?: string) => CatalogOption[]> = {
   [CATALOG_DEPARTAMENTOS]: () => DEPARTAMENTOS,
@@ -34,6 +52,9 @@ export const MOCK_CATALOGS: Record<string, (parent?: string) => CatalogOption[]>
   [CATALOG_TIPOS_SANCION]: () => TIPOS_SANCION,
   [CATALOG_JUEGOS_PERMITIDOS]: () => JUEGOS_PERMITIDOS,
   [CATALOG_ACTIVIDADES]: () => ACTIVIDADES,
+  [CATALOG_ANIOS_GRAVABLES]: () => aniosGravables(new Date().getFullYear()),
+  [CATALOG_CLASIFICACIONES_CONTRIBUYENTE]: () => CLASIFICACIONES_CONTRIBUYENTE,
+  [CATALOG_TIPOS_REPRESENTANTE]: () => TIPOS_REPRESENTANTE,
 }
 
 // Catalogos que el JSON aun no declara, reconocidos por la hoja del payload. Solo del simulador.
@@ -45,22 +66,8 @@ export const MOCK_BY_LEAF: Record<string, CatalogOption[]> = {
   idTipoSancion: TIPOS_SANCION,
   idTipoJuegoPermitido: JUEGOS_PERMITIDOS,
   idActividad: ACTIVIDADES,
-  // Estos tres son los unicos que siguen inventados: nunca vinieron en un volcado.
-  periodoAnio: [
-    { id: '2026', label: '2026' },
-    { id: '2025', label: '2025' },
-    { id: '2024', label: '2024' },
-    { id: '2023', label: '2023' },
-  ],
-  idClasificacionMunicipio: [
-    { id: '1', label: 'Régimen común' },
-    { id: '2', label: 'Régimen simplificado' },
-    { id: '3', label: 'Gran contribuyente' },
-    { id: '4', label: 'Autorretenedor' },
-  ],
-  idTipoRepresentante: [
-    { id: '1', label: 'Representante legal' },
-    { id: '2', label: 'Apoderado' },
-    { id: '3', label: 'Revisor fiscal' },
-  ],
+  // Los tres que la plantilla ya declara con dataSource; quedan aca por un campo viejo que no lo tenga.
+  periodoAnio: aniosGravables(new Date().getFullYear()),
+  idClasificacionMunicipio: CLASIFICACIONES_CONTRIBUYENTE,
+  idTipoRepresentante: TIPOS_REPRESENTANTE,
 }

@@ -370,7 +370,7 @@ Precedencia que aplica el consumidor, en este orden:
 
 El par real hoy es `departamento` → `municipio`: el segundo declara `{catalog:"municipios", dependsOn:"departamento"}` y un `enableWhen` con `isNotEmpty`, así que arranca deshabilitado y su catálogo se consulta filtrado.
 
-En la plantilla de ICA, 10 campos declaran su catálogo; `periodo_anio`, `clasificacion_contribuyente` y `tipo_representante` todavía dependen de la inferencia por ruta.
+En la plantilla de ICA, los 13 campos con catálogo lo declaran (desde el 2026-12-01 también `periodo_anio`, `clasificacion_contribuyente` y `tipo_representante`, que antes se inferían por la ruta y en el consumidor quedaban vacíos). Un borrador guardado antes los recibe al abrirse (migración 7 → 8).
 
 #### Rellenar otros campos (`fills`)
 
@@ -561,7 +561,7 @@ Vive en `src/lib/projectFile/`, `useProjectImport`, `ProjectFilePicker` y `Proje
 - **Los renglones 31 y 37 necesitan el modal de entrada**, porque leen `{{periodo_anio}}` de ahí. El asistente lo crea siempre para ICA, pero nada impide borrar esos pasos después. Sin ellos el campo sigue escribible pero no calcula; al menos ya no pasa en silencio: la referencia sale en rojo y la revisión de Exportar lo bloquea.
 - **El renglón 31 tiene escritos a mano dos ids del catálogo `tipos_sancion`**: `TIPO_SANCION_EXTEMPORANEIDAD = "1"` y `TIPO_SANCION_OTRA = "4"`, en `baseTemplate.constants.ts`. Si el catálogo cambia esos ids, la regla se rompe en silencio.
 - **Mudar a otro paso un campo que estaba en un grupo repetible conserva su `apiBinding`**, contra la regla de que salir del grupo limpia el mapeo. Pasa igual arrastrándolo a un chip de paso que con "Mover a paso".
-- **Tres campos con opciones todavía infieren su catálogo desde `apiBinding.path`**: `periodo_anio`, `clasificacion_contribuyente` y `tipo_representante`; los otros diez ya declaran `dataSource`. `juegos_permitidos` está en `CATALOGS` pero ningún campo lo usa, y los nombres de catálogo todavía hay que acordarlos con el otro proyecto. Sigue abierto: `FieldOption.id` es un uuid, así que una opción escrita a mano no tiene id de catálogo que enviar.
+- **`juegos_permitidos` está en `CATALOGS` pero ningún campo lo usa**, y los nombres de catálogo todavía hay que acordarlos con el otro proyecto. Sigue abierto: `FieldOption.id` es un uuid, así que una opción escrita a mano no tiene id de catálogo que enviar.
 - Los **12 campos con opciones mapeados a hojas `number`** muestran una advertencia **`⚠ tipo`** permanente. El id de catálogo es numérico, pero `fieldMatchesSchemaType` no deja que un tipo con opciones case con `number`.
 - **La tarifa de la actividad llega vacía, y ya no es por el mecanismo.** `dataSource.fills` está construido y el código CIIU se llena bien; lo que falta son los datos: la conversión del volcado se comió la columna `tarifaXMil` y las 425 actividades no la traen. Hasta que se regenere el catálogo o se peguen las tarifas en la pestaña **Catálogos**, `impuesto_actividad` sigue dando 0. Comprobado que con una tarifa cargada la cadena calcula. **No inventar tarifas para tapar el hueco.**
 - **El mapeo solo conoce el contrato de ICA.** Hay un único `PAYLOAD_SCHEMA` (`DeclaracionIcaE`), así que un formulario de Retención o de Autorretención se mapea contra las hojas de ICA.

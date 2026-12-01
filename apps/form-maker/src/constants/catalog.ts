@@ -19,6 +19,14 @@ export const CATALOG_JUEGOS_PERMITIDOS: string = 'juegos_permitidos'
 
 export const CATALOG_ACTIVIDADES: string = 'actividades'
 
+// Los tres que antes se inferian de la ruta del payload (periodoAnio, idClasificacionMunicipio,
+// idTipoRepresentante): el consumidor solo lee dataSource, asi que sin nombre quedaban vacios.
+export const CATALOG_ANIOS_GRAVABLES: string = 'anios_gravables'
+
+export const CATALOG_CLASIFICACIONES_CONTRIBUYENTE: string = 'clasificaciones_contribuyente'
+
+export const CATALOG_TIPOS_REPRESENTANTE: string = 'tipos_representante'
+
 // Lista cerrada: un nombre tecleado a mano rompe al consumidor en silencio. Agregar uno: una linea
 // aca y otra en MOCK_CATALOGS.
 export const CATALOGS: CatalogDefinition[] = [
@@ -33,6 +41,9 @@ export const CATALOGS: CatalogDefinition[] = [
   { id: CATALOG_TIPOS_SANCION, label: 'Tipos de sanción' },
   { id: CATALOG_JUEGOS_PERMITIDOS, label: 'Juegos permitidos' },
   { id: CATALOG_ACTIVIDADES, label: 'Actividades' },
+  { id: CATALOG_ANIOS_GRAVABLES, label: 'Años gravables' },
+  { id: CATALOG_CLASIFICACIONES_CONTRIBUYENTE, label: 'Clasificaciones del contribuyente' },
+  { id: CATALOG_TIPOS_REPRESENTANTE, label: 'Tipos de representante' },
 ]
 
 export const CATALOG_COLUMNS: { id: CatalogColumn; label: string }[] = [

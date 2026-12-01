@@ -1,12 +1,15 @@
 import { v4 as uuidv4 } from 'uuid'
 import {
   CATALOG_ACTIVIDADES,
+  CATALOG_ANIOS_GRAVABLES,
+  CATALOG_CLASIFICACIONES_CONTRIBUYENTE,
   CATALOG_DEPARTAMENTOS,
   CATALOG_MUNICIPIOS,
   CATALOG_PERIODOS_ANUALES,
   CATALOG_TIPOS_DECLARACION,
   CATALOG_TIPOS_DOCUMENTO,
   CATALOG_TIPOS_PERSONA,
+  CATALOG_TIPOS_REPRESENTANTE,
   CATALOG_TIPOS_SANCION,
 } from '../../constants/catalog'
 import { GRID_BASE_COLUMNS } from '../../constants/grid'
@@ -75,6 +78,7 @@ export function getIndustriaComercioIntroTemplate(): IntroStepTemplate[] {
             colSpan: GRID_BASE_COLUMNS,
             path: 'periodoAnio',
             required: true,
+            dataSource: { catalog: CATALOG_ANIOS_GRAVABLES },
           },
         ]),
         buildRow([
@@ -374,6 +378,7 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
               colSpan: 8,
               path: 'contribuyente.idClasificacionMunicipio',
               required: true,
+              dataSource: { catalog: CATALOG_CLASIFICACIONES_CONTRIBUYENTE },
             },
           ]),
         ],
@@ -885,6 +890,7 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
               label: 'Tipo de representante',
               colSpan: GRID_BASE_COLUMNS,
               path: 'responsableLegal.idTipoRepresentante',
+              dataSource: { catalog: CATALOG_TIPOS_REPRESENTANTE },
             },
           ]),
           buildRow([

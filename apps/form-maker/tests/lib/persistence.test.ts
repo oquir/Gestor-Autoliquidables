@@ -232,6 +232,48 @@ describe('parseDraft: borradores viejos', () => {
     if (load.status === 'ok') expect(load.draft.formScript).toBe('const doble = {{base}} * 2;')
   })
 
+  it('v7: los tres campos que inferían el catálogo de la ruta lo declaran', () => {
+    const mapeado = (path: string): Loose => ({ kind: 'mapped', path })
+    const load: DraftLoad = parseDraft(
+      draftAt(
+        7,
+        [
+          field({ name: 'periodo_anio', type: 'select', apiBinding: mapeado('periodoAnio') }),
+          field({
+            name: 'clasificacion_contribuyente',
+            type: 'select',
+            apiBinding: mapeado('contribuyente.idClasificacionMunicipio'),
+          }),
+          field({
+            name: 'tipo_representante',
+            type: 'toggle_group',
+            apiBinding: mapeado('responsableLegal.idTipoRepresentante'),
+          }),
+          // Uno que ya declara catálogo es decisión del autor: no se toca.
+          field({
+            name: 'otro_anio',
+            type: 'select',
+            apiBinding: mapeado('periodoAnio'),
+            dataSource: { catalog: 'periodos_anuales' },
+          }),
+          // Otra ruta no se toca.
+          field({ name: 'tipo', type: 'select', apiBinding: mapeado('idTipoDeclaracion') }),
+        ],
+        { formScript: '' },
+      ),
+    )
+
+    expect(byName(load, 'periodo_anio').dataSource).toEqual({ catalog: 'anios_gravables' })
+    expect(byName(load, 'clasificacion_contribuyente').dataSource).toEqual({
+      catalog: 'clasificaciones_contribuyente',
+    })
+    expect(byName(load, 'tipo_representante').dataSource).toEqual({
+      catalog: 'tipos_representante',
+    })
+    expect(byName(load, 'otro_anio').dataSource).toEqual({ catalog: 'periodos_anuales' })
+    expect(byName(load, 'tipo').dataSource).toBeUndefined()
+  })
+
   it('v6: también los checks de grupo', () => {
     const load: DraftLoad = parseDraft({
       ...draftAt(6, [field({ name: 'ingresos' })], { formScript: '' }),

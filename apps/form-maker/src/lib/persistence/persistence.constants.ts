@@ -1,7 +1,7 @@
 // Version de la forma del borrador; cada subida lleva su paso en persistence.migrations. 2
 // formScript, 3 formula a script, 4 efectos a script, 5 sin almacen, 6 Tailwind a CSS, 7 {campo} a
-// {{campo}}.
-export const DRAFT_SCHEMA_VERSION: number = 7
+// {{campo}}, 8 catalogo inferido de la ruta a dataSource.
+export const DRAFT_SCHEMA_VERSION: number = 8
 
 // El almacenamiento del navegador es uno por origen y lo comparten los disenos de PDF, que con
 // base64 son lo que mas pesa. Exportar es la salida que no pierde nada.

@@ -296,6 +296,28 @@ function upgradeDraftRefs(draft: LooseDraft): LooseDraft {
   }
 }
 
+// Los tres campos de la plantilla de ICA que inferian su catalogo de la ruta del payload. Nombres
+// escritos a mano y no las constantes: la migracion dice lo que valia al subir a la version 8.
+const CATALOGO_POR_RUTA: Record<string, string> = {
+  periodoAnio: 'anios_gravables',
+  'contribuyente.idClasificacionMunicipio': 'clasificaciones_contribuyente',
+  'responsableLegal.idTipoRepresentante': 'tipos_representante',
+}
+
+// Solo un campo mapeado sin dataSource: uno que ya declara catalogo es una decision del autor.
+function catalogFromPath(field: LooseDraft): LooseDraft {
+  if (field.dataSource !== undefined) return field
+
+  const binding: unknown = field.apiBinding
+  if (!isRecord(binding) || binding.kind !== 'mapped' || typeof binding.path !== 'string') {
+    return field
+  }
+
+  const catalog: string | undefined = CATALOGO_POR_RUTA[binding.path]
+
+  return catalog ? { ...field, dataSource: { catalog } } : field
+}
+
 const MIGRATIONS: Record<number, DraftMigration> = {
   // 1 -> 2: aparece el preludio del formulario.
   1: (draft) => ({ ...draft, formScript: '' }),
@@ -317,6 +339,9 @@ const MIGRATIONS: Record<number, DraftMigration> = {
   // 6 -> 7: {campo} a {{campo}}, solo lo que el compilador de entonces sustituia: compila al mismo
   // cuerpo.
   6: upgradeDraftRefs,
+  // 7 -> 8: el ano gravable, la clasificacion y el tipo de representante declaran su catalogo. El
+  // consumidor solo lee dataSource: sin el, el ano quedaba vacio y no se podia pasar del modal.
+  7: (draft) => mapDraftFields(draft, catalogFromPath),
 }
 
 // Un hueco en la cadena devuelve la version vieja, que el esquema rechaza: mejor que estampar una
