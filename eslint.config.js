@@ -16,14 +16,24 @@ const CAPAS = {
   pages: ['@app/**', '@pages/**'],
   widgets: ['@app/**', '@processes/**', '@pages/**', '@widgets/**'],
   features: ['@app/**', '@processes/**', '@pages/**', '@widgets/**', '@features/**'],
-  entities: ['@app/**', '@processes/**', '@pages/**', '@widgets/**', '@features/**', '@entities/**'],
+  entities: [
+    '@app/**',
+    '@processes/**',
+    '@pages/**',
+    '@widgets/**',
+    '@features/**',
+    '@entities/**',
+  ],
   shared: ['@app/**', '@processes/**', '@pages/**', '@widgets/**', '@features/**', '@entities/**'],
 }
 
 const MENSAJES = {
-  processes: 'FSD: processes no puede importar de app/ ni de pages/ ni de otro slice de processes/.',
-  pages: 'FSD: pages no puede importar de app/ ni de otra pagina; dentro de su slice usa rutas relativas. Si puede componer processes.',
-  widgets: 'FSD: widgets no puede importar de app/, processes/ ni pages/ ni de otro slice de widgets/.',
+  processes:
+    'FSD: processes no puede importar de app/ ni de pages/ ni de otro slice de processes/.',
+  pages:
+    'FSD: pages no puede importar de app/ ni de otra pagina; dentro de su slice usa rutas relativas. Si puede componer processes.',
+  widgets:
+    'FSD: widgets no puede importar de app/, processes/ ni pages/ ni de otro slice de widgets/.',
   features: 'FSD: features no puede importar de capas superiores ni de otra feature.',
   entities: 'FSD: entities solo puede importar de shared/; dentro de su slice usa rutas relativas.',
   shared: 'FSD: shared es la capa mas baja, no puede importar de ninguna capa superior.',
@@ -37,7 +47,10 @@ const reglasDeCapas = Object.entries(CAPAS).map(([capa, grupo]) => ({
       {
         patterns: [
           { group: grupo, message: MENSAJES[capa] },
-          { group: ['@/**'], message: 'Entre capas usa el alias de la capa (@shared/..., @entities/...), no @/... .' },
+          {
+            group: ['@/**'],
+            message: 'Entre capas usa el alias de la capa (@shared/..., @entities/...), no @/... .',
+          },
         ],
       },
     ],
