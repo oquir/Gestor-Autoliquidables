@@ -48,7 +48,7 @@ export default function EditMunicipality({ municipality: m, pausas }: EditMunici
       </Card>
 
       <MunicipalityModules switches={sw} pausas={pausas} change={changeSw} />
-      <MunicipalityForms switches={sw} pausas={pausas} change={changeSw} />
+      <MunicipalityForms daneCode={m.daneCode} switches={sw} pausas={pausas} change={changeSw} />
 
       <SaveBar
         modification={modification}

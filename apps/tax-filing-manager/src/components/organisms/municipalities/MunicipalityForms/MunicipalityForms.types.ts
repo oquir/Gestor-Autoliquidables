@@ -1,6 +1,8 @@
 import type { MunicipalitySwitches, PausasMunicipio } from '../../../../types'
 
 export interface MunicipalityModulesProps {
+  /** Código DANE del municipio: con él se abre FormMaker y se busca lo publicado. */
+  daneCode: string
   switches: MunicipalitySwitches
   pausas: PausasMunicipio
   change: (partial: Partial<MunicipalitySwitches>) => void
