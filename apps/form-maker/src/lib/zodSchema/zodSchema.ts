@@ -27,6 +27,8 @@ import {
   RANGE_ORDER_MESSAGE,
   RANGE_START_INVALID,
   RANGE_START_MISSING,
+  REQUIRED_CHOICE_MESSAGE,
+  REQUIRED_MESSAGE,
 } from './zodSchema.constants'
 
 // El schema como texto: el consumidor lo ejecuta con new Function. No sabe de visibleWhen: sacar un
@@ -65,6 +67,13 @@ function mergeValidationRules(
   }
 
   return merged
+}
+
+// Vacio con un mensaje propio en vez del de Zod. Con .optional().refine() y no con { error } o
+// required_error: el consumidor puede tener Zod 3 o 4 y cada uno acepta solo uno de los dos. El
+// asterisco sigue saliendo: isRequiredBySchema mira que no termine en .optional().
+function requiredSuffix(message: string): string {
+  return `.optional().refine((v) => v !== undefined, { message: ${JSON.stringify(message)} })`
 }
 
 function dateSchema(pattern: string, invalidMessage: string, missingMessage?: string): string {
@@ -127,10 +136,12 @@ function buildSchemaFor(field: CanvasField, v: FieldValidationRules): string {
     schema = ids.length > 0 ? `z.enum([${ids.join(', ')}])` : 'z.string()'
 
     if (isMultiValueField(field.type)) {
-      return v.required ? `z.array(${schema}).min(1)` : `z.array(${schema}).optional()`
+      return v.required
+        ? `z.array(${schema}).min(1, { message: ${JSON.stringify(REQUIRED_CHOICE_MESSAGE)} })${requiredSuffix(REQUIRED_CHOICE_MESSAGE)}`
+        : `z.array(${schema}).optional()`
     }
 
-    return v.required ? schema : `${schema}.optional()`
+    return v.required ? schema + requiredSuffix(REQUIRED_MESSAGE) : `${schema}.optional()`
   }
 
   switch (field.type) {
@@ -181,10 +192,8 @@ function buildSchemaFor(field: CanvasField, v: FieldValidationRules): string {
     }
   }
 
-  // Obligatorio por omision de .optional(); isRequiredBySchema lo lee para el asterisco.
-  if (!v.required && field.type !== 'checkbox') {
-    schema += '.optional()'
-  }
+  // Obligatorio cuando no termina en .optional(); isRequiredBySchema lo lee para el asterisco.
+  if (field.type === 'checkbox') return schema
 
-  return schema
+  return schema + (v.required ? requiredSuffix(REQUIRED_MESSAGE) : '.optional()')
 }

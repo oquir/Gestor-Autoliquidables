@@ -26,8 +26,9 @@ interface TypeCase {
   badError?: RegExp
 }
 
-// Lo que dice zod cuando falta el valor; no el de un patron o un rango.
-const MISSING_VALUE: RegExp = /^(Invalid input|Too small: expected array to have >=1)/
+// Lo que dice un obligatorio vacio; no el de un patron o un rango. En espanol: el de Zod salia en
+// ingles.
+const MISSING_VALUE: RegExp = /^(Este campo es obligatorio|Elige al menos una opción)$/
 
 const SMALL_FILE: File = new File(['rut'], 'rut.pdf', { type: 'application/pdf' })
 

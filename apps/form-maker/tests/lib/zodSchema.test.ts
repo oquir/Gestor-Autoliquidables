@@ -11,6 +11,8 @@ import {
 import {
   RANGE_ORDER_MESSAGE,
   RANGE_START_MISSING,
+  REQUIRED_CHOICE_MESSAGE,
+  REQUIRED_MESSAGE,
 } from '../../src/lib/zodSchema/zodSchema.constants'
 
 // El schema viaja como texto: cada prueba lo hidrata como el consumidor y lo corre contra valores.
@@ -45,6 +47,29 @@ describe('obligatorio u opcional', () => {
 
     expect(accepts(field, undefined)).toBe(false)
     expect(accepts(field, 'Ana')).toBe(true)
+  })
+
+  it('vacío y obligatorio dice el mensaje en español, no el de Zod', () => {
+    const select: CanvasField = makeField('select', 'tipo', {
+      apiBinding: { kind: 'excluded' },
+      options: [{ id: 'a', label: 'A' }],
+      validations: { required: true },
+    })
+    const multi: CanvasField = makeField('checkbox_group', 'servicios', {
+      options: [{ id: 'a', label: 'A' }],
+      validations: { required: true },
+    })
+
+    expect(messageOf(select, undefined)).toBe(REQUIRED_MESSAGE)
+    expect(
+      messageOf(makeField('number', 'n', { validations: { required: true } }), undefined),
+    ).toBe(REQUIRED_MESSAGE)
+    expect(messageOf(multi, undefined)).toBe(REQUIRED_CHOICE_MESSAGE)
+    expect(messageOf(multi, [])).toBe(REQUIRED_CHOICE_MESSAGE)
+    // Una opcion que no existe no es "obligatorio": sigue con el error de Zod.
+    expect(messageOf(select, 'zz')).not.toBe(REQUIRED_MESSAGE)
+    // El asterisco se deduce de que no termine en .optional().
+    expect(buildZodSchema(select).trim().endsWith('.optional()')).toBe(false)
   })
 
   it('el checkbox nunca es opcional: es un booleano', () => {

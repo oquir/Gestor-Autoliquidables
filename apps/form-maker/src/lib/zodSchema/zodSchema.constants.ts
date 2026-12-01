@@ -17,3 +17,9 @@ export const RANGE_END_MISSING: string = 'Falta la fecha final'
 export const RANGE_END_INVALID: string = 'Fecha final inválida'
 
 export const RANGE_ORDER_MESSAGE: string = 'La fecha final no puede ser anterior a la inicial'
+
+// Lo que dice un campo obligatorio vacio. Sin esto Zod decia "Invalid input: expected string,
+// received undefined", en ingles y el lector de pantalla lo leia asi.
+export const REQUIRED_MESSAGE: string = 'Este campo es obligatorio'
+
+export const REQUIRED_CHOICE_MESSAGE: string = 'Elige al menos una opción'
