@@ -14,19 +14,22 @@ Con las tres apps encendidas (`pnpm dev` en la raíz), desde el dashboard: **Mun
 
 ## Arquitectura
 
-`src/` sigue Feature-Sliced Design (cada capa solo importa de las de abajo):
+`src/` sigue atomic design, igual que `tax-filing-manager` y `form-maker`, con imports relativos:
 
 ```
 src/
-  app/          arranque: providers, router, estilos
-  pages/        pantallas completas — ica/, not-found/
-  processes/    la declaración de ICA (useIcaDeclaracion)
-  widgets/      schema-form (el renderer del JSON), wizard-shell, page-shell
-  entities/     municipio, catálogos, y lo específico de ICA
-  shared/       el motor (lib/form-runtime), el contrato (types), UI, el cliente del puente
+  main.tsx, App.tsx, routes.tsx   arranque y rutas
+  components/                     icons, atoms, molecules, organisms (schema-form, ica), templates
+  pages/                          ICAForm, NotFound
+  providers/                      theme, dialog, municipality, catalog
+  hooks/                          useIcaDeclaracion, useIsMobile, useSearchSelect
+  services/                       el puente, municipio, catálogos, formulario y declaración
+  data/                           semillas y mocks
+  lib/                            form-runtime (el motor), catalogResolver, payloadSchema, contextTables
+  types/, constants/              el contrato de FormMaker y lo compartido
 ```
 
-La regla de capas la hace cumplir ESLint (`no-restricted-imports` en el `eslint.config.js` de la raíz). Todo el detalle (qué vive dónde, el contrato, el puente y las semillas, el arnés) está en [`CLAUDE.md`](CLAUDE.md).
+Todo el detalle (qué vive dónde, el contrato, el puente y las semillas, el arnés) está en [`CLAUDE.md`](CLAUDE.md).
 
 ## Comandos
 
