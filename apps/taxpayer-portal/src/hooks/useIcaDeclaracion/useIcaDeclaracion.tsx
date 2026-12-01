@@ -82,12 +82,19 @@ const useIcaDeclaracion = (): IcaDeclaracionApi => {
 
   // --- El JSON del formulario -----------------------------------------------------------------
 
+  // Al llegar un codigo nuevo, la carga arranca en el mismo render (se ajusta aqui y no en el
+  // efecto, que solo pide el formulario).
+  const [codigoPedido, setCodigoPedido] = useState<string | null>(null)
+  if (codigo && codigo !== codigoPedido) {
+    setCodigoPedido(codigo)
+    setStatus('loading')
+    setError(null)
+  }
+
   useEffect(() => {
     if (!codigo) return
 
     const controller = new AbortController()
-    setStatus('loading')
-    setError(null)
 
     serviceGetFormSchemaIca(codigo)
       .then((response) => {
@@ -142,9 +149,12 @@ const useIcaDeclaracion = (): IcaDeclaracionApi => {
 
   const [state, setState] = useState<PreviewState>(() => createInitialState(model))
 
-  useEffect(() => {
+  // Cuando el modelo cambia (llego otro formulario), el estado se concilia en el mismo render.
+  const [modeloPrevio, setModeloPrevio] = useState<RuntimeModel>(model)
+  if (model !== modeloPrevio) {
+    setModeloPrevio(model)
     setState((previous) => reconcileState(model, previous))
-  }, [model])
+  }
 
   // hoy se fija una vez por montaje: recalcularlo en cada render resolveria el formulario entero sin motivo.
   const hoy: string = useMemo(() => hoyEnTexto(), [])

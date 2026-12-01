@@ -121,6 +121,7 @@ const useEntity = (opts: Options = {}) => {
   useEffect(() => {
     mountedRef.current = true
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- cargar al montar es lo que hace este efecto: run() marca "cargando" y pide los datos
     if (auto) void run(effectiveCode)
 
     return () => {

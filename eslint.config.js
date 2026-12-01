@@ -22,15 +22,5 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
-  // Reglas nuevas de react-hooks 7 (compilador de React) que Biome no tenia: avisan, no bloquean,
-  // hasta revisar esos efectos y refs uno por uno (useIcaDeclaracion, useEntity, SearchSelect...).
-  {
-    files: ['apps/taxpayer-portal/**/*.{ts,tsx}'],
-    rules: {
-      '@typescript-eslint/no-non-null-assertion': 'warn',
-      'react-hooks/set-state-in-effect': 'warn',
-      'react-hooks/refs': 'warn',
-    },
-  },
   prettier,
 ])
