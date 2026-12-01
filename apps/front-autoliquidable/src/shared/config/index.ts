@@ -1,1 +1,1 @@
-export * from './FormDialogs';
+export * from './FormDialogs'

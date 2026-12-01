@@ -1,8 +1,8 @@
-import type { RepLegMock } from './RepLegMock';
+import type { RepLegMock } from './RepLegMock'
 
 export type DataEntity = {
-    municipio: string;
-    departamento: string;
-    colorSitio?: string | null;
-    repLegalConfig?: RepLegMock;
-};
+  municipio: string
+  departamento: string
+  colorSitio?: string | null
+  repLegalConfig?: RepLegMock
+}

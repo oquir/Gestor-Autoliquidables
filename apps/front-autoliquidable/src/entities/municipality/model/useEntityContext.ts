@@ -1,14 +1,14 @@
-import { useContext } from 'react';
-import EntityContext from './EntityContext';
+import { useContext } from 'react'
+import EntityContext from './EntityContext'
 
 const useEntityContext = () => {
-    const ctx = useContext(EntityContext);
+  const ctx = useContext(EntityContext)
 
-    if (!ctx) {
-        throw new Error('useEntityContext debe usarse dentro de <EntityProvider>.');
-    }
+  if (!ctx) {
+    throw new Error('useEntityContext debe usarse dentro de <EntityProvider>.')
+  }
 
-    return ctx;
-};
+  return ctx
+}
 
-export default useEntityContext;
+export default useEntityContext

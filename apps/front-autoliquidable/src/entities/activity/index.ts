@@ -1,1 +1,1 @@
-export type { Activity } from './model/Activity';
+export type { Activity } from './model/Activity'

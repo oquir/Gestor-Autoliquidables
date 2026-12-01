@@ -1,11 +1,11 @@
-import { useThemeContext } from '@shared/providers/theme';
-import { Loader } from '@shared/ui/feedback';
+import { useThemeContext } from '@shared/providers/theme'
+import { Loader } from '@shared/ui/feedback'
 
 // Lo que se ve mientras baja el chunk de una ruta lazy; ya esta dentro del ThemeProvider.
 const RouteFallback = () => {
-    const { colors } = useThemeContext();
+  const { colors } = useThemeContext()
 
-    return <Loader colors={colors} />;
-};
+  return <Loader colors={colors} />
+}
 
-export default RouteFallback;
+export default RouteFallback

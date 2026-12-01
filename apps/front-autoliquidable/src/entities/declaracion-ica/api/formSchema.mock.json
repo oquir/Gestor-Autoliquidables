@@ -282,9 +282,7 @@
                           "script": {
                             "source": "return dvNit({{numero_documento}});",
                             "compiled": "return dvNit(__v[\"numero_documento\"]);",
-                            "reads": [
-                              "numero_documento"
-                            ]
+                            "reads": ["numero_documento"]
                           }
                         }
                       ]
@@ -654,10 +652,7 @@
                   "script": {
                     "source": "return {{total_ingresos_nacionales}} - {{ingresos_fuera_municipio}};",
                     "compiled": "return __v[\"total_ingresos_nacionales\"] - __v[\"ingresos_fuera_municipio\"];",
-                    "reads": [
-                      "total_ingresos_nacionales",
-                      "ingresos_fuera_municipio"
-                    ]
+                    "reads": ["total_ingresos_nacionales", "ingresos_fuera_municipio"]
                   }
                 },
                 "alwaysDisabled": true,
@@ -979,10 +974,7 @@
                   "script": {
                     "source": "return round({{ingresos_gravados}} * {{tarifa_x_mil}} / 1000);",
                     "compiled": "return round(__v[\"ingresos_gravados\"] * __v[\"tarifa_x_mil\"] / 1000);",
-                    "reads": [
-                      "ingresos_gravados",
-                      "tarifa_x_mil"
-                    ]
+                    "reads": ["ingresos_gravados", "tarifa_x_mil"]
                   }
                 },
                 "alwaysDisabled": true,
@@ -1014,10 +1006,7 @@
                 "script": {
                   "source": "return abs(sum({{ingresos_gravados}}) - {{total_ingresos_gravables}}) < 1;",
                   "compiled": "return abs(sum(__v[\"ingresos_gravados\"]) - __v[\"total_ingresos_gravables\"]) < 1;",
-                  "reads": [
-                    "ingresos_gravados",
-                    "total_ingresos_gravables"
-                  ]
+                  "reads": ["ingresos_gravados", "total_ingresos_gravables"]
                 },
                 "message": "La suma de los ingresos gravados de las actividades debe ser igual al renglón 16 (Total ingresos gravables)."
               }
@@ -1048,9 +1037,7 @@
                   "script": {
                     "source": "return sum({{impuesto_actividad}});",
                     "compiled": "return sum(__v[\"impuesto_actividad\"]);",
-                    "reads": [
-                      "impuesto_actividad"
-                    ]
+                    "reads": ["impuesto_actividad"]
                   }
                 },
                 "alwaysDisabled": true,
@@ -1138,10 +1125,7 @@
                   "script": {
                     "source": "return {{total_impuesto}} + {{impuesto_ley_56}};",
                     "compiled": "return __v[\"total_impuesto\"] + __v[\"impuesto_ley_56\"];",
-                    "reads": [
-                      "total_impuesto",
-                      "impuesto_ley_56"
-                    ]
+                    "reads": ["total_impuesto", "impuesto_ley_56"]
                   }
                 },
                 "alwaysDisabled": true,
@@ -1174,9 +1158,7 @@
                   "script": {
                     "source": "return {{total_impuesto_industria_comercio}} * 0.15;",
                     "compiled": "return __v[\"total_impuesto_industria_comercio\"] * 0.15;",
-                    "reads": [
-                      "total_impuesto_industria_comercio"
-                    ]
+                    "reads": ["total_impuesto_industria_comercio"]
                   }
                 },
                 "alwaysDisabled": true,
@@ -1712,9 +1694,7 @@
                   "script": {
                     "source": "return {{total_saldo_a_cargo}};",
                     "compiled": "return __v[\"total_saldo_a_cargo\"];",
-                    "reads": [
-                      "total_saldo_a_cargo"
-                    ]
+                    "reads": ["total_saldo_a_cargo"]
                   }
                 },
                 "alwaysDisabled": true,
@@ -1775,11 +1755,7 @@
                   "script": {
                     "source": "// --- Parámetros del municipio ---\n\n// Tasa de interés moratorio, efectiva anual. Es la de usura para consumo y\n// ordinario que certifica la Superfinanciera, menos 2 puntos (art. 635 ET).\n// CAMBIA TODOS LOS MESES y se aplica la vigente al momento del pago, no la\n// del vencimiento. Esta es la de agosto de 2026 (usura 29,66% − 2).\nconst TASA_ANUAL = 0.2766;\n\n// Los días del año con los que se saca la tasa diaria. 366 en año bisiesto,\n// si el municipio los cuenta así.\nconst DIAS_ANIO = 365;\n\n// Sobre qué se liquidan. El renglón 35 es lo que de verdad se debe: ya viene\n// recortado, así que con saldo a favor vale 0 y no se cobran intereses sobre\n// una deuda que no existe.\n//\n// Cambiar esta línea por otro renglón es todo lo que hace falta. El único que\n// NO puede ir acá es el 38 ({{total_a_pagar}}), que es el que consume estos\n// intereses y cerraría un cálculo circular.\nconst base = {{valor_a_pagar}};\n\n// El período dentro del año. La declaración de ICA es anual, así que es 1.\nconst periodo = 1;\n\n// --- Cálculo ---\n\n// Sin fecha límite no hay con qué comparar, y entonces no se sabe si hay mora\n// ni de cuánto. Se devuelve undefined para dejar el campo escribible a mano en\n// vez de mostrar un 0 bloqueado que parece un cálculo ya hecho.\nconst limite = fechaLimite({{periodo_anio}}, periodo, {{numero_documento}});\nif (limite === null) return undefined;\n\nconst dias = diasDeMora({{periodo_anio}}, periodo, {{numero_documento}});\nif (dias <= 0) return 0;\n\n// Hacia arriba al millar, que es el ROUNDUP(...;-3) con el que se liquida.\n// No es el redondeo al más cercano del resto de los renglones.\nreturn ceil((base * (TASA_ANUAL / DIAS_ANIO) * dias) / 1000) * 1000;",
                     "compiled": "// --- Parámetros del municipio ---\n\n// Tasa de interés moratorio, efectiva anual. Es la de usura para consumo y\n// ordinario que certifica la Superfinanciera, menos 2 puntos (art. 635 ET).\n// CAMBIA TODOS LOS MESES y se aplica la vigente al momento del pago, no la\n// del vencimiento. Esta es la de agosto de 2026 (usura 29,66% − 2).\nconst TASA_ANUAL = 0.2766;\n\n// Los días del año con los que se saca la tasa diaria. 366 en año bisiesto,\n// si el municipio los cuenta así.\nconst DIAS_ANIO = 365;\n\n// Sobre qué se liquidan. El renglón 35 es lo que de verdad se debe: ya viene\n// recortado, así que con saldo a favor vale 0 y no se cobran intereses sobre\n// una deuda que no existe.\n//\n// Cambiar esta línea por otro renglón es todo lo que hace falta. El único que\n// NO puede ir acá es el 38 ({{total_a_pagar}}), que es el que consume estos\n// intereses y cerraría un cálculo circular.\nconst base = __v[\"valor_a_pagar\"];\n\n// El período dentro del año. La declaración de ICA es anual, así que es 1.\nconst periodo = 1;\n\n// --- Cálculo ---\n\n// Sin fecha límite no hay con qué comparar, y entonces no se sabe si hay mora\n// ni de cuánto. Se devuelve undefined para dejar el campo escribible a mano en\n// vez de mostrar un 0 bloqueado que parece un cálculo ya hecho.\nconst limite = fechaLimite(__v[\"periodo_anio\"], periodo, __v[\"numero_documento\"]);\nif (limite === null) return undefined;\n\nconst dias = diasDeMora(__v[\"periodo_anio\"], periodo, __v[\"numero_documento\"]);\nif (dias <= 0) return 0;\n\n// Hacia arriba al millar, que es el ROUNDUP(...;-3) con el que se liquida.\n// No es el redondeo al más cercano del resto de los renglones.\nreturn ceil((base * (TASA_ANUAL / DIAS_ANIO) * dias) / 1000) * 1000;",
-                    "reads": [
-                      "valor_a_pagar",
-                      "periodo_anio",
-                      "numero_documento"
-                    ]
+                    "reads": ["valor_a_pagar", "periodo_anio", "numero_documento"]
                   }
                 },
                 "apiBinding": {
@@ -1886,10 +1862,7 @@
                   "script": {
                     "source": "return {{total_a_pagar}} + {{valor_aporte_voluntario}};",
                     "compiled": "return __v[\"total_a_pagar\"] + __v[\"valor_aporte_voluntario\"];",
-                    "reads": [
-                      "total_a_pagar",
-                      "valor_aporte_voluntario"
-                    ]
+                    "reads": ["total_a_pagar", "valor_aporte_voluntario"]
                   }
                 },
                 "alwaysDisabled": true,

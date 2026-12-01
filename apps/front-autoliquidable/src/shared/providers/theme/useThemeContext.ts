@@ -1,14 +1,14 @@
-import { useContext } from 'react';
-import ThemeContext from './ThemeContext';
+import { useContext } from 'react'
+import ThemeContext from './ThemeContext'
 
 const useThemeContext = () => {
-    const context = useContext(ThemeContext);
+  const context = useContext(ThemeContext)
 
-    if (!context) {
-        throw new Error('El contexto no puede usarse sin un provider');
-    }
+  if (!context) {
+    throw new Error('El contexto no puede usarse sin un provider')
+  }
 
-    return useContext(ThemeContext);
-};
+  return useContext(ThemeContext)
+}
 
-export default useThemeContext;
+export default useThemeContext

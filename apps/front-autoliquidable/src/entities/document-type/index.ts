@@ -1,1 +1,1 @@
-export type { DocumentDto } from './model/DocumentDto';
+export type { DocumentDto } from './model/DocumentDto'

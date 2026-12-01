@@ -1,14 +1,14 @@
-import { useContext } from 'react';
-import DataListsContext from './DataListMunContext';
+import { useContext } from 'react'
+import DataListsContext from './DataListMunContext'
 
 const useDataListsMunContext = () => {
-    const ctx = useContext(DataListsContext);
+  const ctx = useContext(DataListsContext)
 
-    if (!ctx) {
-        throw new Error('useDataListsMunContext debe usarse dentro de <DataListsMunProvider>.');
-    }
+  if (!ctx) {
+    throw new Error('useDataListsMunContext debe usarse dentro de <DataListsMunProvider>.')
+  }
 
-    return ctx;
-};
+  return ctx
+}
 
-export default useDataListsMunContext;
+export default useDataListsMunContext

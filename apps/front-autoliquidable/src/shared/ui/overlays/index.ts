@@ -1,1 +1,1 @@
-export { default as Dialog } from './dialog/Dialog';
+export { default as Dialog } from './dialog/Dialog'

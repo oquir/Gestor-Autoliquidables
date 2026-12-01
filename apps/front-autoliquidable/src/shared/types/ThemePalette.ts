@@ -1,5 +1,5 @@
 export type ThemePalette = {
-    base: string;
-    dark: string;
-    light: string;
-};
+  base: string
+  dark: string
+  light: string
+}

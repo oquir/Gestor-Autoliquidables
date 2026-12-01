@@ -1,4 +1,4 @@
 export type DepartmentDto = {
-    idDepartamento: number;
-    departamento: string;
-};
+  idDepartamento: number
+  departamento: string
+}

@@ -1,5 +1,5 @@
 export type Activity = {
-    idActividad: number;
-    codigoCIIU: string;
-    descripcion: string;
-};
+  idActividad: number
+  codigoCIIU: string
+  descripcion: string
+}

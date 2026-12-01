@@ -1,6 +1,6 @@
-import { createContext } from 'react';
-import type { EntityContextValue } from './EntityContext.types';
+import { createContext } from 'react'
+import type { EntityContextValue } from './EntityContext.types'
 
-const EntityContext = createContext<EntityContextValue | null>(null);
+const EntityContext = createContext<EntityContextValue | null>(null)
 
-export default EntityContext;
+export default EntityContext

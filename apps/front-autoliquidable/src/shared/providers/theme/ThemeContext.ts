@@ -1,6 +1,6 @@
-import { createContext } from 'react';
-import type { ThemeContextProps } from './types';
+import { createContext } from 'react'
+import type { ThemeContextProps } from './types'
 
-const ThemeContext = createContext<ThemeContextProps>({} as ThemeContextProps);
+const ThemeContext = createContext<ThemeContextProps>({} as ThemeContextProps)
 
-export default ThemeContext;
+export default ThemeContext

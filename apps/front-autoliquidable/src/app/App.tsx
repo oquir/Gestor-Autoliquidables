@@ -1,6 +1,6 @@
-import { useRoutes } from 'react-router-dom';
-import routes from './router/Routes';
+import { useRoutes } from 'react-router-dom'
+import routes from './router/Routes'
 
 export default function App() {
-    return useRoutes(routes);
+  return useRoutes(routes)
 }

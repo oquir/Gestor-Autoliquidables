@@ -1,6 +1,6 @@
-import { createContext } from 'react';
-import type { DataListsContextValue } from './DataListMunContext.types';
+import { createContext } from 'react'
+import type { DataListsContextValue } from './DataListMunContext.types'
 
-const DataListsContext = createContext<DataListsContextValue | null>(null);
+const DataListsContext = createContext<DataListsContextValue | null>(null)
 
-export default DataListsContext;
+export default DataListsContext

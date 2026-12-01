@@ -1,4 +1,4 @@
 export type DocumentDto = {
-    idTipoDocumento: number;
-    tipoDocumento: string;
-};
+  idTipoDocumento: number
+  tipoDocumento: string
+}
