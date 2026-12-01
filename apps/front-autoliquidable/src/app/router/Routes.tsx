@@ -9,6 +9,7 @@ import { ThemeProvider } from '@shared/providers/theme';
 import { EntityProvider } from '@entities/municipality';
 
 // ICA arrastra el motor y zod: se carga solo al entrar a su ruta.
+// eslint-disable-next-line react-refresh/only-export-components -- el lazy vive junto a las rutas que lo usan
 const ICAForm = lazy(() => import('@pages/ica/ICAForm'));
 
 const routes: RouteObject[] = [
