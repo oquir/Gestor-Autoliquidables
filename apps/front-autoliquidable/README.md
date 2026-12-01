@@ -1,37 +1,43 @@
-# FrontAutoliquidable
+# front-autoliquidable
 
-React 19 + TypeScript + Vite. Provee los formularios web multi-paso de RIT (registro/inscripción/trámite) e ICA (impuesto de industria y comercio) para la gestión tributaria municipal.
+La pantalla donde el contribuyente declara el **ICA** (impuesto de industria y comercio). React 19 + TypeScript + Vite + Tailwind v4.
+
+No tiene campos escritos a mano: carga el formulario que **FormMaker** publica para el municipio y lo ejecuta (dibuja los pasos, calcula, valida y arma la declaración). Funciona **sin backend**: el municipio, el formulario publicado y las declaraciones pasan por el puente local (`packages/puente-local`) y los catálogos salen de semillas.
+
+## Cómo se ve funcionando
+
+Con las tres apps encendidas (`pnpm dev` en la raíz), desde el dashboard: **Municipios → Formularios → Abrir declaración**. Eso abre `http://localhost:5175/ICA?c=<código DANE>`.
+
+- Si FormMaker publicó un formulario para ese municipio, la pantalla lo dice ("Formulario publicado por el municipio · versión N") y **recargar** basta para ver una versión nueva.
+- Si no hay uno, o el dashboard está apagado, usa el ICA de fábrica y avisa que es de ejemplo.
+- Al enviar, la declaración queda en la base compartida del dashboard. Con el dashboard apagado avisa que no pudo guardarla.
 
 ## Arquitectura
 
-`src/` sigue Feature-Sliced Design, en siete capas (cada una solo puede importar de las que estén estrictamente por debajo):
+`src/` sigue Feature-Sliced Design (cada capa solo importa de las de abajo):
 
 ```
 src/
-  app/          bootstrap: composición de providers, router, entry point, estilos globales
-  pages/        pantallas completas — rit/, ica/, not-found/
-  processes/    flujos de negocio multi-paso — rit-tramite/ (los tres wizards), ica-declaracion/
-  widgets/      bloques compuestos reutilizados por mas de una pagina
-  features/     una interaccion de usuario que entrega valor por si sola
-  entities/     modelo de dominio (forma de datos + su UI/logica asociada)
-  shared/       agnostico de negocio: UI kit, hooks/libs genericos, cliente api, config
+  app/          arranque: providers, router, estilos
+  pages/        pantallas completas — ica/, not-found/
+  processes/    la declaración de ICA (useIcaDeclaracion)
+  widgets/      schema-form (el renderer del JSON), wizard-shell, page-shell
+  entities/     municipio, catálogos, y lo específico de ICA
+  shared/       el motor (lib/form-runtime), el contrato (types), UI, el cliente del puente
 ```
 
-Las dos aplicaciones que viven aquí son de naturaleza opuesta y eso es deliberado: **RIT** son tres trámites de JSX escrito a mano, e **ICA** es un consumidor del JSON que produce Form-Orchestrator — cero campos hardcodeados, la estructura llega en runtime. Ver `CLAUDE.md`.
-
-La regla de capas se hace cumplir con ESLint (`no-restricted-imports` por capa en el `eslint.config.js` de la raíz), no solo por convención — `pnpm lint` falla ante una violación real. Ver `CLAUDE.md` para la arquitectura completa (qué vive en cada capa, la jerarquía de rutas/contextos, estructura de los formularios de RIT, wizards, mapeo de payloads, y las decisiones de diseño ya asentadas).
+La regla de capas la hace cumplir ESLint (`no-restricted-imports` en el `eslint.config.js` de la raíz). Todo el detalle (qué vive dónde, el contrato, el puente y las semillas, el arnés) está en [`CLAUDE.md`](CLAUDE.md).
 
 ## Comandos
 
 ```bash
-pnpm install    # instalar dependencias
-pnpm dev        # servidor de desarrollo con HMR en localhost:5173
-pnpm build      # type-check (tsc -b) + build de producción → dist/
+pnpm dev        # servidor de desarrollo en localhost:5175 (puerto fijo)
+pnpm build      # tsc -b + build de producción → dist/
 pnpm lint       # ESLint + chequeo de Prettier
 pnpm lint:fix   # ESLint --fix + Prettier --write
 pnpm format     # Prettier --write
-pnpm preview    # sirve el build de producción localmente
-pnpm verify     # solo ICA: typecheck del contrato + arnés del motor
+pnpm preview    # sirve el build en el mismo puerto
+pnpm verify     # typecheck del contrato + arnés del motor (88 comprobaciones)
 ```
 
-Gestor de paquetes: **pnpm** (versión fijada por `devEngines` en la raíz del monorepo). Linter y formateador: **ESLint + Prettier**, con la configuración de la raíz. No hay suite de tests y no la va a haber; para el motor de ICA hay un arnés versionado (`pnpm verify`).
+pnpm (versión fijada por `devEngines` en la raíz). No hay suite de tests; el motor tiene `pnpm verify`.

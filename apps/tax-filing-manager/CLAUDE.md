@@ -36,7 +36,8 @@ Roles (`Role` en `src/types/domain.ts`): `1cero1` (el proveedor, ve todos los mu
 - **FormMaker** (`apps/form-maker`, mismo monorepo) arma el formulario de cada municipio. El dashboard lo abre desde Municipios con el permiso `openFormBuilder`, en `FORM_BUILDER_URL` (`src/constants/formBuilder.ts`, `VITE_FORM_BUILDER_URL` o `http://localhost:5174`).
 - **Los puertos son fijos** (dashboard 5173, FormMaker 5174, con `strictPort` también en `preview`). Si se cambia uno, se rompe el enlace.
 - Lo que depende del formulario, como qué soportes pide el RIT según la calidad, se configura en FormMaker; el dashboard solo muestra lo que trae cada inscripción.
-- Hoy FormMaker abre sin contexto. Pasarle el municipio elegido es lo último de la lista de pendientes.
+- **El enlace lleva contexto** (2026-11-30): `?municipio=<código DANE>&impuesto=<impuesto>` (`formBuilderUrl` en `src/lib/puente.ts`). FormMaker publica con el municipio y el impuesto del formulario; el dashboard lo muestra por fila (`usePublishedForms`, que se actualiza solo con el `BroadcastChannel` del puente) y ofrece **Abrir declaración** en el ICA, la única con consumidor.
+- **El dashboard es el dueño de la base compartida** (`autoliquidables-compartido`, IndexedDB de su origen): `puente.html` + `src/puente.ts` atienden a FormMaker y al consumidor, `startMunicipalitySync` (en `main.tsx`) guarda sus municipios **activos** cada vez que cambian, y `lib/puente.ts` la lee directo. Ver `packages/puente-local/README.md`.
 
 ## Comandos
 

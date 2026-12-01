@@ -53,7 +53,9 @@ Además, sin entrada en el menú, el **estado de cuenta** del contribuyente (`/e
 
 ## FormMaker
 
-El enlace **Editar formulario** de Municipios abre FormMaker (`apps/form-maker`) en `VITE_FORM_BUILDER_URL` o, sin esa variable, en `http://localhost:5174`. Los puertos de las dos apps están fijos (`strictPort`): si uno está ocupado, Vite falla en vez de cambiarse a otro y dejar el enlace roto.
+Cada formulario que el municipio gestiona, en **Municipios**, muestra lo que FormMaker (`apps/form-maker`) publicó ("Publicado el … · versión N") y tiene dos enlaces: **Editar formulario** (solo 1cero1), que abre FormMaker con el municipio y el impuesto, y **Abrir declaración** (solo el ICA), que abre el consumidor (`apps/front-autoliquidable`). Las direcciones salen de `VITE_FORM_BUILDER_URL` y `VITE_AUTOLIQUIDABLE_URL` y, sin ellas, son `http://localhost:5174` y `http://localhost:5175`. Los puertos de las tres apps están fijos (`strictPort`): si uno está ocupado, Vite falla en vez de cambiarse a otro y dejar el enlace roto.
+
+El dashboard además es el **dueño de la base compartida** con las otras dos: sirve `/puente.html` (ver `packages/puente-local`) y guarda ahí sus municipios activos (código DANE, nombre, departamento y color) para que el consumidor los resuelva con `?c=`. Ver el README de la raíz.
 
 ## Stack
 
