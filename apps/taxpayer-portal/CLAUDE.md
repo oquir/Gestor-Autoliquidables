@@ -4,7 +4,7 @@ Guía para Claude Code en esta app. Es la tercera del monorepo `Dashboard-Gestor
 
 ## Qué es
 
-**front-autoliquidable** es el consumidor de FormMaker: la pantalla donde el contribuyente declara el **ICA** (impuesto de industria y comercio). React 19 + TypeScript + Vite + Tailwind v4. **No hace una sola pantalla a mano**: carga el JSON que FormMaker publica para el municipio y lo ejecuta (ver "ICA — la declaración dirigida por el JSON").
+**taxpayer-portal** es el consumidor de FormMaker: la pantalla donde el contribuyente declara el **ICA** (impuesto de industria y comercio). React 19 + TypeScript + Vite + Tailwind v4. **No hace una sola pantalla a mano**: carga el JSON que FormMaker publica para el municipio y lo ejecuta (ver "ICA — la declaración dirigida por el JSON").
 
 Viene de `GestorPagosWeb/FrontAutoliquidable` (otro repositorio, de otra organización) y entró al monorepo el 2026-11-30 como **copia limpia**: sin su historial, sin las APIs de backend y **sin RIT**. Para la presentación el sistema entero corre **sin backend**: nada sale del navegador.
 
@@ -22,7 +22,7 @@ pnpm preview    # sirve el build en el mismo puerto
 pnpm verify     # contrato + arnés del motor (ver "El arnés")
 ```
 
-Desde la raíz: `pnpm dev:autoliquidable` solo esta app, `pnpm dev` las tres.
+Desde la raíz: `pnpm dev:portal` solo esta app, `pnpm dev` las tres.
 
 **ESLint + Prettier con la configuración de la raíz** (`eslint.config.js`, `.prettierrc.json`): 2 espacios, comillas simples, sin punto y coma, 100 columnas. La app venía de Biome y se pasó al estándar el 2026-11-30 en dos commits: la configuración y uno solo de formato. No hay orden automático de clases de Tailwind: el orden es manual.
 

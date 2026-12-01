@@ -8,7 +8,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
-// Reglas de capas (FSD) de front-autoliquidable. Cada capa solo importa de las de abajo, y entre capas
+// Reglas de capas (FSD) de taxpayer-portal. Cada capa solo importa de las de abajo, y entre capas
 // se usa el alias de la capa (@shared/...), nunca el generico @/... . Dentro de un mismo slice, rutas
 // relativas: el alias de su propia capa se cuenta como cross-import.
 const CAPAS = {
@@ -40,7 +40,7 @@ const MENSAJES = {
 }
 
 const reglasDeCapas = Object.entries(CAPAS).map(([capa, grupo]) => ({
-  files: [`apps/front-autoliquidable/src/${capa}/**/*.{ts,tsx}`],
+  files: [`apps/taxpayer-portal/src/${capa}/**/*.{ts,tsx}`],
   rules: {
     'no-restricted-imports': [
       'error',
@@ -74,7 +74,7 @@ export default defineConfig([
   ...reglasDeCapas,
   // El catalogo lee el municipio (su codigo) para saber que pedir: unica entidad que puede importar de otra.
   {
-    files: ['apps/front-autoliquidable/src/entities/catalog/**/*.{ts,tsx}'],
+    files: ['apps/taxpayer-portal/src/entities/catalog/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -93,7 +93,7 @@ export default defineConfig([
   // Reglas nuevas de react-hooks 7 (compilador de React) que Biome no tenia: avisan, no bloquean,
   // hasta revisar esos efectos y refs uno por uno (useIcaDeclaracion, useEntity, SearchSelect...).
   {
-    files: ['apps/front-autoliquidable/**/*.{ts,tsx}'],
+    files: ['apps/taxpayer-portal/**/*.{ts,tsx}'],
     rules: {
       '@typescript-eslint/no-non-null-assertion': 'warn',
       'react-hooks/set-state-in-effect': 'warn',

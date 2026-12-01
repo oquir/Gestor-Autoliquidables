@@ -2,11 +2,11 @@
 
 Tres aplicaciones de 1cero1 en un solo repositorio:
 
-| Carpeta                     | Qué es                                                                                        | Historial anterior                                               |
-| --------------------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `apps/tax-filing-manager`   | Dashboard Gestor Autoliquidables: RIT, declaraciones, pagos y configuración de cada municipio | Este mismo repositorio (`oquir/Dashboard-Gestor-Pagos`)          |
-| `apps/form-maker`           | FormMaker (antes Form Orchestrator): arma el formulario de cada municipio y exporta su JSON   | `oquir/Form-Orchestrator`                                        |
-| `apps/front-autoliquidable` | Consumidor del formulario: el contribuyente declara el ICA con el JSON que exporta FormMaker  | Ninguno (copia limpia del front de `GestorPagosWeb`, 2026-11-30) |
+| Carpeta                   | Qué es                                                                                        | Historial anterior                                               |
+| ------------------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `apps/tax-filing-manager` | Dashboard Gestor Autoliquidables: RIT, declaraciones, pagos y configuración de cada municipio | Este mismo repositorio (`oquir/Dashboard-Gestor-Pagos`)          |
+| `apps/form-maker`         | FormMaker (antes Form Orchestrator): arma el formulario de cada municipio y exporta su JSON   | `oquir/Form-Orchestrator`                                        |
+| `apps/taxpayer-portal`    | Consumidor del formulario: el contribuyente declara el ICA con el JSON que exporta FormMaker  | Ninguno (copia limpia del front de `GestorPagosWeb`, 2026-11-30) |
 
 ## Comandos
 
@@ -17,12 +17,12 @@ pnpm install            # instala las tres apps
 pnpm dev                # arranca las tres a la vez (dashboard :5173, FormMaker :5174, consumidor :5175)
 pnpm dev:dashboard      # solo el dashboard
 pnpm dev:formularios    # solo FormMaker
-pnpm dev:autoliquidable # solo el consumidor
+pnpm dev:portal # solo el consumidor
 pnpm build              # compila las tres
 pnpm preview            # sirve lo compilado de las tres (mismos puertos que dev)
 pnpm preview:dashboard  # solo el dashboard compilado
 pnpm preview:formularios # solo FormMaker compilado
-pnpm preview:autoliquidable # solo el consumidor compilado
+pnpm preview:portal # solo el consumidor compilado
 pnpm lint               # ESLint + chequeo de Prettier en las tres apps
 pnpm lint:fix           # ESLint con --fix + Prettier --write
 pnpm format             # Prettier --write
@@ -51,9 +51,9 @@ No hay backend ni Mockoon: todo corre en el navegador. Cada app tiene su puerto 
 
 **Si el dashboard no está corriendo**, nada se rompe pero nada se comparte: FormMaker avisa con un aviso amarillo que la subida fue simulada y el consumidor carga el ICA de fábrica diciendo que es de ejemplo. Los datos viven en el IndexedDB del navegador, en el origen del dashboard: borrarlos, o usar otro navegador, los vacía.
 
-**Direcciones.** Por defecto las de local; se cambian al desplegar: `VITE_FORM_BUILDER_URL` y `VITE_AUTOLIQUIDABLE_URL` en el dashboard, `VITE_PUENTE_URL` en FormMaker y en el consumidor, y `VITE_PUENTE_ORIGENES` en el dashboard (quién puede hablarle al puente). Los tres puertos están fijos (`strictPort`): si uno está ocupado, Vite falla en vez de moverse a otro y dejar los enlaces rotos.
+**Direcciones.** Por defecto las de local; se cambian al desplegar: `VITE_FORM_BUILDER_URL` y `VITE_TAXPAYER_PORTAL_URL` en el dashboard, `VITE_PUENTE_URL` en FormMaker y en el consumidor, y `VITE_PUENTE_ORIGENES` en el dashboard (quién puede hablarle al puente). Los tres puertos están fijos (`strictPort`): si uno está ocupado, Vite falla en vez de moverse a otro y dejar los enlaces rotos.
 
-Cada app tiene su propio README con lo que hace, cómo se usa y dónde está su documentación: [`apps/tax-filing-manager/README.md`](apps/tax-filing-manager/README.md), [`apps/form-maker/README.md`](apps/form-maker/README.md) y [`apps/front-autoliquidable/README.md`](apps/front-autoliquidable/README.md).
+Cada app tiene su propio README con lo que hace, cómo se usa y dónde está su documentación: [`apps/tax-filing-manager/README.md`](apps/tax-filing-manager/README.md), [`apps/form-maker/README.md`](apps/form-maker/README.md) y [`apps/taxpayer-portal/README.md`](apps/taxpayer-portal/README.md).
 
 ## Dependencias
 
@@ -69,5 +69,5 @@ Los dos primeros repositorios se unieron el 2026-11-10 **sin reescribir el histo
 - Los commits anteriores a la unión tienen los archivos en la raíz, como estaban ese día. Para seguir un archivo desde el principio: `git log --follow apps/form-maker/src/App.tsx`.
 - La app se llamó Form Orchestrator hasta el 2026-11-13; ese día se renombró a FormMaker y su carpeta pasó de `apps/form-orchestrator` a `apps/form-maker` con un commit normal, sin tocar el historial.
 - El dashboard estuvo en `apps/dashboard` hasta el 2026-11-16; ese día se renombró a Gestor Autoliquidables y su carpeta pasó a `apps/tax-filing-manager`, también con un commit normal.
-- `apps/front-autoliquidable` entró el 2026-11-30 como **copia limpia**, sin historial: viene del front de `GestorPagosWeb` (otro repositorio, que conserva su historial y sus APIs). Es solo ICA y no usa backend.
+- `apps/taxpayer-portal` entró el 2026-11-30 como **copia limpia**, sin historial: viene del front de `GestorPagosWeb` (otro repositorio, que conserva su historial y sus APIs). Es solo ICA y no usa backend.
 - Las ramas `Desarrollo` y `feat-Conceptos-Tributarios` vienen del repositorio original de FormMaker (`oquir/Form-Orchestrator`).

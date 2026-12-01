@@ -2,7 +2,7 @@ import { escucharCambios } from '@autoliquidables/puente-local'
 import type { FormularioPublicado, MunicipioPuente } from '@autoliquidables/puente-local'
 import { crearAlmacen } from '@autoliquidables/puente-local/anfitrion'
 import { useEffect, useState } from 'react'
-import { AUTOLIQUIDABLE_URL, FORM_BUILDER_URL } from '../constants'
+import { TAXPAYER_PORTAL_URL, FORM_BUILDER_URL } from '../constants'
 import type { Municipality, Tax } from '../types'
 
 /**
@@ -41,7 +41,7 @@ export function formBuilderUrl(daneCode: string, tax: Tax): string {
 
 /** La declaración del contribuyente de ese municipio, con su formulario publicado. */
 export const declarationUrl = (daneCode: string): string =>
-  `${AUTOLIQUIDABLE_URL}/ICA?c=${encodeURIComponent(daneCode)}`
+  `${TAXPAYER_PORTAL_URL}/ICA?c=${encodeURIComponent(daneCode)}`
 
 const fechaPublicacion = new Intl.DateTimeFormat('es-CO', {
   dateStyle: 'medium',
