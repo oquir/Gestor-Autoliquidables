@@ -19,7 +19,8 @@ const SearchSelect = ({
   onChange,
 }: SearchSelectProps) => {
   const { colors } = useThemeContext()
-  const search = useSearchSelect({ options, value, onChange })
+  const { isOpen, query, searchRef, selected, results, open, close, setQuery, choose } =
+    useSearchSelect({ options, value, onChange })
 
   const paleta = {
     '--sel-base': colors.base,
@@ -33,7 +34,7 @@ const SearchSelect = ({
         {...errorAttributes}
         type="button"
         disabled={disabled}
-        onClick={search.open}
+        onClick={open}
         style={paleta}
         className={[
           'flex w-full items-center justify-between gap-2 rounded-md bg-gray-25 px-3 py-2',
@@ -42,13 +43,13 @@ const SearchSelect = ({
           invalid ? 'border-[1px] border-rose-500' : 'border-[0px]',
         ].join(' ')}
       >
-        <span className={`truncate ${search.selected ? 'text-slate-800' : 'text-zinc-400'}`}>
-          {search.selected ? optionText(search.selected) : (placeholder ?? 'Buscar…')}
+        <span className={`truncate ${selected ? 'text-slate-800' : 'text-zinc-400'}`}>
+          {selected ? optionText(selected) : (placeholder ?? 'Buscar…')}
         </span>
         <RowDownIcon className="h-3 w-3 shrink-0 text-slate-400" />
       </button>
 
-      {search.isOpen && (
+      {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
           <dialog
             open
@@ -63,31 +64,29 @@ const SearchSelect = ({
 
             <div className="shrink-0 border-b border-gray-55 p-4">
               <input
-                ref={search.searchRef}
-                value={search.query}
-                onChange={(event) => search.setQuery(event.target.value)}
+                ref={searchRef}
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
                 placeholder="Buscar por código o descripción…"
                 aria-label={`Buscar ${label}`}
                 className="w-full rounded-md bg-gray-25 px-3 py-2 text-sm text-slate-800 outline-none placeholder:text-zinc-400"
               />
             </div>
 
-            {search.results.length === 0 ? (
+            {results.length === 0 ? (
               <p className="flex-1 px-5 py-6 text-sm text-slate-500">
-                No se encontró ninguna opción para “{search.query}”.
+                No se encontró ninguna opción para “{query}”.
               </p>
             ) : (
               <ul className="min-h-0 flex-1 list-none divide-y divide-gray-55 overflow-auto">
-                {search.results.map((option) => (
+                {results.map((option) => (
                   <li
                     key={option.id}
-                    className={
-                      option.id === search.selected?.id ? 'bg-[var(--sel-light)]' : undefined
-                    }
+                    className={option.id === selected?.id ? 'bg-[var(--sel-light)]' : undefined}
                   >
                     <button
                       type="button"
-                      onClick={() => search.choose(option)}
+                      onClick={() => choose(option)}
                       className="flex w-full items-start justify-between gap-3 px-5 py-3 text-left transition-colors hover:cursor-pointer hover:bg-gray-25"
                     >
                       <span className="min-w-0">
@@ -117,11 +116,11 @@ const SearchSelect = ({
 
             <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-gray-55 px-4 py-3">
               <span className="text-[11px] text-slate-500">
-                {search.results.length} de {options.length}
+                {results.length} de {options.length}
               </span>
               <button
                 type="button"
-                onClick={search.close}
+                onClick={close}
                 className="rounded-md bg-secondary px-3 py-1.5 text-xs text-gray-45 transition-colors hover:cursor-pointer hover:bg-gray-200"
               >
                 Cancelar

@@ -41,7 +41,12 @@ import type {
   WizardStepLabel,
 } from '../../types'
 import type { IcaDeclaracionApi, SchemaStatus } from './useIcaDeclaracion.types'
-import { emptyGroupItem, firstStepWithError, reconcileState } from './useIcaDeclaracion.utils'
+import {
+  cacheDeCatalogos,
+  emptyGroupItem,
+  firstStepWithError,
+  reconcileState,
+} from './useIcaDeclaracion.utils'
 
 // El flujo entero de ICA: trae el JSON, lo ejecuta, lleva al contribuyente por los pasos y envia el payload; puente entre el motor y la pantalla, con estado propio en bolsa plana (no react-hook-form).
 
@@ -164,15 +169,7 @@ const useIcaDeclaracion = (): IcaDeclaracionApi => {
     [departments, cities, documents, activities],
   )
 
-  // Cache por catalogo y padre en una ref (no useMemo, para poder tirarlo durante el render): sin el, cada tecla reconstruiria las 425 opciones.
-  const cacheRef = useRef<{ datos: CatalogosDisponibles; mapa: Map<string, CatalogOption[]> }>({
-    datos: catalogos,
-    mapa: new Map(),
-  })
-  if (cacheRef.current.datos !== catalogos) {
-    cacheRef.current = { datos: catalogos, mapa: new Map() }
-  }
-  const cacheCatalogos: Map<string, CatalogOption[]> = cacheRef.current.mapa
+  const cacheCatalogos: Map<string, CatalogOption[]> = cacheDeCatalogos(catalogos)
 
   const optionsFor = useCallback(
     (field: ExportedField, scopeValues: RuntimeValues): CatalogOption[] => {

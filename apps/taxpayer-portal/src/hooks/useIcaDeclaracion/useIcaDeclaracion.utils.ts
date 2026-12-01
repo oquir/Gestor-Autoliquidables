@@ -1,4 +1,19 @@
-import type { PreviewState, RuntimeModel, RuntimeValues } from '../../types'
+import type { CatalogosDisponibles } from '../../lib/catalogResolver'
+import type { CatalogOption, PreviewState, RuntimeModel, RuntimeValues } from '../../types'
+
+// Una cache por objeto de catalogos: cuando cambian (llega otra lista), la cache anterior queda
+// huerfana y se libera sola. Sin ella, cada tecla reconstruiria las 425 opciones.
+const CACHES: WeakMap<CatalogosDisponibles, Map<string, CatalogOption[]>> = new WeakMap()
+
+export function cacheDeCatalogos(catalogos: CatalogosDisponibles): Map<string, CatalogOption[]> {
+  let cache: Map<string, CatalogOption[]> | undefined = CACHES.get(catalogos)
+  if (!cache) {
+    cache = new Map()
+    CACHES.set(catalogos, cache)
+  }
+
+  return cache
+}
 
 export function emptyGroupItem(model: RuntimeModel, groupId: string): RuntimeValues {
   const item: RuntimeValues = {}
