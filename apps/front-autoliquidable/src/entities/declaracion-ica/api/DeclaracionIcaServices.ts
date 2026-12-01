@@ -1,21 +1,34 @@
+import { esPuenteNoDisponible } from '@autoliquidables/puente-local'
 import type { ApiResponseSingle } from '@shared/api'
-import { http } from '@shared/api/http'
+import { puente } from '@shared/api'
 import type { DeclaracionIcaE } from '../model/DeclaracionIcaE'
 
-// Contrato propuesto sin acordar (POST → ApiResponseSingle<DeclaracionIcaE>); el PDF lo manda el backend por correo, asi que contribuyente.correo es el canal de entrega, no un dato de contacto.
-const DECLARACION_ICA_ENDPOINT: string = '/AutoliquidableApi/InsertarDeclaracionIca'
+const IMPUESTO_ICA: string = 'industria_comercio'
 
+// Sin backend: la declaración queda en la base compartida del dashboard (almacén `declaraciones`),
+// con el municipio que puso el front en `contribuyente.codigoMunicipio`. Si el dashboard no corre no
+// hay dónde guardarla: se avisa en vez de fingir que se envió (el contribuyente la perdería).
 const servicePostDeclaracionIca = async (
   payload: DeclaracionIcaE,
-  signal?: AbortSignal,
 ): Promise<ApiResponseSingle<DeclaracionIcaE>> => {
-  const { data } = await http.post<ApiResponseSingle<DeclaracionIcaE>>(
-    DECLARACION_ICA_ENDPOINT,
-    payload,
-    { signal, headers: { Accept: 'application/json' } },
-  )
+  try {
+    await puente.guardarDeclaracion({
+      codigoMunicipio: payload.contribuyente?.codigoMunicipio ?? '',
+      impuesto: IMPUESTO_ICA,
+      payload,
+    })
 
-  return data
+    return { success: true, result: payload, message: '' }
+  } catch (error) {
+    if (!esPuenteNoDisponible(error)) throw error
+
+    return {
+      success: false,
+      result: null,
+      message:
+        'No se pudo guardar la declaración: el dashboard (donde se almacenan) no está corriendo.',
+    }
+  }
 }
 
 export default servicePostDeclaracionIca

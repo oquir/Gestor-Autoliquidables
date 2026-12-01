@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { AxiosError } from 'axios'
 import serviceGetMunicipioByCodigo from '../api/EntityServices'
 import { useThemeContext } from '@shared/providers/theme'
-import { cfgBoth } from './RepLegMock'
 import type { DataEntity, Options, Status } from './useEntity.types'
 
 const useEntity = (opts: Options = {}) => {
@@ -26,7 +24,6 @@ const useEntity = (opts: Options = {}) => {
 
   const { status, loading, error, codigo, data } = state
 
-  const abortRef = useRef<AbortController | null>(null)
   const mountedRef = useRef(true)
   const lastCodeRef = useRef<string | undefined>(undefined)
 
@@ -41,19 +38,12 @@ const useEntity = (opts: Options = {}) => {
   const effectiveCode = initialCode ?? urlCode
 
   // 🔹 Mapeo de errores
-  const mapErr = (err: unknown) => {
-    const ax = err as AxiosError<{ message?: string }>
-    if (ax?.code === 'ERR_CANCELED') return '__CANCEL__'
-    return ax?.response?.data?.message ?? ax?.message ?? 'No fue posible consultar el municipio'
-  }
+  const mapErr = (err: unknown) =>
+    err instanceof Error ? err.message : 'No fue posible consultar el municipio'
 
   // 🔹 Función principal
   const run = useCallback(
     async (code: string | undefined) => {
-      abortRef.current?.abort()
-      const ac = new AbortController()
-      abortRef.current = ac
-
       setState((s) => ({
         ...s,
         status: 'loading',
@@ -77,7 +67,7 @@ const useEntity = (opts: Options = {}) => {
           return null
         }
 
-        const resp = await serviceGetMunicipioByCodigo(code, ac.signal)
+        const resp = await serviceGetMunicipioByCodigo(code)
         if (!mountedRef.current) return null
 
         if (!resp.success || !resp.result) {
@@ -92,10 +82,7 @@ const useEntity = (opts: Options = {}) => {
           return null
         }
 
-        const entity: DataEntity = {
-          ...resp.result,
-          repLegalConfig: resp.result.repLegalConfig ?? cfgBoth,
-        }
+        const entity: DataEntity = resp.result
 
         // ✅ Un solo setState para todos los cambios
         setState({
@@ -112,7 +99,7 @@ const useEntity = (opts: Options = {}) => {
       } catch (e) {
         console.error(e)
         const msg = mapErr(e)
-        if (msg === '__CANCEL__' || !mountedRef.current) return null
+        if (!mountedRef.current) return null
 
         setState({
           status: 'error',
@@ -143,7 +130,6 @@ const useEntity = (opts: Options = {}) => {
 
     return () => {
       mountedRef.current = false
-      abortRef.current?.abort()
     }
   }, [auto, effectiveCode, run])
 

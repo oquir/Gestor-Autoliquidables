@@ -6,6 +6,7 @@ import { useThemeContext } from '@shared/providers/theme'
 import { Loader, SkeletonButton, SkeletonForm } from '@shared/ui/feedback'
 import { SchemaForm, SchemaIntroModal } from '@widgets/schema-form'
 import { WizardShell } from '@widgets/wizard-shell'
+import IcaFormOrigin from './IcaFormOrigin'
 import IcaNotice from './IcaNotice'
 import IcaPageShell from './IcaPageShell'
 
@@ -74,6 +75,7 @@ const ICAForm = () => {
 
   return (
     <IcaPageShell>
+      <IcaFormOrigin origen={ica.origen} publicacion={ica.publicacion} />
       <WizardShell
         identity={IDENTIDAD}
         step={ica.step}

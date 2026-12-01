@@ -42,6 +42,7 @@ import type { SchemaFormApi } from '@widgets/schema-form'
 import type { WizardStepLabel } from '@widgets/wizard-shell'
 import { CATALOGOS_SOPORTADOS, resolverCatalogo } from './catalogResolver'
 import type { CatalogosDisponibles } from './catalogResolver.types'
+import type { OrigenFormulario } from '@entities/declaracion-ica'
 import type { IcaDeclaracionApi, SchemaStatus } from './useIcaDeclaracion.types'
 import { emptyGroupItem, firstStepWithError, reconcileState } from './useIcaDeclaracion.utils'
 
@@ -63,6 +64,11 @@ const useIcaDeclaracion = (): IcaDeclaracionApi => {
   const { departments, cities, documents, activities } = useDataListMunContext()
 
   const [form, setForm] = useState<FormExport | null>(null)
+  // De dónde salió: publicado por FormMaker o el ICA de fábrica (la pantalla lo dice).
+  const [origen, setOrigen] = useState<OrigenFormulario | null>(null)
+  const [publicacion, setPublicacion] = useState<{ version: number; publicadoEn: string } | null>(
+    null,
+  )
   const [status, setStatus] = useState<SchemaStatus>('idle')
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState<boolean>(false)
@@ -81,7 +87,7 @@ const useIcaDeclaracion = (): IcaDeclaracionApi => {
     setStatus('loading')
     setError(null)
 
-    serviceGetFormSchemaIca(codigo, controller.signal)
+    serviceGetFormSchemaIca(codigo)
       .then((response) => {
         if (controller.signal.aborted) return
 
@@ -109,6 +115,12 @@ const useIcaDeclaracion = (): IcaDeclaracionApi => {
         }
 
         setForm(response.result)
+        setOrigen(response.origen)
+        setPublicacion(
+          response.version !== undefined && response.publicadoEn !== undefined
+            ? { version: response.version, publicadoEn: response.publicadoEn }
+            : null,
+        )
         setStatus('success')
       })
       .catch((cause: unknown) => {
@@ -432,6 +444,8 @@ const useIcaDeclaracion = (): IcaDeclaracionApi => {
     schema,
     status,
     error,
+    origen,
+    publicacion,
     issues: validation.issues,
     introOpen,
     introStep,

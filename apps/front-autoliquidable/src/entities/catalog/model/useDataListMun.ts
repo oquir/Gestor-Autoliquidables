@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { AxiosError } from 'axios'
 import { useEntityContext } from '@entities/municipality'
 import {
   serviceGetActividadesByCodigo,
@@ -52,15 +51,10 @@ const useDataListMun = (opts: Options = {}) => {
     state
 
   const activitiesCacheRef = useRef<Map<string, Activity[]>>(new Map())
-  const abortRef = useRef<AbortController | null>(null)
   const mountedRef = useRef(true)
   const lastCodeRef = useRef<string | undefined>(undefined)
 
-  const mapErr = (err: unknown, fallback: string) => {
-    const ax = err as AxiosError<{ message?: string }>
-    if (ax?.code === 'ERR_CANCELED') return '__CANCEL__'
-    return ax?.response?.data?.message ?? ax?.message ?? fallback
-  }
+  const mapErr = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback)
 
   const run = useCallback(
     async (code?: string) => {
@@ -76,18 +70,14 @@ const useDataListMun = (opts: Options = {}) => {
         return null
       }
 
-      abortRef.current?.abort()
-      const ac = new AbortController()
-      abortRef.current = ac
-
       setState((s) => ({ ...s, status: 'loading', loading: true, error: null }))
       lastCodeRef.current = effective
 
       try {
         const [depRes, cityRes, docsRes] = await Promise.all([
-          serviceGetDepartamentos(ac.signal),
-          serviceGetCitys(ac.signal),
-          serviceGetTiposDocumentos(ac.signal),
+          serviceGetDepartamentos(),
+          serviceGetCitys(),
+          serviceGetTiposDocumentos(),
         ])
 
         if (!depRes.success) {
@@ -115,7 +105,7 @@ const useDataListMun = (opts: Options = {}) => {
         if (cached) {
           acts = cached
         } else {
-          const actsRes = await serviceGetActividadesByCodigo(effective, ac.signal)
+          const actsRes = await serviceGetActividadesByCodigo(effective)
 
           if (!actsRes.success) {
             throw new Error(actsRes.message || 'Error al cargar actividades')
@@ -142,7 +132,7 @@ const useDataListMun = (opts: Options = {}) => {
         return { departments: deps, cities: cts, documents: docs, activities: acts }
       } catch (e) {
         const msg = mapErr(e, 'No fue posible cargar listas de datos')
-        if (msg === '__CANCEL__' || !mountedRef.current) return null
+        if (!mountedRef.current) return null
         setState((s) => ({ ...s, status: 'error', error: msg, loading: false }))
         return null
       }
@@ -156,10 +146,6 @@ const useDataListMun = (opts: Options = {}) => {
       return []
     }
 
-    abortRef.current?.abort()
-    const ac = new AbortController()
-    abortRef.current = ac
-
     try {
       const cached = activitiesCacheRef.current.get(code)
 
@@ -172,7 +158,7 @@ const useDataListMun = (opts: Options = {}) => {
       }
 
       setState((s) => ({ ...s, status: 'loading', loading: true }))
-      const actsRes = await serviceGetActividadesByCodigo(code, ac.signal)
+      const actsRes = await serviceGetActividadesByCodigo(code)
 
       if (!mountedRef.current) return []
       if (!actsRes.success) throw new Error(actsRes.message || 'Error al cargar actividades')
@@ -190,7 +176,7 @@ const useDataListMun = (opts: Options = {}) => {
       return acts
     } catch (e) {
       const msg = mapErr(e, 'No fue posible cargar actividades')
-      if (msg === '__CANCEL__' || !mountedRef.current) return []
+      if (!mountedRef.current) return []
 
       setState((s) => ({
         ...s,
@@ -219,7 +205,6 @@ const useDataListMun = (opts: Options = {}) => {
 
     return () => {
       mountedRef.current = false
-      abortRef.current?.abort()
     }
   }, [auto, isEntityReady, initialCode, run])
 

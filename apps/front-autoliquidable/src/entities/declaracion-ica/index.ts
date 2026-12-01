@@ -1,4 +1,5 @@
 export { default as serviceGetFormSchemaIca } from './api/FormSchemaServices'
+export type { OrigenFormulario, RespuestaFormulario } from './api/FormSchemaServices.types'
 export { default as servicePostDeclaracionIca } from './api/DeclaracionIcaServices'
 export {
   PERIODOS_ANUALES_MOCK,
