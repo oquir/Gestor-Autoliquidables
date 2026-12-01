@@ -1,5 +1,6 @@
 packages:
   - apps/*
+  - packages/*
 
 # pnpm no ejecuta los scripts de instalación de una dependencia salvo que se los apruebe acá. Es
 # una defensa contra el postinstall de un paquete comprometido, y por eso la lista se declara en el
