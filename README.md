@@ -1,26 +1,29 @@
 # Gestor Autoliquidables (monorepo)
 
-Dos aplicaciones de 1cero1 en un solo repositorio:
+Tres aplicaciones de 1cero1 en un solo repositorio:
 
-| Carpeta                   | Qué es                                                                                        | Historial anterior                                      |
-| ------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `apps/tax-filing-manager` | Dashboard Gestor Autoliquidables: RIT, declaraciones, pagos y configuración de cada municipio | Este mismo repositorio (`oquir/Dashboard-Gestor-Pagos`) |
-| `apps/form-maker`         | FormMaker (antes Form Orchestrator): arma el formulario de cada municipio y exporta su JSON   | `oquir/Form-Orchestrator`                               |
+| Carpeta                     | Qué es                                                                                        | Historial anterior                                               |
+| --------------------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `apps/tax-filing-manager`   | Dashboard Gestor Autoliquidables: RIT, declaraciones, pagos y configuración de cada municipio | Este mismo repositorio (`oquir/Dashboard-Gestor-Pagos`)          |
+| `apps/form-maker`           | FormMaker (antes Form Orchestrator): arma el formulario de cada municipio y exporta su JSON   | `oquir/Form-Orchestrator`                                        |
+| `apps/front-autoliquidable` | Consumidor del formulario: el contribuyente declara el ICA con el JSON que exporta FormMaker  | Ninguno (copia limpia del front de `GestorPagosWeb`, 2026-11-30) |
 
 ## Comandos
 
 Desde la raíz, con Node 24 o más nuevo y pnpm 12.18.0 (los dos los exige `devEngines`):
 
 ```sh
-pnpm install            # instala las dos apps
-pnpm dev                # arranca las dos a la vez (dashboard en :5173, FormMaker en :5174)
+pnpm install            # instala las tres apps
+pnpm dev                # arranca las tres a la vez (dashboard :5173, FormMaker :5174, consumidor :5175)
 pnpm dev:dashboard      # solo el dashboard
 pnpm dev:formularios    # solo FormMaker
-pnpm build              # compila las dos
-pnpm preview            # sirve lo compilado de las dos (mismos puertos que dev)
+pnpm dev:autoliquidable # solo el consumidor
+pnpm build              # compila las tres
+pnpm preview            # sirve lo compilado de las tres (mismos puertos que dev)
 pnpm preview:dashboard  # solo el dashboard compilado
 pnpm preview:formularios # solo FormMaker compilado
-pnpm lint               # ESLint + chequeo de Prettier en las dos apps
+pnpm preview:autoliquidable # solo el consumidor compilado
+pnpm lint               # ESLint + chequeo de Prettier en las tres apps
 pnpm lint:fix           # ESLint con --fix + Prettier --write
 pnpm format             # Prettier --write
 ```

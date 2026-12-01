@@ -18,10 +18,12 @@
     "dev": "pnpm --recursive --parallel dev",
     "dev:dashboard": "pnpm --filter tax-filing-manager-dashboard dev",
     "dev:formularios": "pnpm --filter form-maker dev",
+    "dev:autoliquidable": "pnpm --filter front-autoliquidable dev",
     "build": "pnpm --recursive build",
     "preview": "pnpm --recursive --parallel preview",
     "preview:dashboard": "pnpm --filter tax-filing-manager-dashboard preview",
     "preview:formularios": "pnpm --filter form-maker preview",
+    "preview:autoliquidable": "pnpm --filter front-autoliquidable preview",
     "lint": "eslint . && prettier --check .",
     "lint:fix": "eslint --fix . && prettier --write .",
     "format": "prettier --write ."
