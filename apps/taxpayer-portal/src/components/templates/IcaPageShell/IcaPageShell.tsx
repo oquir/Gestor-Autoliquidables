@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
 import { Banner } from '../../atoms'
 
-// La carcasa de ICA: mismo ancho que RIT, copy propio (Title de rit-page-shell nombra sus tres tramites); el Banner si se reusa.
+// La carcasa de ICA: max-w-5xl para que el stepper de 8 pasos (826 px) quepa con sus etiquetas, copy propio (Title de rit-page-shell nombra sus tres tramites); el Banner si se reusa.
 const IcaPageShell = ({ children }: { children: ReactNode }) => (
   <div className="min-h-screen bg-gray-25">
-    <div className="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-8">
+    <div className="mx-auto flex max-w-5xl flex-col gap-8 px-4 py-8">
       <header className="flex flex-col items-center gap-5">
         <div className="text-center">
           <h1 className="text-3xl font-medium tracking-wide text-gray-800">
