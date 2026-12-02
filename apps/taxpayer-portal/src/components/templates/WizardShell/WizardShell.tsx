@@ -17,7 +17,8 @@ const WizardShell = ({
   return (
     <>
       <form onSubmit={onSubmit} className="flex flex-col gap-8">
-        <fieldset className="card flex flex-col gap-6 rounded-lg bg-white p-6 sm:rounded-lg">
+        {/* min-w-0: un fieldset trae min-inline-size: min-content y crecería hasta su contenido más ancho. */}
+        <fieldset className="card flex min-w-0 flex-col gap-6 rounded-lg bg-white p-6 sm:rounded-lg">
           <legend className="sr-only">{identity}</legend>
           <Header className="flex justify-center text-xl font-bold" identity={identity} />
 
