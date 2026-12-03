@@ -239,14 +239,16 @@ describe('UVT y salario mínimo', () => {
     expect(parseValoresPaste(raw, keys).valores?.[0].uvt).toBe(52374)
   })
 
-  // RIESGO (decision vigente, ver Decisiones.md "leerNumero"): un solo punto seguido de tres
-  // digitos se lee como decimal. "49.799" con punto de miles queda en 49,799 pesos y la sancion
-  // minima de 10 UVT en ~498. Esta prueba fija lo que hace hoy; si se cambia la regla, se cambia
-  // aca a proposito.
-  it('un solo punto de miles se lee como decimal: "49.799" da 49,799', () => {
+    it('un solo punto de miles se lee como entero: "49.799" da 49799', () => {
     const raw: string = JSON.stringify([{ anio: 2025, valorUvt: '49.799', salario: 1 }])
 
-    expect(parseValoresPaste(raw, keys).valores?.[0].uvt).toBe(49.799)
+    expect(parseValoresPaste(raw, keys).valores?.[0].uvt).toBe(49799)
+  })
+
+  it('decimales reales de tres cifras menores a 1 se conservan: "0.125" da 0.125', () => {
+    const raw: string = JSON.stringify([{ anio: 2025, valorUvt: '0.125', salario: 1 }])
+
+    expect(parseValoresPaste(raw, keys).valores?.[0].uvt).toBe(0.125)
   })
 
   it('una fila incompleta se descarta y un año repetido deja el primero', () => {
