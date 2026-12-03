@@ -24,24 +24,30 @@ import { checkKey, coerceValue, effectiveSchemaSource, fieldKey } from './runtim
 // Valida todo el formulario contra los schemas de Zod hidratados desde el export.
 // Devuelve dos cosas distintas: `errors` es lo que el usuario hizo mal llenando el formulario,
 // `issues` es lo que esta mal en el formulario en si (un schema que no compila, un ciclo).
+//
+// `only` limita los errores a esas claves (las de fieldKey y checkKey). Es para quien valida en cada
+// tecla y solo muestra lo revelado: cada campo que reprueba arma un ZodError, que es un Error con su
+// traza de pila, y validar los 75 campos por pulsacion para tirar casi todo era lo que trababa la
+// escritura en un PC lento (docs/Rendimiento.md). Los avisos (`issues`) salen completos igual.
 export function validateRuntime(
   model: RuntimeModel,
   snapshot: RuntimeSnapshot,
   context?: RuntimeContext,
+  only?: ReadonlySet<string>,
 ): ValidationResult {
   const groupFields: ExportedField[] = [...model.groupFields.values()].flat()
   const { schemas, issues } = hydrateFieldSchemas([...model.rootFields, ...groupFields])
   const errors: Record<string, string> = {}
 
-  collectErrors(model.rootFields, snapshot.root, schemas, errors)
+  collectErrors(model.rootFields, snapshot.root, schemas, errors, only)
 
   for (const [groupId, fields] of model.groupFields) {
     ;(snapshot.groups[groupId] ?? []).forEach((scope, index) => {
-      collectErrors(fields, scope, schemas, errors, groupId, index)
+      collectErrors(fields, scope, schemas, errors, only, groupId, index)
     })
   }
 
-  const checkIssues: RuntimeIssue[] = collectCheckErrors(model, snapshot, errors, context)
+  const checkIssues: RuntimeIssue[] = collectCheckErrors(model, snapshot, errors, context, only)
 
   return {
     errors,
@@ -105,6 +111,7 @@ function collectCheckErrors(
   snapshot: RuntimeSnapshot,
   errors: Record<string, string>,
   context?: RuntimeContext,
+  only?: ReadonlySet<string>,
 ): RuntimeIssue[] {
   const groups: ExportedRepeatableGroup[] = [...model.groupsById.values()].filter(
     (group) => (group.checks?.length ?? 0) > 0,
@@ -128,7 +135,10 @@ function collectCheckErrors(
         continue
       }
 
-      if (result.failed) errors[checkKey(group.groupId, check.id)] = check.message
+      // Las comprobaciones corren siempre, aunque su clave no este en `only`: son pocas y sus
+      // avisos tienen que salir completos.
+      const key: string = checkKey(group.groupId, check.id)
+      if (result.failed && (!only || only.has(key))) errors[key] = check.message
     }
   }
 
@@ -140,6 +150,7 @@ function collectErrors(
   scope: RuntimeScope,
   schemas: Map<string, z.ZodType>,
   errors: Record<string, string>,
+  only?: ReadonlySet<string>,
   groupId?: string,
   index?: number,
 ): void {
@@ -148,6 +159,9 @@ function collectErrors(
     if (isPresentationalField(field.type)) continue
     // Un campo oculto no se renderiza ni se valida: es la precedencia del contrato.
     if (!scope.visible[field.name]) continue
+
+    const key: string = fieldKey(field.name, groupId, index)
+    if (only && !only.has(key)) continue
 
     // El schema se elige con los valores del scope, no con el nombre del campo: uno con variantes
     // condicionales valida distinto segun lo que haya en el campo que observa.
@@ -158,9 +172,7 @@ function collectErrors(
     if (!schema) continue
 
     const result = schema.safeParse(coerceValue(field, scope.values[field.name]))
-    if (!result.success) {
-      errors[fieldKey(field.name, groupId, index)] = firstZodMessage(result.error)
-    }
+    if (!result.success) errors[key] = firstZodMessage(result.error)
   }
 }
 
