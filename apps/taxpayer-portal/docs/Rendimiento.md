@@ -86,20 +86,20 @@ Perfil de CPU durante la tecla sostenida, por tecla (el perfilador suma algo de 
 
 ## 3. Plan de arreglos
 
-En orden. Cada paso se midió con los mismos escenarios antes de pasar al siguiente. Ninguno cambia lo que ve o declara el contribuyente. A7, A8 y A9 no estaban en el plan: salieron de volver a medir después de A1–A3, y se hicieron antes de A4. A10, A11 y A12 salieron de la medición final de A1–A9 (sección 4): están hechos, pero falta medirlos con 3 corridas (ver "Lo que falta", al final de la sección 4).
+En orden. Cada paso se midió con los mismos escenarios antes de pasar al siguiente. Ninguno cambia lo que ve o declara el contribuyente. A7, A8 y A9 no estaban en el plan: salieron de volver a medir después de A1–A3, y se hicieron antes de A4. A10, A11 y A12 salieron de la medición final de A1–A9 (sección 4) y se midieron con 3 corridas el 2026-12-03, ya en el PC del trabajo.
 
 - [x] **A1. Hidratar cada validador de Zod una sola vez.** `hydrateFieldSchemas` guarda el resultado por el texto del schema, a nivel de módulo, igual que `compileCached` ya hace con los scripts (incluido el error, para no reintentar un schema roto en cada tecla). Mismos validadores y mismos avisos. _Espera:_ −6 ms por tecla en desarrollo a 4×. _Riesgo:_ bajo, los schemas de Zod son inmutables. _Se verifica con:_ `pnpm verify` y la medición. _Dio:_ el motor por tecla bajó de 0,30 a 0,15 ms en Node.
 - [x] **A2. Redibujar solo los campos que cambian.** `SchemaField` pasa a `memo` y deja de recibir el `scope` entero (que es nuevo en cada tecla): recibe lo suyo ya resuelto (valor, visible, deshabilitado, calculado, recortado, obligatorio) y arma su propio `onChange` con `setValue`, el grupo y la repetición. Así, al escribir en Dirección se redibuja Dirección y no los otros 14 campos ni sus `<select>` con decenas de opciones. _Espera:_ la mayor ganancia (la mayoría de los ~30 ms de React). _Riesgo:_ que un campo deje de actualizarse si depende de algo que no le llega por props; por eso todo lo que lee del `scope` se le pasa explícito. _Se verifica con:_ la medición (componentes por tecla) y los flujos del medidor (modal de entrada, llenar Datos, avanzar, elegir actividad).
 - [x] **A3. Que la carcasa no se redibuje con cada letra.** `memo` en `StepperBar` (con sus 8 pasos) y `TitleStep`: sus props (paso actual, títulos, colores) no cambian al escribir. _Espera:_ ~20 % del costo propio de los componentes. _Riesgo:_ bajo. _Dio, junto con A1 y A2:_ de 51 componentes redibujados por tecla a 15; en desarrollo a 4×, de 44 a 23 ms por tecla.
 - [x] **A4. El buscador no frena la escritura.** La lista se calcula con `useDeferredValue` sobre lo escrito y se dibuja en un componente aparte con `memo`: la letra aparece al instante y la lista de hasta 450 filas se pone al día en segundo plano, sin trabar el teclado (React la interrumpe si llega otra letra). La lista sigue completa, sin límite de resultados. _Espera:_ el retraso de la primera letra baja de 131 ms a un cuadro en producción a 6×. _Riesgo:_ bajo; la lista se actualiza un instante después de la letra. _Al medir faltó algo:_ en desarrollo seguían pausas de 250–400 ms, porque React puede pausar entre un componente y otro pero no adentro de uno, y la lista armaba sus 450 filas dentro de un solo componente. Cada fila pasó a ser su propio componente con `memo` (`SearchSelectOption`): React pausa entre fila y fila, y al angostar la búsqueda las filas que siguen en la lista no se vuelven a dibujar. Y el buscador se vacía al cerrar y no al abrir: con la búsqueda diferida, al abrir se veía un instante la lista filtrada por la búsqueda anterior.
 - [x] **A5. Para la demo en un PC lento, usar el build de producción.** Sin cambiar código: `pnpm build` y `pnpm preview` (mismo puerto 5175) pesan 3–4 veces menos por tecla que `pnpm dev`. El modo desarrollo siempre va a ser más pesado (`StrictMode` y los chequeos de React); no se quita el `StrictMode`.
-- [ ] **A6. Diferir el recálculo del formulario: sin decidir.** El criterio era hacerlo si, después de A1–A4, el modo desarrollo a 6× seguía por encima de 33 ms por tecla. Con A1–A9 quedaron Dirección en 25 ms y Dinero en 32 ms (sección 4): por debajo, pero Dinero al límite, y en 3 corridas a 6× todavía juntó hasta 7 letras. Diferirlo lo arreglaría, pero arriesga que "Continuar" valide valores de una tecla atrás. Ver "Lo que falta".
+- [ ] **A6. Diferir el recálculo del formulario: descartado (2026-12-03).** El criterio era hacerlo si, después de A1–A4, el modo desarrollo a 6× seguía por encima de 33 ms por tecla. Con A1–A9 quedaron Dirección en 25 ms y Dinero en 32 ms (sección 4): por debajo, pero Dinero al límite, y en 3 corridas a 6× todavía juntó hasta 7 letras. Con A1–A12, en el PC del trabajo frenado a 1,5× (el equivalente de ese 6×), Dinero quedó en 22–26 ms por tecla con 39 de 40 dígitos cada uno en su cuadro, y en producción en 12 ms. Ya no hace falta, y diferirlo arriesgaba que "Continuar" validara valores de una tecla atrás.
 - [x] **A7. Validar en cada tecla solo lo que se ve** _(agregado al medir)_. Con A1–A3 hechos, el perfil seguía mostrando a Zod con ~8 ms por tecla en desarrollo a 6×. No era hidratar: `validateRuntime` validaba los 75 campos en cada tecla y, por cada uno que reprobaba (casi todos, en un formulario a medio llenar), Zod armaba un `ZodError`, que es un `Error` con su traza de pila, para después tirarlo porque ese error todavía no se muestra. Ahora el hook valida en cada tecla solo las claves reveladas (`validateRuntime(model, snapshot, context, only)`), y lo que se revela al pulsar Siguiente, Continuar o Enviar se valida en ese momento. Los mismos errores en pantalla; los avisos del formulario mismo (`issues`) salen completos igual. `pnpm verify` suma 4 comprobaciones del filtro.
 - [x] **A8. Que el pie, el encabezado y el banner no se redibujen con cada letra** _(agregado al medir)_. Contando los elementos de React creados en cada tecla salió que la mitad (72 de 150) eran de la carcasa: el pie con sus dos botones e íconos, el banner, el título y la línea que dice de dónde salió el formulario. `Footer`, `Banner`, `Header` e `IcaFormOrigin` pasan a `memo`, y el encabezado de la página (título y banner) a su propio componente con `memo`, `IcaPageHeader`. El pie necesitaba además que "Continuar" no cambiara con cada tecla: las funciones de los botones (Siguiente, Continuar, Enviar) leen el snapshot de un ref que se actualiza en cada commit; como un clic llega después del commit, leen lo mismo que se ve en pantalla. Y las claves de error de todos los pasos se arman al pulsar Enviar, no en cada tecla.
 - [x] **A9. Que las filas que no cambian no se vuelvan a armar** _(agregado al medir)_. La grilla armaba en cada tecla los ~22 elementos del paso (filas y campos), aunque después el `memo` de cada campo los descartara. Cada fila pasa a ser su propio componente, `SchemaRow`, con `memo` y una comparación campo por campo: al escribir en Dirección solo se arma la fila de Dirección.
-- [x] **A10. Abrir la lista de actividades sin congelar la pantalla** _(agregado al medir; falta medirlo con 3 corridas)_. Abrir el buscador armaba las 450 filas de golpe: 517 ms con la pantalla quieta en desarrollo a 4×, 833 ms a 6×, y 125–207 ms en producción. Ahora `SearchSelectList` dibuja primero 30 filas, más de las que caben en el modal, y las demás en segundo plano (`useDeferredValue` con valor inicial), interrumpibles si se escribe. En una corrida en desarrollo a 6×: primer cuadro a 204 ms y lista completa a 1,1 s.
-- [x] **A11. Que la carcasa no se redibuje al escribir** _(agregado al medir; falta medirlo con 3 corridas)_. Con A1–A9 cada tecla seguía redibujando `IcaPageShell` y `WizardShell` (unos 28 elementos), porque el formulario iba como hijo de ellas y su api es nueva con cada tecla. Ahora la api va por contexto (`providers/schemaForm`, que leen `SchemaForm` y `SchemaIntroModal`), y la pantalla cargada es `templates/IcaWizard`, con `memo`, que recibe solo lo que no cambia al escribir.
-- [x] **A12. Que la etiqueta del campo no se vuelva a armar con su valor** _(agregado al medir; falta medirlo con 3 corridas)_. La etiqueta, con su asterisco, sus unidades para el lector y su ayuda, pasa a `SchemaFieldLabel` con `memo`: al escribir cambia el valor, no la etiqueta. Con A11 y A12, en desarrollo: Dirección pasa de 9 a 7 componentes y de 80 a 42 elementos por tecla; Dinero, de 145 a 94 elementos.
+- [x] **A10. Abrir la lista de actividades sin congelar la pantalla** _(agregado al medir)_. Abrir el buscador armaba las 450 filas de golpe: 517 ms con la pantalla quieta en desarrollo a 4×, 833 ms a 6×, y 125–207 ms en producción. Ahora `SearchSelectList` dibuja primero 30 filas, más de las que caben en el modal, y las demás en segundo plano (`useDeferredValue` con valor inicial), interrumpibles si se escribe. En una corrida en desarrollo a 6×: primer cuadro a 204 ms y lista completa a 1,1 s. En el PC del trabajo, con 3 corridas: primer cuadro a 82 ms en desarrollo y 31 ms en producción (sección 4).
+- [x] **A11. Que la carcasa no se redibuje al escribir** _(agregado al medir; se queda tras una prueba A/B, ver sección 4)_. Con A1–A9 cada tecla seguía redibujando `IcaPageShell` y `WizardShell` (unos 28 elementos), porque el formulario iba como hijo de ellas y su api es nueva con cada tecla. Ahora la api va por contexto (`providers/schemaForm`, que leen `SchemaForm` y `SchemaIntroModal`), y la pantalla cargada es `templates/IcaWizard`, con `memo`, que recibe solo lo que no cambia al escribir.
+- [x] **A12. Que la etiqueta del campo no se vuelva a armar con su valor** _(agregado al medir)_. La etiqueta, con su asterisco, sus unidades para el lector y su ayuda, pasa a `SchemaFieldLabel` con `memo`: al escribir cambia el valor, no la etiqueta. Con A11 y A12, en desarrollo: Dirección pasa de 9 a 7 componentes y de 80 a 42 elementos por tecla; Dinero, de 145 a 94 elementos.
 
 Fuera de este plan: el simulador de FormMaker usa el mismo `hydrateFieldSchemas` sin caché y el mismo patrón de dibujo. Si se quiere, A1, A2 y A7 se llevan allá igual.
 
@@ -107,7 +107,7 @@ Fuera de este plan: el simulador de FormMaker usa el mismo `hydrateFieldSchemas`
 
 ### Con A1–A9
 
-Medido el 2026-12-02 con `node scripts/perf/medir.mjs --repeticiones=3`: cada fila es la mediana de 3 corridas. A10–A12 todavía no están medidos así.
+Medido el 2026-12-02 con `node scripts/perf/medir.mjs --repeticiones=3`: cada fila es la mediana de 3 corridas. A10–A12 se midieron después, en el PC del trabajo (más abajo).
 
 **El síntoma, antes y después** (Dirección, desarrollo a 4×, lo más parecido al PC del trabajo): las letras salían de a 40 con la pantalla congelada 1,5 s; ahora sale cada una en su cuadro (89 de 90), con 13 ms de retraso. Cada tecla redibujaba 51 componentes y ahora 9, y el motor bajó de 0,30 a 0,10 ms por tecla.
 
@@ -159,24 +159,71 @@ En el buscador, el hilo por tecla incluye la lista poniéndose al día en segund
 | producción | 4×  | 125 ms                                | sin medir                               |
 | producción | 6×  | 207 ms                                | sin medir                               |
 
-### Lo que falta
+### Con A1–A12, en el PC del trabajo
 
-1. **Medir A10–A12 con 3 corridas**, en desarrollo y en producción, y poner aquí sus tablas junto a las de A1–A9. Comandos:
-   - desarrollo: `node scripts/perf/medir.mjs --repeticiones=3` con `pnpm dev`;
-   - producción: `pnpm build` + `pnpm preview`.
+Medido el 2026-12-03 **en el PC del trabajo** (Intel Core i7-2600, 16 GB, SSD), con `--repeticiones=3`: cada fila es la mediana de 3 corridas. Aquí 1× es el hardware real, la medición que manda. **1,5× es el caso pesimista**: si este PC rinde como la cuarta parte del Ryzen, equivale al 6× de las tablas de arriba. Los 4× y 6× de este PC (un equipo 16 a 24 veces más lento que el Ryzen) no se ponen: no son una máquina realista.
 
-   Con el buscador, `medir.mjs` imprime además la tabla "Abrir la lista de actividades", con el primer cuadro y la lista completa.
+El PC tenía abiertas sus apps de siempre (navegadores, Slack, VS Code, SSMS), así que los números se mueven algo entre una tanda y otra: el mismo código dio 11,3 y 12,7 ms por tecla en Dirección a 1× en dos tandas distintas.
 
-2. **Decidir si A11 y A12 se quedan.** Bajaron a la mitad los elementos por tecla, pero en una corrida en desarrollo a 6× el hilo por tecla apenas bajó:
-   - Dirección: de 25,3 a 24,1 ms;
-   - Dinero: de 32,1 a 30,5 ms.
+**El síntoma, resuelto en el hardware real:** en desarrollo, Dirección, Dinero y el buscador cuestan 11–27 ms por tecla, por debajo de los 33 ms entre repeticiones, y cada letra sale en su cuadro. Dirección a 1× juntó a veces 2 letras (83 de 90 cuadros) en la primera tanda y ninguna (90 de 90) en la segunda. En producción todo queda por debajo de 14 ms a 1×.
 
-   El perfil de CPU dice por qué: lo que queda por tecla es casi todo costo fijo. Es el navegador procesando la tecla, más la maquinaria de depuración de React (`task.run`, `createTask`); en producción el mismo caso cuesta 13–14 ms. Si con 3 corridas la ganancia queda dentro del ruido, A11 (el contexto y `IcaWizard`) es el candidato a deshacerse por lo que agrega; A12 es chico.
+#### Desarrollo (`pnpm dev`)
 
-3. **Dinero en desarrollo a 6×** sigue al límite (~30 ms por tecla contra 33) y puede juntar letras. Hay tres opciones:
-   - aceptarlo: a 4×, lo más parecido al PC del trabajo, y en producción no pasa;
-   - usar el build de producción para la demo (A5);
-   - hacer A6, con su riesgo.
+| Escenario | CPU  | Retraso por tecla (mediana / p95 / máx.) | Cuadros con letras nuevas | Máx. de golpe | Pantalla congelada | Hilo por tecla |
+| --------- | ---- | ---------------------------------------- | ------------------------- | ------------- | ------------------ | -------------- |
+| Dirección | 1×   | 11 / 19 / 21 ms                          | 83 de 90                  | 2             | 28 ms              | 12,7 ms        |
+| Dirección | 1,5× | 15 / 20 / 27 ms                          | 89 de 90                  | 1             | 34 ms              | 21,5 ms        |
+| Dinero    | 1×   | 11 / 17 / 19 ms                          | 40 de 40                  | 1             | 28 ms              | 14 ms          |
+| Dinero    | 1,5× | 21 / 27 / 49 ms                          | 39 de 40                  | 2             | 53 ms              | 26 ms          |
+| Buscador  | 1×   | 10 / 16 / 23 ms                          | 21 de 21                  | 1             | 38 ms              | 26,5 ms        |
+| Buscador  | 1,5× | 11 / 24 / 30 ms                          | 21 de 21                  | 1             | 68 ms              | 45,2 ms        |
+
+Por tecla, en desarrollo: Dirección redibuja 7 componentes y crea 42 elementos; Dinero, 18,5 y 94.
+
+#### Producción (`pnpm build` + `vite preview`)
+
+| Escenario | CPU  | Retraso por tecla (mediana / p95 / máx.) | Cuadros con letras nuevas | Máx. de golpe | Pantalla congelada | Hilo por tecla |
+| --------- | ---- | ---------------------------------------- | ------------------------- | ------------- | ------------------ | -------------- |
+| Dirección | 1×   | 9 / 16 / 17 ms                           | 90 de 90                  | 1             | 22 ms              | 7,3 ms         |
+| Dirección | 1,5× | 9 / 16 / 19 ms                           | 89 de 90                  | 1             | 23 ms              | 11,4 ms        |
+| Dinero    | 1×   | 9 / 16 / 16 ms                           | 40 de 40                  | 1             | 20 ms              | 6,5 ms         |
+| Dinero    | 1,5× | 9 / 17 / 17 ms                           | 39 de 40                  | 1             | 24 ms              | 12 ms          |
+| Buscador  | 1×   | 8 / 15 / 16 ms                           | 21 de 21                  | 1             | 26 ms              | 13,2 ms        |
+| Buscador  | 1,5× | 7 / 16 / 16 ms                           | 21 de 21                  | 1             | 57 ms              | 25 ms          |
+
+La carga hasta el modal de entrada marcó ~3 s en producción por lo mismo que en la sección 2: el preview corrió en el puerto 5185, que no está en `VITE_PUENTE_ORIGENES`, y espera al puente antes de usar el ICA de fábrica. No afecta lo que se mide al escribir.
+
+#### Abrir la lista de actividades (A10), desde el clic
+
+| Modo       | CPU  | Primer cuadro | Lista completa |
+| ---------- | ---- | ------------- | -------------- |
+| desarrollo | 1×   | 82 ms         | 480 ms         |
+| desarrollo | 1,5× | 156 ms        | 844 ms         |
+| producción | 1×   | 31 ms         | 56 ms          |
+| producción | 1,5× | 57 ms         | 233 ms         |
+
+Antes de A10 no se midió en este PC. Como referencia, en el Ryzen a 4× (lo más parecido a este PC a 1×) abrirla dejaba la pantalla quieta 517 ms en desarrollo; ahora el primer cuadro sale a 82 ms y el resto llega en segundo plano.
+
+#### A11 se queda: prueba A/B
+
+Para decidir si A11 se quedaba, se midió el mismo código con A11 apagado y luego encendido, una tanda detrás de la otra. Para apagarlo se cambió solo en el momento `<IcaWizard` por `<IcaWizard.type` en `ICAForm.tsx`, que es el componente sin su `memo`: así la carcasa vuelve a dibujarse con cada tecla, como antes de A11.
+
+| Escenario | CPU  | Hilo por tecla sin A11 | Con A11             | Componentes / elementos por tecla (sin → con) |
+| --------- | ---- | ---------------------- | ------------------- | --------------------------------------------- |
+| Dirección | 1×   | 12,6 ms (12,1–14,4)    | 11,3 ms (10,9–11,7) | 10 → 7 / 74 → 42                              |
+| Dirección | 1,5× | 22,4 ms (22,4–25,2)\*  | 20,2 ms (19,9–21,2) | 10 → 7 / 74 → 42                              |
+| Dinero    | 1×   | 14,4 ms (14,0–16,8)    | 13,2 ms (12,8–13,3) | 21,5 → 18,5 / 126 → 94                        |
+| Dinero    | 1,5× | 28,2 ms (27,1–28,7)    | 21,8 ms (21,6–22,6) | 21,5 → 18,5 / 126 → 94                        |
+
+Entre paréntesis, la corrida más baja y la más alta de las 3. \*Una de las 3 corridas falló al cerrar Chrome (un error del medidor, ya corregido: ver "Cómo volver a medir"); la mediana es de 2.
+
+**Se queda.** Una tanda detrás de la otra, los rangos no se cruzan en ninguno de los cuatro casos. A 1× la ganancia (~1 ms) es menor que lo que se movió el mismo código entre dos tandas, así que ahí no pesa. Donde sí pesa es en el caso al límite, Dinero a 1,5×: con A11 da 21,8 y 26 ms en las dos tandas, sin A11 da 28,2 ms. Ese caso es justo el que llevaba a pensar en A6.
+
+### Decisiones (2026-12-03)
+
+- **A11 y A12 se quedan** (la prueba A/B de arriba).
+- **A6 se descarta**: en el hardware real ya no hace falta (ver A6 en la sección 3).
+- **El plan queda cerrado.** Lo único abierto es lo que ya estaba fuera de él: llevar A1, A2 y A7 al simulador de FormMaker, si algún día se siente lento.
 
 Ya verificado con A1–A12 (2026-12-02):
 
@@ -196,7 +243,8 @@ Con la app corriendo (`pnpm dev`, o `pnpm build` + `pnpm preview`), desde `apps/
 ```bash
 node scripts/perf/medir.mjs                      # los tres escenarios a 1x, 4x y 6x contra localhost:5175
 node scripts/perf/medir.mjs --repeticiones=3     # la mediana de 3 corridas por fila (asi se midio la seccion 4)
-node scripts/perf/medir.mjs --cpus=1             # en el PC del trabajo: sin freno, es el hardware real
+node scripts/perf/medir.mjs --cpus=1,1.5         # en el PC del trabajo: el hardware real y el caso pesimista
+node scripts/perf/medir.mjs --url=http://localhost:5185   # contra un preview en otro puerto (ver abajo)
 node scripts/perf/medir.mjs --escenarios=direccion --cpus=4
 node scripts/perf/teclaSostenida.mjs --escenario=dinero --cpu=4 --perfil-cpu   # una corrida, con todo el detalle y el perfil de CPU
 pnpm exec tsx --tsconfig scripts/tsconfig.json scripts/perf/motor.ts           # el motor solo, en Node
@@ -207,5 +255,7 @@ pnpm exec tsx --tsconfig scripts/tsconfig.json scripts/perf/motor.ts           #
 - Usa un perfil de Chrome nuevo en la carpeta temporal en cada corrida y lo borra al terminar: no toca el navegador de uno, y siempre carga el ICA de fábrica (Villeta, `?c=25875`).
 - Los nombres de campo (`direccion`, `total_ingresos_nacionales`, `actividad`) son los del ICA de fábrica.
 - Dice solo si midió desarrollo o producción. Los elementos de React por tecla salen solo en desarrollo: en producción React no lleva esa cuenta.
-- Una corrida suelta puede traer un hueco de más por algo ajeno a la app; para comparar antes y después, `--repeticiones=3`.
+- Una corrida suelta puede traer un hueco de más por algo ajeno a la app; para comparar antes y después, `--repeticiones=3`. Y para decidir si un cambio se queda, medir las dos versiones una tanda detrás de la otra, como la prueba A/B de A11: entre tandas separadas, el mismo código se movió hasta 4 ms por tecla.
+- Para medir producción sin cerrar `pnpm dev` (los dos usan el 5175): `pnpm build`, luego `pnpm exec vite preview --port 5185 --strictPort` y `--url=http://localhost:5185`. La carga tarda ~3 s más esperando al puente, pero no cambia lo que se mide al escribir.
+- Hasta el 2026-12-03, una corrida podía fallar al cerrar Chrome: Chrome cortaba la conexión antes de responder `Browser.close`, Node salía con código 13 y `medir.mjs` descartaba la corrida. Ahora esa espera tiene un tope de 2 s.
 - Limitaciones: Chrome sin ventana y la CPU frenada se parecen al PC lento pero no son él (el disco, la GPU y la memoria no se frenan). La medición que manda es la del PC real con `--cpus=1`. El gancho que cuenta los componentes suma un poco de costo propio, igual antes y después.
