@@ -3,7 +3,8 @@ import { RowDownIcon } from '../../icons'
 import { useThemeContext } from '../../../providers/theme'
 import type { SearchSelectProps } from './SearchSelect.types'
 import useSearchSelect from '../../../hooks/useSearchSelect'
-import { formatTarifa, optionText } from './SearchSelect.utils'
+import SearchSelectList from '../SearchSelectList'
+import { optionText } from './SearchSelect.utils'
 
 // Un buscador en modal, no un desplegable: el catalogo trae 425+ opciones y el campo se repite hasta 15 veces.
 const SearchSelect = ({
@@ -19,7 +20,7 @@ const SearchSelect = ({
   onChange,
 }: SearchSelectProps) => {
   const { colors } = useThemeContext()
-  const { isOpen, query, searchRef, selected, results, open, close, setQuery, choose } =
+  const { isOpen, query, searchRef, selected, searched, results, open, close, setQuery, choose } =
     useSearchSelect({ options, value, onChange })
 
   const paleta = {
@@ -73,46 +74,13 @@ const SearchSelect = ({
               />
             </div>
 
-            {results.length === 0 ? (
-              <p className="flex-1 px-5 py-6 text-sm text-slate-500">
-                No se encontró ninguna opción para “{query}”.
-              </p>
-            ) : (
-              <ul className="min-h-0 flex-1 list-none divide-y divide-gray-55 overflow-auto">
-                {results.map((option) => (
-                  <li
-                    key={option.id}
-                    className={option.id === selected?.id ? 'bg-[var(--sel-light)]' : undefined}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => choose(option)}
-                      className="flex w-full items-start justify-between gap-3 px-5 py-3 text-left transition-colors hover:cursor-pointer hover:bg-gray-25"
-                    >
-                      <span className="min-w-0">
-                        {option.code && (
-                          <span className="block text-xs font-semibold text-slate-500">
-                            {option.code}
-                          </span>
-                        )}
-                        <span className="block text-sm text-slate-800">{option.label}</span>
-                      </span>
-                      {option.tarifa !== undefined ? (
-                        <span className="shrink-0 rounded-full bg-gray-25 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
-                          {formatTarifa(option.tarifa)}
-                        </span>
-                      ) : (
-                        showsTarifa && (
-                          <span className="shrink-0 rounded-full bg-gray-25 px-2 py-0.5 text-[11px] font-medium text-slate-500">
-                            sin tarifa
-                          </span>
-                        )
-                      )}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <SearchSelectList
+              results={results}
+              searched={searched}
+              selectedId={selected?.id}
+              showsTarifa={showsTarifa}
+              onChoose={choose}
+            />
 
             <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-gray-55 px-4 py-3">
               <span className="text-[11px] text-slate-500">
