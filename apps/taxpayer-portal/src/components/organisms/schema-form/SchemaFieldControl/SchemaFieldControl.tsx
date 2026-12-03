@@ -23,6 +23,7 @@ import {
   CHIP_BASE_CLASSES,
   INLINE_OPTIONS_CLASSES,
   OPTION_ROW_CLASSES,
+  OPTION_ROW_DISABLED_CLASSES,
   READONLY_CLASSES,
   STACKED_OPTIONS_CLASSES,
 } from './SchemaFieldControl.constants'
@@ -42,6 +43,12 @@ const SchemaFieldControl = ({
   onChange,
 }: SchemaFieldControlProps) => {
   const { colors } = useThemeContext()
+  // Deshabilitado de verdad (forceDisabled o una condicion apagada) contra solo lectura, que se
+  // lee y se enfoca: solo el primero promete el cursor de prohibido en el hover.
+  const hardDisabled: boolean = disabled && !readOnly
+  const optionRowClasses: string = hardDisabled
+    ? OPTION_ROW_DISABLED_CLASSES
+    : OPTION_ROW_CLASSES
   const controlClasses: string = `${inputClasses(invalid)} ${READONLY_CLASSES}`
   const inputId: string = ids.input
   const placeholder: string | undefined = placeholderOf(field)
@@ -175,7 +182,7 @@ const SchemaFieldControl = ({
 
     case 'checkbox':
       return (
-        <label className={OPTION_ROW_CLASSES} style={paleta}>
+        <label className={optionRowClasses} style={paleta}>
           <input
             id={inputId}
             {...errorAttributes}
@@ -226,7 +233,7 @@ const SchemaFieldControl = ({
           disabled={disabled || readOnly}
           value={toInputValue(value)}
           onChange={(event) => onChange(event.target.value)}
-          className={`${controlClasses} appearance-none`}
+          className={`${controlClasses} `}
         >
           <option value="">{placeholder ?? 'Seleccionar…'}</option>
           {options.map((option) => (
@@ -277,7 +284,7 @@ const SchemaFieldControl = ({
           className={showsOptionsInline(field) ? INLINE_OPTIONS_CLASSES : STACKED_OPTIONS_CLASSES}
         >
           {options.map((option) => (
-            <label key={option.id} className={OPTION_ROW_CLASSES}>
+            <label key={option.id} className={optionRowClasses}>
               <input
                 type="radio"
                 name={inputId}
@@ -305,7 +312,7 @@ const SchemaFieldControl = ({
           className={showsOptionsInline(field) ? INLINE_OPTIONS_CLASSES : STACKED_OPTIONS_CLASSES}
         >
           {options.map((option) => (
-            <label key={option.id} className={OPTION_ROW_CLASSES}>
+            <label key={option.id} className={optionRowClasses}>
               <input
                 type="checkbox"
                 disabled={disabled || readOnly}
