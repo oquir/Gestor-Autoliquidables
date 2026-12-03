@@ -205,6 +205,7 @@ export function mapRows(
       options: exportableOptions(field),
       fileConfig: field.fileConfig,
       alwaysDisabled: field.alwaysDisabled,
+      forceDisabled: field.forceDisabled,
       enableWhen: resolveCondition(field.enableWhen, names),
       visibleWhen: resolveCondition(field.visibleWhen, names),
       apiBinding: resolveApiBinding(field),

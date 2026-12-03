@@ -75,8 +75,12 @@ const SchemaField = ({
   // Un calculado, o uno bloqueado siempre (los que llena el catalogo: codigo, tarifa), se lee y no
   // se edita: solo lectura y no deshabilitado, asi el teclado y el lector llegan a su valor.
   // Deshabilitado queda lo que una condicion (enableWhen) apaga.
-  const readOnly: boolean = computed || Boolean(field.alwaysDisabled)
-  const disabled: boolean = disabledByCondition && !readOnly
+  const locked: boolean = computed || Boolean(field.alwaysDisabled)
+  // forceDisabled (solo viaja con alwaysDisabled) invierte el trato: el control se apaga entero,
+  // no se puede ni enfocar, y el cursor del hover dice que esta bloqueado.
+  const forceDisabled: boolean = locked && Boolean(field.forceDisabled)
+  const readOnly: boolean = locked && !forceDisabled
+  const disabled: boolean = forceDisabled || (disabledByCondition && !readOnly)
 
   return (
     <div style={style} className="flex min-w-0 flex-col">

@@ -77,8 +77,12 @@ export function PreviewField({
   // Un calculado, o uno bloqueado siempre (los que llena el catalogo: codigo, tarifa), se lee y no
   // se edita: solo lectura y no deshabilitado, asi el teclado y el lector llegan a su valor.
   // Deshabilitado queda lo que una condicion (enableWhen) apaga.
-  const readOnly: boolean = computed || Boolean(field.alwaysDisabled)
-  const disabled: boolean = scope.disabled[field.name] && !readOnly
+  const locked: boolean = computed || Boolean(field.alwaysDisabled)
+  // forceDisabled (solo se exporta con alwaysDisabled) cambia la naturaleza: el control se
+  // deshabilita entero y deja de ser solo lectura, igual que en el consumidor.
+  const forceDisabled: boolean = locked && Boolean(field.forceDisabled)
+  const readOnly: boolean = locked && !forceDisabled
+  const disabled: boolean = forceDisabled || (scope.disabled[field.name] && !readOnly)
   // $, X1000, kW: se ven dentro de la caja, pero sin esto el lector no los dice.
   const affixes: string = [affixOf(field, 'prefix'), affixOf(field, 'suffix')]
     .filter((affix) => affix !== undefined)
