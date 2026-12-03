@@ -15,6 +15,7 @@ export const SUPPORTED_KEYS: ReadonlySet<string> = new Set([
   'row.styles',
   'field.styles',
   'field.alwaysDisabled',
+  'field.forceDisabled',
   'field.enableWhen',
   'field.visibleWhen',
   'field.dataSource',

@@ -78,12 +78,15 @@ const SchemaField = ({
     )
   }
 
-  // Un calculado, o uno bloqueado siempre (los que llena el catalogo: codigo, tarifa), se lee y no
+   // Un calculado, o uno bloqueado siempre (los que llena el catalogo: codigo, tarifa), se lee y no
   // se edita: solo lectura y no deshabilitado, asi el teclado y el lector llegan a su valor.
   // Deshabilitado queda lo que una condicion (enableWhen) apaga.
-  const computed: boolean = Boolean(scope.computed[field.name])
-  const readOnly: boolean = computed || Boolean(field.alwaysDisabled)
-  const disabled: boolean = scope.disabled[field.name] && !readOnly
+  const locked: boolean = Boolean(scope.computed[field.name]) || Boolean(field.alwaysDisabled)
+  // forceDisabled (solo viaja con alwaysDisabled) invierte el trato: el control se apaga entero,
+  // no se puede ni enfocar, y el cursor del hover dice que esta bloqueado.
+  const forceDisabled: boolean = locked && Boolean(field.forceDisabled)
+  const readOnly: boolean = locked && !forceDisabled
+  const disabled: boolean = forceDisabled || (scope.disabled[field.name] && !readOnly)
   // $, X1000, kW: se ven dentro de la caja, pero sin esto el lector no los dice.
   const affixes: string = [affixOf(field, 'prefix'), affixOf(field, 'suffix')]
     .filter((affix) => affix !== undefined)
