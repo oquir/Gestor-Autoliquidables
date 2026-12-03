@@ -1,18 +1,14 @@
 import type { CSSProperties } from 'react'
+import { useSchemaFormContext } from '../../../../providers/schemaForm'
 import { useThemeContext } from '../../../../providers/theme'
-import type { ExportedStep } from '../../../../types'
+import type { ExportedStep, SchemaFormApi } from '../../../../types'
 import SchemaStep from '../SchemaStep'
-import type { SchemaFormApi } from '../../../../types'
-
-interface SchemaIntroModalProps {
-  api: SchemaFormApi
-  stepIndex: number
-  onNext: () => void
-  onBack: () => void
-}
+import type { SchemaIntroModalProps } from './SchemaIntroModal.types'
 
 // Los pasos de setupConfig.introModal, respondidos ANTES del formulario; el motor los trata como campos mas, aca solo se agrega la carcasa que no se puede cerrar ni saltar.
-const SchemaIntroModal = ({ api, stepIndex, onNext, onBack }: SchemaIntroModalProps) => {
+// La api llega por contexto, como en SchemaForm.
+const SchemaIntroModal = ({ stepIndex, onNext, onBack }: SchemaIntroModalProps) => {
+  const api: SchemaFormApi = useSchemaFormContext()
   const { colors } = useThemeContext()
   const pasos: ExportedStep[] = api.model.introSteps
   const paso: ExportedStep | undefined = pasos[stepIndex]

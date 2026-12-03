@@ -2,3 +2,4 @@
 // y se importan por carpeta.
 export { default as IcaFormOrigin } from './ica/IcaFormOrigin'
 export { default as IcaNotice } from './ica/IcaNotice'
+export { default as IcaPageHeader } from './ica/IcaPageHeader'

@@ -1,14 +1,8 @@
-import type { ThemePalette } from '../../../types'
+import { memo } from 'react'
+import type { TitleStepProps } from './TitleStep.types'
 
-const TitleStep = ({
-  current,
-  labels,
-  colors,
-}: {
-  current: number
-  labels: { primary: string; secondary?: string }[]
-  colors: ThemePalette
-}) => {
+// Con memo: el titulo del paso no cambia al escribir.
+const TitleStep = ({ current, labels, colors }: TitleStepProps) => {
   return (
     <article
       className="relative grid w-full grid-cols-[40px_1fr_40px] items-center justify-start gap-6 rounded-md px-4 py-2 sm:grid-cols-[25px_auto] sm:justify-center sm:gap-10 sm:px-0"
@@ -24,4 +18,4 @@ const TitleStep = ({
   )
 }
 
-export default TitleStep
+export default memo(TitleStep)

@@ -1,12 +1,11 @@
-import type { IcaDeclaracionApi } from '../../../../hooks/useIcaDeclaracion/useIcaDeclaracion.types'
-
-type Props = Pick<IcaDeclaracionApi, 'origen' | 'publicacion'>
-
-const FECHA = new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeStyle: 'short' })
+import { memo } from 'react'
+import { FECHA } from './IcaFormOrigin.constants'
+import type { IcaFormOriginProps } from './IcaFormOrigin.types'
 
 // Dice de dónde salió el formulario que se está llenando: sin backend, lo publica FormMaker y esta
 // línea es lo que deja ver, al recargar, que ya es la versión nueva. Discreta a propósito.
-const IcaFormOrigin = ({ origen, publicacion }: Props) => {
+// Con memo: el origen no cambia al escribir.
+const IcaFormOrigin = ({ origen, publicacion }: IcaFormOriginProps) => {
   if (origen === 'publicado' && publicacion) {
     return (
       <p className="text-center text-xs text-slate-500">
@@ -28,4 +27,4 @@ const IcaFormOrigin = ({ origen, publicacion }: Props) => {
   return null
 }
 
-export default IcaFormOrigin
+export default memo(IcaFormOrigin)

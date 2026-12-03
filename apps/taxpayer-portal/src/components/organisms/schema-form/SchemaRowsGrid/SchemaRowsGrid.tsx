@@ -1,18 +1,9 @@
-import type { CSSProperties } from 'react'
-import { fieldKey } from '../../../../lib/form-runtime'
-import type { ExportedRow, RuntimeScope } from '../../../../types'
-import SchemaField from '../SchemaField'
-import type { SchemaFormApi } from '../../../../types'
+import SchemaRow from '../SchemaRow'
+import { fieldPropsFor } from './SchemaRowsGrid.utils'
+import type { SchemaRowsGridProps } from './SchemaRowsGrid.types'
 
-interface SchemaRowsGridProps {
-  rows: ExportedRow[]
-  scope: RuntimeScope
-  api: SchemaFormApi
-  groupId?: string
-  itemIndex?: number
-}
-
-// La grilla del contrato: fila declara columnas, campo declara colStart/colSpan; sin leerlos se pierde la disposicion.
+// Las filas de un paso o de una repeticion del grupo. Cada campo recibe lo suyo ya resuelto y no el
+// scope: asi, mientras se escribe, solo se vuelve a armar la fila del campo que cambio.
 const SchemaRowsGrid = ({ rows, scope, api, groupId, itemIndex }: SchemaRowsGridProps) => (
   <div className="flex flex-col gap-2">
     {rows.map((row) => {
@@ -20,37 +11,11 @@ const SchemaRowsGrid = ({ rows, scope, api, groupId, itemIndex }: SchemaRowsGrid
       if (!row.fields.some((field) => scope.visible[field.name])) return null
 
       return (
-        <div
+        <SchemaRow
           key={row.rowId}
-          className="grid items-start gap-x-4"
-          style={
-            {
-              // gridTemplateColumns va al final para ganarle a un CSS libre del autor.
-              ...row.styles,
-              gridTemplateColumns: `repeat(${row.columns}, minmax(0, 1fr))`,
-            } as CSSProperties
-          }
-        >
-          {row.fields.map((field) => {
-            const key: string = fieldKey(field.name, groupId, itemIndex)
-
-            return (
-              <SchemaField
-                key={field.fieldId}
-                field={field}
-                scope={scope}
-                options={api.optionsFor(field, scope.values)}
-                externalLabel={api.model.externalLabels.get(field.name)}
-                linkedTooltip={
-                  field.labelFor ? api.model.fieldsByName.get(field.labelFor)?.tooltip : undefined
-                }
-                error={api.revealed[key] ? api.errors[key] : undefined}
-                itemIndex={itemIndex}
-                onChange={(value) => api.setValue(field.name, value, groupId, itemIndex)}
-              />
-            )
-          })}
-        </div>
+          row={row}
+          fields={row.fields.map((field) => fieldPropsFor(field, scope, api, groupId, itemIndex))}
+        />
       )
     })}
   </div>

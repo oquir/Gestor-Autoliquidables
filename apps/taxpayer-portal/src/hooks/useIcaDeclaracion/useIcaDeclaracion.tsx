@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useDataListMunContext } from '../../providers/catalog'
 import { useDialogContext } from '../../providers/dialog'
@@ -167,9 +167,24 @@ const useIcaDeclaracion = (): IcaDeclaracionApi => {
     () => resolveRuntime(model, state, context),
     [model, state, context],
   )
+  // El snapshot del ultimo render confirmado, para lo que corre al pulsar un boton (Siguiente,
+  // Continuar, Enviar). Asi esas funciones no cambian con cada tecla y el pie del wizard no se
+  // redibuja al escribir (docs/Rendimiento.md). Un clic llega despues del commit, asi que leen el
+  // mismo snapshot que se ve en pantalla.
+  const snapshotRef = useRef<RuntimeSnapshot>(snapshot)
+  useLayoutEffect(() => {
+    snapshotRef.current = snapshot
+  }, [snapshot])
+  // En cada tecla se validan solo las claves reveladas, las unicas cuyo error se ve: las demas
+  // armarian decenas de ZodError que nadie mira (docs/Rendimiento.md). Lo que se revela al pulsar
+  // Siguiente o Enviar se valida en ese momento, en revealKeys.
+  const revealedKeys: ReadonlySet<string> = useMemo(
+    () => new Set(Object.keys(revealed).filter((key) => revealed[key])),
+    [revealed],
+  )
   const validation: ValidationResult = useMemo(
-    () => validateRuntime(model, snapshot, context),
-    [model, snapshot, context],
+    () => validateRuntime(model, snapshot, context, revealedKeys),
+    [model, snapshot, context, revealedKeys],
   )
 
   // --- Catalogos ------------------------------------------------------------------------------
@@ -259,9 +274,10 @@ const useIcaDeclaracion = (): IcaDeclaracionApi => {
 
   // --- Validacion por pantalla ----------------------------------------------------------------
 
-  // Revela los errores de esas claves y responde si la pantalla quedo limpia.
-  const validateKeys = useCallback(
-    (keys: string[]): boolean => {
+  // Revela esas claves y devuelve sus errores, validados en el momento con el snapshot en pantalla:
+  // la validacion de arriba solo conoce las que ya estaban reveladas.
+  const revealKeys = useCallback(
+    (keys: string[]): Record<string, string> => {
       setRevealed((previous) => {
         const next: Record<string, boolean> = { ...previous }
         for (const key of keys) next[key] = true
@@ -269,9 +285,9 @@ const useIcaDeclaracion = (): IcaDeclaracionApi => {
         return next
       })
 
-      return keys.every((key) => validation.errors[key] === undefined)
+      return validateRuntime(model, snapshotRef.current, context, new Set(keys)).errors
     },
-    [validation.errors],
+    [model, context],
   )
 
   const schema: SchemaFormApi = useMemo(
@@ -305,7 +321,7 @@ const useIcaDeclaracion = (): IcaDeclaracionApi => {
     const paso: ExportedStep | undefined = model.introSteps[introStep]
     if (!paso) return
 
-    if (!validateKeys(stepErrorKeys(paso, snapshot))) return
+    if (Object.keys(revealKeys(stepErrorKeys(paso, snapshotRef.current))).length > 0) return
 
     if (introStep < model.introSteps.length - 1) {
       setIntroStep((previous) => previous + 1)
@@ -314,7 +330,7 @@ const useIcaDeclaracion = (): IcaDeclaracionApi => {
     }
 
     setIntroDone(true)
-  }, [model, introStep, snapshot, validateKeys])
+  }, [model, introStep, revealKeys])
 
   const backIntro = useCallback(() => setIntroStep((previous) => Math.max(0, previous - 1)), [])
 
@@ -334,24 +350,17 @@ const useIcaDeclaracion = (): IcaDeclaracionApi => {
     const paso: ExportedStep | undefined = pasos[step]
     if (!paso) return
 
-    if (!validateKeys(stepErrorKeys(paso, snapshot))) return
+    if (Object.keys(revealKeys(stepErrorKeys(paso, snapshotRef.current))).length > 0) return
 
     setStep((previous) => Math.min(previous + 1, pasos.length - 1))
-  }, [pasos, step, snapshot, validateKeys])
+  }, [pasos, step, revealKeys])
 
   const back = useCallback(() => setStep((previous) => Math.max(0, previous - 1)), [])
 
   // --- Envio ----------------------------------------------------------------------------------
 
-  // El submit revisa TODAS las pantallas visibles, incluido el modal: volver atras puede romper un
-  // check ya pasado. allSteps deja fuera los ocultos, asi el indice coincide con el del wizard.
-  const claves: string[][] = useMemo(
-    () => allSteps(model).map((paso) => stepErrorKeys(paso, snapshot)),
-    [model, snapshot],
-  )
-
   const enviar = useCallback(async (): Promise<void> => {
-    const declaracion: DeclaracionIcaE = coerceIcaPayload(buildPayload(model, snapshot))
+    const declaracion: DeclaracionIcaE = coerceIcaPayload(buildPayload(model, snapshotRef.current))
     // El codigo del municipio lo pone el front (?c= de la URL), no el formulario.
     declaracion.contribuyente = {
       ...declaracion.contribuyente,
@@ -409,7 +418,7 @@ const useIcaDeclaracion = (): IcaDeclaracionApi => {
     } finally {
       setIsLoading(false)
     }
-  }, [model, snapshot, codigo, colors, showDialog, hiddenDialog])
+  }, [model, codigo, colors, showDialog, hiddenDialog])
 
   // Guarda contra el doble envio: un Enter repetido llega antes de que React repinte isLoading.
   const enviando = useRef<boolean>(false)
@@ -419,8 +428,14 @@ const useIcaDeclaracion = (): IcaDeclaracionApi => {
       event.preventDefault()
       if (enviando.current) return
 
-      if (!validateKeys(claves.flat())) {
-        const fallido: number | null = firstStepWithError(claves, validation.errors)
+      // El submit revisa TODAS las pantallas visibles, incluido el modal: volver atras puede romper
+      // un check ya pasado. allSteps deja fuera los ocultos, asi el indice coincide con el del wizard.
+      const claves: string[][] = allSteps(model).map((paso) =>
+        stepErrorKeys(paso, snapshotRef.current),
+      )
+      const errores: Record<string, string> = revealKeys(claves.flat())
+      if (Object.keys(errores).length > 0) {
+        const fallido: number | null = firstStepWithError(claves, errores)
         // El modal ocupa los primeros indices de claves; si el problema esta ahi se reabre, no se mueve el paso.
         if (fallido === null) return
 
@@ -441,7 +456,7 @@ const useIcaDeclaracion = (): IcaDeclaracionApi => {
         enviando.current = false
       })
     },
-    [claves, validateKeys, validation.errors, model.introSteps.length, enviar],
+    [model, revealKeys, enviar],
   )
 
   return {

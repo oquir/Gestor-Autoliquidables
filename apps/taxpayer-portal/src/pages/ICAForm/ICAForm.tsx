@@ -4,11 +4,11 @@ import useIcaDeclaracion from '../../hooks/useIcaDeclaracion'
 import { ERROR_CONTENT, ERROR_TYPES } from '../../constants'
 import { useThemeContext } from '../../providers/theme'
 import { Loader } from '../../components/atoms'
-import { IcaFormOrigin, IcaNotice } from '../../components/organisms'
+import { IcaNotice } from '../../components/organisms'
 import { SkeletonButton, SkeletonForm } from '../../components/molecules'
-import { IcaPageShell, WizardShell } from '../../components/templates'
-import SchemaForm from '../../components/organisms/schema-form/SchemaForm'
-import SchemaIntroModal from '../../components/organisms/schema-form/SchemaIntroModal'
+import { IcaPageShell } from '../../components/templates'
+import IcaWizard from '../../components/templates/IcaWizard'
+import { SchemaFormContext } from '../../providers/schemaForm'
 
 const IDENTIDAD: string = 'Declaración de Industria y Comercio'
 
@@ -73,32 +73,28 @@ const ICAForm = () => {
     )
   }
 
+  // La api del formulario es nueva con cada tecla: va por contexto, y IcaWizard (con memo) recibe
+  // solo lo que no cambia al escribir. Asi cada tecla redibuja el formulario y no la carcasa.
   return (
-    <IcaPageShell>
-      <IcaFormOrigin origen={ica.origen} publicacion={ica.publicacion} />
-      <WizardShell
+    <SchemaFormContext value={ica.schema}>
+      <IcaWizard
         identity={IDENTIDAD}
+        colors={colors}
+        origen={ica.origen}
+        publicacion={ica.publicacion}
+        introOpen={ica.introOpen}
+        introStep={ica.introStep}
+        nextIntro={ica.nextIntro}
+        backIntro={ica.backIntro}
         step={ica.step}
         labels={ica.labels}
-        colors={colors}
         isLastStep={ica.isLastStep}
         isLoading={ica.isLoading}
-        onBack={ica.back}
-        onNext={ica.next}
+        next={ica.next}
+        back={ica.back}
         onSubmit={ica.onSubmit}
-      >
-        <SchemaForm api={ica.schema} stepIndex={ica.step} />
-      </WizardShell>
-
-      {ica.introOpen && (
-        <SchemaIntroModal
-          api={ica.schema}
-          stepIndex={ica.introStep}
-          onNext={ica.nextIntro}
-          onBack={ica.backIntro}
-        />
-      )}
-    </IcaPageShell>
+      />
+    </SchemaFormContext>
   )
 }
 
