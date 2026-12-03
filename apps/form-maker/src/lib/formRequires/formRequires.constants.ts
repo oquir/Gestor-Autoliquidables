@@ -73,6 +73,7 @@ export const FIELD_KEYS: KeyTable<ExportedField> = {
   // Se declara por valor: binding:mapped.
   apiBinding: 'core',
   alwaysDisabled: 'feature',
+  forceDisabled: 'feature',
   enableWhen: 'feature',
   visibleWhen: 'feature',
   dataSource: 'feature',

@@ -138,6 +138,7 @@ export interface CanvasField {
   options?: FieldOption[]
   fileConfig?: FieldFileConfig
   alwaysDisabled?: boolean
+  forceDisabled?: boolean
   enableWhen?: FieldCondition
   visibleWhen?: FieldCondition
   apiBinding?: ApiBinding

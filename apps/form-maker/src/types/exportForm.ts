@@ -85,6 +85,7 @@ export interface ExportedField {
   options?: FieldOption[]
   fileConfig?: FieldFileConfig
   alwaysDisabled?: boolean
+  forceDisabled?: boolean
   enableWhen?: ExportedCondition
   visibleWhen?: ExportedCondition
   apiBinding?: ExportedApiBinding

@@ -156,6 +156,7 @@ const canvasFieldSchema = z.object({
   options: z.array(fieldOptionSchema).optional(),
   fileConfig: fieldFileConfigSchema.optional(),
   alwaysDisabled: z.boolean().optional(),
+  forceDisabled: z.boolean().optional(),
   enableWhen: fieldConditionSchema.optional(),
   visibleWhen: fieldConditionSchema.optional(),
   apiBinding: apiBindingSchema.optional(),
