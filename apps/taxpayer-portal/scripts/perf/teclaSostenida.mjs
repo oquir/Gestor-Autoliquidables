@@ -618,7 +618,10 @@ try {
   if (args.out) writeFileSync(args.out, JSON.stringify({ resultado, crudo: datos }, null, 2))
 } finally {
   try {
-    if (ws?.readyState === WebSocket.OPEN) await enviar('Browser.close')
+    // Con tope: a veces Chrome corta la conexion antes de responder, la promesa no se cumple nunca
+    // y Node sale con codigo 13, asi que medir.mjs descartaba una corrida que ya tenia resultado.
+    if (ws?.readyState === WebSocket.OPEN)
+      await Promise.race([enviar('Browser.close'), sleep(2000)])
   } catch {
     // Ya estaba cerrado.
   }
