@@ -28,7 +28,7 @@
   - Al corregir el bug, Vitest lo marca en rojo. Entonces hay que cambiar `it.fails` por `it` y quitar el comentario `BUG:`.
 - También está anotado en `CLAUDE.md` → Known gaps.
 
-## 2. Riesgo: una UVT pegada como `"49.799"` se lee como 49,799 pesos
+~~## 2. Riesgo: una UVT pegada como `"49.799"` se lee como 49,799 pesos ~~
 
 - **Estado**: comportamiento vigente, no se ha tocado. Falta la decisión del usuario sobre si cambiar la regla.
 - **Qué pasa**: el banco de valores anuales del simulador acepta un JSON pegado. Cuando la UVT viene como texto con un solo punto de miles (`"valorUvt": "49.799"`):
