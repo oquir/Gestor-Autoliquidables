@@ -60,9 +60,9 @@ components/
   atoms/        piezas mínimas, sin otros componentes: Button, Loader, Dialog, Banner, Title, Header...
   molecules/    combinan átomos: Footer, StepperBar, Skeletons, RouteFallback
   organisms/    secciones completas: ica/ (IcaFormOrigin, IcaNotice) y schema-form/ (el renderer del JSON)
-  templates/    la carcasa de una pantalla: WizardShell, SkeletonLayout, IcaPageShell
+  templates/    la carcasa de una pantalla: WizardShell, SkeletonLayout, IcaPageShell, IcaWizard
 pages/          ICAForm y NotFound (una por ruta)
-providers/      theme, dialog, municipality, catalog (contexto + provider + hook)
+providers/      theme, dialog, municipality, catalog (contexto + provider + hook); schemaForm (contexto + hook)
 hooks/          useIcaDeclaracion, useIsMobile, useSearchSelect
 services/       lo que antes pedía un backend: puente, municipio, catálogos, formulario, declaración
 data/           semillas y mocks: lo que no sale del puente
@@ -74,12 +74,12 @@ Cada componente tiene **su carpeta**: `X/X.tsx`, y solo si hacen falta `X.types.
 
 ### Qué vive dónde
 
-- **`components/atoms`** — `Button`, `Loader`, `Skeleton`, `Dialog`, `ErrorMessage`, `Banner`, `Title`, `Header`, `StepPointer`, `TitleStep`, y los controles del formulario: `AffixFrame`, `DatalistInput`, `DateInput`, `NumberInput`, `RichTextView`.
-- **`components/molecules`** — `Footer`, `StepperBar`, `RouteFallback`, `Skeletons` (siete variantes en una carpeta) y los controles compuestos `DateRangeInput`, `FieldTooltip` y `SearchSelect`.
-- **`components/organisms`** — `schema-form/` (`SchemaForm`, `SchemaStep`, `SchemaRowsGrid`, `SchemaField`, `SchemaFieldControl`, `SchemaGroupBand`, `SchemaIntroModal`: el renderer de cualquier JSON del contrato; **nada aquí puede nombrar ICA**) e `ica/` (`IcaFormOrigin` dice si el formulario es el publicado o el de ejemplo; `IcaNotice`).
-- **`components/templates`** — `WizardShell` (la carcasa: fondo, `Header`, stepper, pie), `SkeletonLayout` e `IcaPageShell`.
+- **`components/atoms`** — `Button`, `Loader`, `Skeleton`, `Dialog`, `ErrorMessage`, `Banner`, `Title`, `Header`, `StepPointer`, `TitleStep`, y los controles del formulario: `AffixFrame`, `DatalistInput`, `DateInput`, `NumberInput`, `RichTextView` y `SearchSelectOption` (una fila de la lista de `SearchSelect`).
+- **`components/molecules`** — `Footer`, `StepperBar`, `RouteFallback`, `Skeletons` (siete variantes en una carpeta) y los controles compuestos `DateRangeInput`, `FieldTooltip`, `SearchSelect` y su lista, `SearchSelectList`.
+- **`components/organisms`** — `schema-form/` (`SchemaForm`, `SchemaStep`, `SchemaRowsGrid`, `SchemaRow`, `SchemaField`, `SchemaFieldLabel`, `SchemaFieldControl`, `SchemaGroupBand`, `SchemaIntroModal`: el renderer de cualquier JSON del contrato; **nada aquí puede nombrar ICA**) e `ica/` (`IcaFormOrigin` dice si el formulario es el publicado o el de ejemplo; `IcaNotice`; `IcaPageHeader`, el título y el banner de la página).
+- **`components/templates`** — `WizardShell` (la carcasa: fondo, `Header`, stepper, pie), `SkeletonLayout`, `IcaPageShell` e `IcaWizard` (la pantalla del ICA ya cargada, con `memo`; no va en el índice de templates porque arrastra el renderer: se importa por carpeta).
 - **`pages/`** — `ICAForm` (compone `WizardShell` + `schema-form`, manejado por `useIcaDeclaracion`) y `NotFound` (+ `NotFound.utils.ts`, que dice si el acceso es inválido). **La pantalla no sabe qué campos existen**: lo dice el JSON.
-- **`providers/`** — `theme` y `dialog` (los llaman `Header`, `Footer` y los hooks), `municipality` (`EntityProvider`, `useEntity`) y `catalog` (`DataListsMunProvider`, `useDataListMun`). `routes.tsx` hace la **composición**.
+- **`providers/`** — `theme` y `dialog` (los llaman `Header`, `Footer` y los hooks), `municipality` (`EntityProvider`, `useEntity`) y `catalog` (`DataListsMunProvider`, `useDataListMun`) y `schemaForm` (la api del formulario para el renderer; la provee `ICAForm`). `routes.tsx` hace la **composición**.
 - **`hooks/`** — `useIcaDeclaracion` (el puente entre el motor y la pantalla: trae el JSON, guarda las respuestas, valida cada paso, envía), `useIsMobile` y `useSearchSelect`.
 - **`services/`** — `puente` (el cliente), `municipality`, `catalog`, `formSchema` y `declaracionIca`: la forma de respuesta del API (`ApiResponse`) sobre el puente y las semillas.
 - **`data/`** — `municipios.seed.ts`, `seeds/` (departamentos, ciudades, tipos de documento y actividades), `catalogos.mock.ts`, `contextTables.mock.ts` y el ICA de fábrica (`formSchema.mock.json`).
@@ -216,7 +216,7 @@ pnpm verify   # tsc -p scripts/tsconfig.json  +  tsx scripts/verifyRuntime.ts
 ```
 
 - `scripts/checkContract.ts` no corre: su único trabajo es **compilar**. Comprueba que el tipo calcado del contrato acepta el JSON real. Si falla, el emisor y este consumidor ya se separaron.
-- `scripts/verifyRuntime.ts` ejecuta el JSON de ejemplo contra el motor y afirma 91 comprobaciones: la base gravable, el impuesto por actividad, la suma de la columna del grupo, la cadena 33/34 → 35 → 38 con saldo a cargo y a favor, el dígito de verificación por regla (también con el NIT escrito con puntos), el check del grupo, `visibleWhen`, `zodSchemaWhen`, los adaptadores de catálogo (y que ningún campo con opciones del JSON quede vacío, y que cada año gravable tenga fecha límite), la coerción del payload, `projectMeta.requires`, y sobre un formulario mínimo armado ahí mismo: fechas con formato y rango, conceptos, rutas reservadas y pasos ocultos.
+- `scripts/verifyRuntime.ts` ejecuta el JSON de ejemplo contra el motor y afirma 95 comprobaciones: la base gravable, el impuesto por actividad, la suma de la columna del grupo, la cadena 33/34 → 35 → 38 con saldo a cargo y a favor, el dígito de verificación por regla (también con el NIT escrito con puntos), el check del grupo, `visibleWhen`, `zodSchemaWhen`, la validación de solo las claves pedidas (`only`, ver "Rendimiento"), los adaptadores de catálogo (y que ningún campo con opciones del JSON quede vacío, y que cada año gravable tenga fecha límite), la coerción del payload, `projectMeta.requires`, y sobre un formulario mínimo armado ahí mismo: fechas con formato y rango, conceptos, rutas reservadas y pasos ocultos.
 
 **Correrlo después de tocar el motor, el contrato o los adaptadores.** Los importes de los escenarios son múltiplos de 1000 a propósito: todos los renglones de plata declaran `rounding`, que aproxima al millar, así que con importes redondos el resultado esperado se puede escribir a mano.
 
@@ -248,17 +248,32 @@ Implementado pero sin probar contra datos reales: `checkbox`, `checkbox_group`, 
 
 **Qué se deja fuera de los índices, a propósito**, para que el motor y `zod` no entren al chunk inicial (se importan por su carpeta, igual que las lazy boundaries de FormMaker):
 
-- Átomos `AffixFrame`, `DatalistInput`, `DateInput`, `NumberInput` y `RichTextView`; moléculas `DateRangeInput`, `FieldTooltip` y `SearchSelect`; todo `organisms/schema-form/`.
+- Átomos `AffixFrame`, `DatalistInput`, `DateInput`, `NumberInput`, `RichTextView` y `SearchSelectOption`; moléculas `DateRangeInput`, `FieldTooltip`, `SearchSelect` y `SearchSelectList`; todo `organisms/schema-form/`.
 - Los hooks `useIcaDeclaracion` y `useSearchSelect` (`hooks/index.ts` solo exporta `useIsMobile`).
 - `lib/` no tiene `index.ts`: cada carpeta se importa por separado.
 
 No hay `check:chunks` en esta app: se comprueba con `pnpm build` mirando el tamaño de los chunks. Si el inicial sube mucho de ~294 kB, algo del motor se coló por un índice.
+
+## Rendimiento
+
+En el PC del trabajo (un i7 de segunda generación) escribir en el portal salía a tirones: con una tecla sostenida, las letras aparecían de a 40. Se midió y se arregló el 2026-12-02; el plan, las mediciones de antes y después y cómo repetirlas están en **`docs/Rendimiento.md`**, y los medidores en `scripts/perf/` (`medir.mjs`, `teclaSostenida.mjs`, `motor.ts`). El costo no era el motor (0,1 ms por tecla) sino **redibujar de más**, y el modo desarrollo multiplica el costo de cada elemento de React creado (guarda una traza de pila por cada uno). Lo que lo mantiene rápido, y se rompe sin que nada avise:
+
+- **`SchemaRow` y `SchemaField` van con `memo` y reciben lo de cada campo ya resuelto** (`fieldPropsFor` en `SchemaRowsGrid.utils.ts`), nunca el `scope` ni el `api` enteros, ni un objeto o una función nuevos en cada render: cualquiera de esos redibuja el paso completo con cada letra. Una prop nueva de un campo va en `SchemaFieldProps` (`types/schemaForm.ts`) y en `fieldPropsFor`; la comparación de la fila la toma sola.
+- **Las funciones que el hook pasa hacia abajo son estables entre teclas**: `setValue` con `useCallback`, y los botones (`next`, `nextIntro`, `onSubmit`) leen `snapshotRef`, no `snapshot`. Con `snapshot` en sus dependencias cambian en cada tecla y el pie se redibuja.
+- **En cada tecla se validan solo las claves reveladas** (`validateRuntime(model, snapshot, context, only)`): validar un campo que reprueba arma un `ZodError` con su traza. Lo que se revela se valida al revelarlo, en `revealKeys`; un error que se muestre por otro camino tiene que pasar por ahí.
+- **`hydrateFieldSchemas` guarda cada validador por el texto de su schema** (`zodHydrate.ts`), igual que `compileCached` con los scripts.
+- **La api del formulario va por contexto** (`providers/schemaForm`, que leen `SchemaForm` y `SchemaIntroModal`) y **`IcaWizard` recibe solo lo que no cambia al escribir**: si se le pasa la api, o algo nuevo en cada render, la carcasa entera vuelve a dibujarse con cada tecla.
+- **La carcasa va con `memo`**: `IcaWizard`, `Footer`, `Header`, `Banner`, `IcaFormOrigin`, `IcaPageHeader`, `StepperBar` y `TitleStep`, y la etiqueta de cada campo (`SchemaFieldLabel`). Pasarles un objeto o una función armados en el render los vuelve a dibujar con cada tecla.
+- **`SearchSelect`**: la lista sigue a lo buscado con `useDeferredValue`, al abrirse dibuja primero 30 filas y las demás en segundo plano (`SearchSelectList`), y cada fila (`SearchSelectOption`) es un componente con `memo`, para que React pueda pausar entre filas.
+
+Después de tocar el renderer o el hook: `node scripts/perf/medir.mjs --escenarios=direccion --cpus=4` con `pnpm dev`. Escribiendo en Dirección se redibujan 7 componentes y se crean ~42 elementos por tecla; si esos números saltan, se rompió un `memo`.
 
 ## Restricciones
 
 - `noUnusedLocals` y `noUnusedParameters` están activos: el build falla ante una declaración sin uso.
 - Tailwind CSS v4 (no v3): no hay `tailwind.config.js`; la configuración vive en el CSS con `@theme`.
 - El municipio llega por `?c=<código DANE>`; se espera cifrarlo, así que no escribirlo a mano en URLs.
+- **No romper los `memo` del renderer ni de la carcasa** (ver "Rendimiento").
 - **Imports relativos, sin alias; entre niveles de `components/` por el índice del nivel, dentro de un nivel por la carpeta, y nunca hacia arriba** (ver "Imports").
 - **Nada de ICA se escribe fuera de su JSON**: ni un nombre de campo, ni una fórmula, ni un paso.
 - **`types/formSchema.ts` es un calco, no una redacción.** Se copia de `apps/form-maker/src/types/exportForm.ts`; cuando el emisor cambia, se vuelve a copiar. Reescribirlo a mano es como las dos definiciones se separan sin que nada avise.
