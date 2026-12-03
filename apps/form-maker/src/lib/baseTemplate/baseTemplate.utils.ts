@@ -169,7 +169,18 @@ export function applyNumericDefaults<T extends { rows: CanvasRow[] }>(
   return steps
 }
 
+function greatestCommonDivisor(a: number, b: number): number {
+  return b === 0 ? a : greatestCommonDivisor(b, a % b)
+}
+
+// Una fila no lleva mas columnas que las que piden sus campos: los anchos se dividen por su maximo
+// comun divisor (16 -> 1, 4+4+4+4 -> 1+1+1+1, 10+6 -> 5+3). Solo si la fila esta llena: en una a
+// medias reducir estiraria los campos sobre el hueco.
 export function buildRow(specs: FieldSpec[], groupId?: string): CanvasRow {
+  const spans: number[] = specs.map((spec) => spec.colSpan)
+  const total: number = spans.reduce((sum, span) => sum + span, 0)
+  const divisor: number = total === GRID_BASE_COLUMNS ? spans.reduce(greatestCommonDivisor, 0) : 1
+  const columns: number = GRID_BASE_COLUMNS / divisor
   const fields: CanvasField[] = []
   let colStart = 1
 
@@ -180,7 +191,7 @@ export function buildRow(specs: FieldSpec[], groupId?: string): CanvasRow {
       type: spec.type,
       label: spec.label,
       colStart,
-      colSpan: spec.colSpan,
+      colSpan: spec.colSpan / divisor,
       validations: {
         ...(spec.required ? { required: true } : {}),
         ...(spec.min === undefined ? {} : { min: spec.min }),
@@ -201,8 +212,8 @@ export function buildRow(specs: FieldSpec[], groupId?: string): CanvasRow {
       inlineOptions: spec.inlineOptions,
     })
 
-    colStart += spec.colSpan
+    colStart += spec.colSpan / divisor
   }
 
-  return { id: uuidv4(), columns: GRID_BASE_COLUMNS, fields, groupId }
+  return { id: uuidv4(), columns, fields, groupId }
 }

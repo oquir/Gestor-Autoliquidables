@@ -1,6 +1,9 @@
+import { memo } from 'react'
 import { useThemeContext } from '../../../providers/theme'
+import type { HeaderProps } from './Header.types'
 
-const Header = ({ className, identity }: { className?: string; identity: string }) => {
+// Con memo: el nombre del tramite no cambia al escribir.
+const Header = ({ className, identity }: HeaderProps) => {
   const { colors } = useThemeContext()
 
   return (
@@ -10,4 +13,4 @@ const Header = ({ className, identity }: { className?: string; identity: string 
   )
 }
 
-export default Header
+export default memo(Header)

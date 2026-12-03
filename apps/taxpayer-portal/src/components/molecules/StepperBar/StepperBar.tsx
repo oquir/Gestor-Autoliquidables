@@ -1,19 +1,10 @@
-import { useMemo } from 'react'
+import { memo, useMemo } from 'react'
 import { useIsMobile } from '../../../hooks'
 import { StepPointer } from '../../atoms'
-import type { ThemePalette } from '../../../types'
+import type { StepperBarProps } from './StepperBar.types'
 
-const StepperBar = ({
-  current,
-  labels,
-  colors,
-  showNumberStep,
-}: {
-  current: number
-  labels: { primary: string; secondary?: string }[]
-  colors: ThemePalette
-  showNumberStep?: boolean
-}) => {
+// Con memo: sus props no cambian al escribir, y sin el redibujaba sus 8 pasos con cada letra.
+const StepperBar = ({ current, labels, colors, showNumberStep }: StepperBarProps) => {
   const isMobile = useIsMobile({ breakpoint: 640 })
 
   // Validar y normalizar current
@@ -123,4 +114,4 @@ const StepperBar = ({
   )
 }
 
-export default StepperBar
+export default memo(StepperBar)

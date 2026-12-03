@@ -1,41 +1,35 @@
+import { memo } from 'react'
 import type { CSSProperties } from 'react'
-import { affixOf, isPresentationalField, isRequiredBySchema } from '../../../../lib/form-runtime'
-import type { CatalogOption, ExportedField, ExportedTooltip, RuntimeScope } from '../../../../types'
+import { isPresentationalField } from '../../../../lib/form-runtime'
 import { errorAttributes, isOptionGroup, schemaFieldIds } from './SchemaField.utils'
-import type { SchemaFieldIds } from '../../../../types'
+import type { SchemaFieldIds, SchemaFieldProps } from '../../../../types'
 import FieldTooltip from '../../../molecules/FieldTooltip'
 import SchemaFieldControl from '../SchemaFieldControl'
+import SchemaFieldLabel from '../SchemaFieldLabel'
 
-interface SchemaFieldProps {
-  field: ExportedField
-  scope: RuntimeScope
-  options: CatalogOption[]
-  // Si existe una etiqueta externa que apunta aca, el campo no dibuja la suya.
-  externalLabel: string | undefined
-  // La ayuda del campo al que apunta una etiqueta externa: se dibuja junto a esa etiqueta.
-  linkedTooltip: ExportedTooltip | undefined
-  error: string | undefined
-  // La repeticion del grupo, si el campo esta en uno: hace unicos sus ids.
-  itemIndex?: number
-  onChange: (value: unknown) => void
-}
-
-const LABEL_CLASSES: string = 'min-w-0 break-words text-sm text-slate-700'
-
+// Con memo y props sueltas: al escribir se redibuja el campo que cambio y no todo el paso, que en
+// un PC lento hacia salir las letras a tirones (docs/Rendimiento.md).
 const SchemaField = ({
   field,
-  scope,
+  value,
+  visible,
+  disabled: disabledByCondition,
+  computed,
+  clamped,
+  required,
   options,
   externalLabel,
   linkedTooltip,
   error,
+  groupId,
   itemIndex,
-  onChange,
+  setValue,
 }: SchemaFieldProps) => {
   // Precedencia del contrato: si visibleWhen da falso el campo no se dibuja NI se valida.
-  if (!scope.visible[field.name]) return null
+  if (!visible) return null
 
   const ids: SchemaFieldIds = schemaFieldIds(field.name, itemIndex)
+  const onChange = (next: unknown) => setValue(field.name, next, groupId, itemIndex)
 
   // Los estilos ya llegan resueltos a CSS plano; la posicion en la grilla va al final para ganarles.
   const style: CSSProperties = {
@@ -78,59 +72,34 @@ const SchemaField = ({
     )
   }
 
-   // Un calculado, o uno bloqueado siempre (los que llena el catalogo: codigo, tarifa), se lee y no
+  // Un calculado, o uno bloqueado siempre (los que llena el catalogo: codigo, tarifa), se lee y no
   // se edita: solo lectura y no deshabilitado, asi el teclado y el lector llegan a su valor.
   // Deshabilitado queda lo que una condicion (enableWhen) apaga.
-  const locked: boolean = Boolean(scope.computed[field.name]) || Boolean(field.alwaysDisabled)
+  const locked: boolean = computed || Boolean(field.alwaysDisabled)
   // forceDisabled (solo viaja con alwaysDisabled) invierte el trato: el control se apaga entero,
   // no se puede ni enfocar, y el cursor del hover dice que esta bloqueado.
   const forceDisabled: boolean = locked && Boolean(field.forceDisabled)
   const readOnly: boolean = locked && !forceDisabled
-  const disabled: boolean = forceDisabled || (scope.disabled[field.name] && !readOnly)
-  // $, X1000, kW: se ven dentro de la caja, pero sin esto el lector no los dice.
-  const affixes: string = [affixOf(field, 'prefix'), affixOf(field, 'suffix')]
-    .filter((affix) => affix !== undefined)
-    .join(' ')
-  const required: boolean = isRequiredBySchema(field, scope.values)
-  const labelContent = (
-    <>
-      {field.label}
-      {affixes && <span className="sr-only">, en {affixes}</span>}
-      {required && (
-        <>
-          {/* El asterisco es para la vista; el lector lee la palabra. */}
-          <span aria-hidden="true" className="ml-0.5 align-middle text-rose-600">
-            *
-          </span>
-          <span className="sr-only"> (obligatorio)</span>
-        </>
-      )}
-    </>
-  )
+  const disabled: boolean = forceDisabled || (disabledByCondition && !readOnly)
 
   return (
     <div style={style} className="flex min-w-0 flex-col">
+      {/* Si una etiqueta externa apunta aca, el campo no dibuja la suya. */}
       {externalLabel === undefined && (
-        <div className="mb-1.5 flex items-center gap-1">
-          {/* Un grupo de opciones no tiene control al que apunte un <label for>: lo nombra por id. */}
-          {isOptionGroup(field.type) ? (
-            <span id={ids.label} className={LABEL_CLASSES}>
-              {labelContent}
-            </span>
-          ) : (
-            <label id={ids.label} htmlFor={ids.input} className={LABEL_CLASSES}>
-              {labelContent}
-            </label>
-          )}
-          {field.tooltip && <FieldTooltip tooltip={field.tooltip} label={field.label} />}
-        </div>
+        <SchemaFieldLabel
+          field={field}
+          labelId={ids.label}
+          inputId={ids.input}
+          optionGroup={isOptionGroup(field.type)}
+          required={required}
+        />
       )}
 
       <SchemaFieldControl
         field={field}
         ids={ids}
         errorAttributes={errorAttributes(ids, error)}
-        value={scope.values[field.name]}
+        value={value}
         options={options}
         disabled={disabled}
         readOnly={readOnly}
@@ -143,10 +112,10 @@ const SchemaField = ({
         role={error ? 'alert' : undefined}
         className={`min-h-[1.25rem] text-xs ${error ? 'font-medium text-rose-600' : 'text-slate-500'}`}
       >
-        {error ?? (scope.clamped[field.name] ? 'El cálculo dio negativo y se recortó a 0' : ' ')}
+        {error ?? (clamped ? 'El cálculo dio negativo y se recortó a 0' : ' ')}
       </p>
     </div>
   )
 }
 
-export default SchemaField
+export default memo(SchemaField)

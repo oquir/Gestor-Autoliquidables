@@ -1,5 +1,7 @@
+import { memo } from 'react'
 import { useThemeContext } from '../../../providers/theme'
 
+// Con memo: no recibe props, solo se redibuja si cambia el color del municipio.
 const Banner = () => {
   const { colors } = useThemeContext()
 
@@ -21,4 +23,4 @@ const Banner = () => {
   )
 }
 
-export default Banner
+export default memo(Banner)

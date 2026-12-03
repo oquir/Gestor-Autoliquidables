@@ -1,18 +1,11 @@
+import { memo } from 'react'
 import { RemoveIcon, RowIcon } from '../../icons'
 import { Button } from '../../atoms'
 import { useThemeContext } from '../../../providers/theme'
+import type { FooterProps } from './Footer.types'
 
-const Footer = ({
-  step,
-  isLastStep,
-  back,
-  next,
-}: {
-  step: number
-  isLastStep: boolean
-  back: () => void
-  next: () => void
-}) => {
+// Con memo: el paso y los botones no cambian al escribir (useIcaDeclaracion los mantiene estables).
+const Footer = ({ step, isLastStep, back, next }: FooterProps) => {
   const { colors } = useThemeContext()
 
   const customStyle = {
@@ -57,4 +50,4 @@ const Footer = ({
   )
 }
 
-export default Footer
+export default memo(Footer)

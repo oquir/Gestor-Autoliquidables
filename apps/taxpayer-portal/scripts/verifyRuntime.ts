@@ -250,6 +250,32 @@ ok(
   validateRuntime(model, conCedula).errors.numero_documento === undefined,
 )
 
+// --- 9b. Validar solo las claves reveladas -----------------------------------------------------
+
+titulo('validateRuntime con only: solo los errores de las claves pedidas')
+const soloNit: ValidationResult = validateRuntime(
+  model,
+  nitLargo,
+  undefined,
+  new Set(['numero_documento']),
+)
+igual(
+  'sale el error de la clave pedida, el mismo que sin filtro',
+  soloNit.errors.numero_documento,
+  validateRuntime(model, nitLargo).errors.numero_documento,
+)
+igual('y ningun otro', Object.keys(soloNit.errors).length, 1)
+igual(
+  'el check del grupo tambien se filtra por su clave',
+  validateRuntime(model, descuadrado, undefined, new Set([CLAVE_CHECK])).errors[CLAVE_CHECK],
+  check.message,
+)
+ok(
+  'sin pedirla, el check descuadrado no deja error',
+  validateRuntime(model, descuadrado, undefined, new Set(['direccion'])).errors[CLAVE_CHECK] ===
+    undefined,
+)
+
 // --- 10. El payload ----------------------------------------------------------------------------
 
 titulo('buildPayload')

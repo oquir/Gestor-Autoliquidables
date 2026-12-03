@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import type { CatalogOption } from '../../types'
 import type { UseSearchSelectParams, UseSearchSelectResult } from './useSearchSelect.types'
 import { filterOptions, findSelected } from './useSearchSelect.utils'
@@ -14,10 +14,32 @@ const useSearchSelect = ({
   const searchRef = useRef<HTMLInputElement>(null)
 
   const selected: CatalogOption | null = findSelected(options, value)
+  // La lista sigue a lo buscado con useDeferredValue: cada letra sale al instante en el buscador y
+  // la lista, de hasta 450 filas, se pone al dia en segundo plano, y React deja ese trabajo a medias
+  // si llega otra letra. Filtrar y dibujar la lista en cada tecla era lo que trababa la escritura en
+  // un PC lento (docs/Rendimiento.md).
+  const searched: string = useDeferredValue(query)
   // Cerrado no se filtra nada: es justamente lo que evita las 6.375 opciones montadas de golpe.
   const results: CatalogOption[] = useMemo(
-    () => (isOpen ? filterOptions(options, query) : []),
-    [isOpen, options, query],
+    () => (isOpen ? filterOptions(options, searched) : []),
+    [isOpen, options, searched],
+  )
+
+  // Cada apertura arranca con el buscador limpio, no con lo que se tipeo la vez anterior. Se limpia
+  // al cerrar y no al abrir: lo buscado va un paso atras, y limpiando al abrir la lista se veria un
+  // instante filtrada por la busqueda anterior con el buscador ya vacio.
+  const close = useCallback(() => {
+    setIsOpen(false)
+    setQuery('')
+  }, [])
+
+  // Estable mientras se escribe: la lista, con memo, no se vuelve a dibujar por ella.
+  const choose = useCallback(
+    (option: CatalogOption) => {
+      onChange(option.id)
+      close()
+    },
+    [onChange, close],
   )
 
   useEffect(() => {
@@ -27,32 +49,25 @@ const useSearchSelect = ({
     searchRef.current?.focus()
 
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') setIsOpen(false)
+      if (event.key === 'Escape') close()
     }
 
     window.addEventListener('keydown', onKeyDown)
 
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [isOpen])
+  }, [isOpen, close])
 
   return {
     isOpen,
     query,
     searchRef,
     selected,
+    searched,
     results,
-    // Cada apertura arranca con el buscador limpio, no con lo que se tipeo la vez anterior.
-    open: () => {
-      setQuery('')
-      setIsOpen(true)
-    },
-    close: () => setIsOpen(false),
+    open: () => setIsOpen(true),
+    close,
     setQuery,
-    // Elegir es lo unico que se puede hacer aca: el modal no deja el campo vacio.
-    choose: (option: CatalogOption) => {
-      onChange(option.id)
-      setIsOpen(false)
-    },
+    choose,
   }
 }
 
