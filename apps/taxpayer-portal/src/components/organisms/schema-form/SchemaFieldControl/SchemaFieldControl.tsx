@@ -46,9 +46,7 @@ const SchemaFieldControl = ({
   // Deshabilitado de verdad (forceDisabled o una condicion apagada) contra solo lectura, que se
   // lee y se enfoca: solo el primero promete el cursor de prohibido en el hover.
   const hardDisabled: boolean = disabled && !readOnly
-  const optionRowClasses: string = hardDisabled
-    ? OPTION_ROW_DISABLED_CLASSES
-    : OPTION_ROW_CLASSES
+  const optionRowClasses: string = hardDisabled ? OPTION_ROW_DISABLED_CLASSES : OPTION_ROW_CLASSES
   const controlClasses: string = `${inputClasses(invalid)} ${READONLY_CLASSES}`
   const inputId: string = ids.input
   const placeholder: string | undefined = placeholderOf(field)
