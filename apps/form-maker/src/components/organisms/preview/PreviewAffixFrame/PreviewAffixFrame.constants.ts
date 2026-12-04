@@ -1,7 +1,7 @@
 // El marco hace de input (borde, fondo y foco) y el input de adentro es transparente: el $ se lee
 // dentro de la caja.
 export const FRAME_BASE_CLASSES: string =
-  'flex w-full items-center gap-1.5 rounded-md border bg-field px-2.5 text-sm transition-colors has-[:disabled]:cursor-not-allowed has-[:disabled]:bg-surface-raised has-[input[readonly]]:bg-surface-raised'
+  'flex w-full items-center gap-1.5 rounded-md border bg-field px-2.5 text-sm transition-colors has-disabled:cursor-not-allowed has-disabled:bg-surface-raised has-[input[readonly]]:bg-surface-raised'
 
 export const FRAME_IDLE_CLASSES: string = 'border-border focus-within:border-brand-border'
 

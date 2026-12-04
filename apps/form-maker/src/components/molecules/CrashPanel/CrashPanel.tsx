@@ -11,7 +11,7 @@ export function CrashPanel({ title, description, message, children }: CrashPanel
         <div className="mt-2 text-sm text-fg-muted">{description}</div>
         <details className="mt-4 text-xs text-fg-muted">
           <summary className="cursor-pointer select-none">Detalle técnico</summary>
-          <pre className="mt-2 max-h-48 overflow-auto rounded-md bg-surface-sunken p-3 whitespace-pre-wrap break-words">
+          <pre className="mt-2 max-h-48 overflow-auto rounded-md bg-surface-sunken p-3 whitespace-pre-wrap wrap-break-word">
             {message}
           </pre>
         </details>
