@@ -30,6 +30,7 @@ import {
   MONEY_PREFIX,
   NIT_MESSAGE,
   NIT_PATTERN,
+  ROTULO_COLUMNS,
   SALDO_NETO,
   SANCION_EXTEMPORANEIDAD_SCRIPT,
   SUFFIX_BY_FIELD,
@@ -388,10 +389,17 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
         rows: [
           buildRow([
             {
+              name: 'total_ingresos_nacionales_rotulo',
+              type: 'label',
+              label: '8. Total Ingresos Ordinarios y Extraordinarios del Periodo en Todo el País',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'total_ingresos_nacionales',
+            },
+            {
               name: 'total_ingresos_nacionales',
               type: 'number',
               label: '8. Total Ingresos Ordinarios y Extraordinarios del Periodo en Todo el País',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               path: 'baseGravable.totalIngresosNacionales',
               required: true,
               min: 0,
@@ -399,10 +407,17 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
           ]),
           buildRow([
             {
+              name: 'ingresos_fuera_municipio_rotulo',
+              type: 'label',
+              label: '9. menos: Ingresos Fuera de Este Municipio o Distrito',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'ingresos_fuera_municipio',
+            },
+            {
               name: 'ingresos_fuera_municipio',
               type: 'number',
               label: '9. menos: Ingresos Fuera de Este Municipio o Distrito',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               path: 'baseGravable.ingresosFueraMunicipio',
               required: true,
               min: 0,
@@ -410,11 +425,19 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
           ]),
           buildRow([
             {
+              name: 'total_ingresos_ordinarios_rotulo',
+              type: 'label',
+              label:
+                '10. Total Ingresos Ordinarios y Extraordinarios en Este Municipio (Renglón 8-9)',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'total_ingresos_ordinarios',
+            },
+            {
               name: 'total_ingresos_ordinarios',
               type: 'calculated',
               label:
                 '10. Total Ingresos Ordinarios y Extraordinarios en Este Municipio (Renglón 8-9)',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               path: 'baseGravable.totalIngresosOrdinarios',
               alwaysDisabled: true,
               script: 'return {{total_ingresos_nacionales}} - {{ingresos_fuera_municipio}};',
@@ -422,10 +445,17 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
           ]),
           buildRow([
             {
+              name: 'ingresos_devoluciones_descuentos_rotulo',
+              type: 'label',
+              label: '11. menos: Ingresos Por Devolución, Rebajas, Descuentos',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'ingresos_devoluciones_descuentos',
+            },
+            {
               name: 'ingresos_devoluciones_descuentos',
               type: 'number',
               label: '11. menos: Ingresos Por Devolución, Rebajas, Descuentos',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               path: 'baseGravable.ingresosDevolucionesDescuentos',
               required: true,
               min: 0,
@@ -433,10 +463,17 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
           ]),
           buildRow([
             {
+              name: 'ingresos_exportaciones_rotulo',
+              type: 'label',
+              label: '12. menos: Ingresos Por Exportaciones',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'ingresos_exportaciones',
+            },
+            {
               name: 'ingresos_exportaciones',
               type: 'number',
               label: '12. menos: Ingresos Por Exportaciones',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               path: 'baseGravable.ingresosExportaciones',
               required: true,
               min: 0,
@@ -444,10 +481,17 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
           ]),
           buildRow([
             {
+              name: 'ingresos_venta_activos_rotulo',
+              type: 'label',
+              label: '13. menos: Ingresos Por Venta de Activos Fijos',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'ingresos_venta_activos',
+            },
+            {
               name: 'ingresos_venta_activos',
               type: 'number',
               label: '13. menos: Ingresos Por Venta de Activos Fijos',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               path: 'baseGravable.ingresosVentaActivos',
               required: true,
               min: 0,
@@ -455,11 +499,19 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
           ]),
           buildRow([
             {
+              name: 'ingresos_excluidos_no_gravados_rotulo',
+              type: 'label',
+              label:
+                '14. menos: Ingresos Por Actividades Excluidas o No Sujetas y Otros Ingresos No Gravados',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'ingresos_excluidos_no_gravados',
+            },
+            {
               name: 'ingresos_excluidos_no_gravados',
               type: 'number',
               label:
                 '14. menos: Ingresos Por Actividades Excluidas o No Sujetas y Otros Ingresos No Gravados',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               path: 'baseGravable.ingresosExcluidosNoGravados',
               required: true,
               min: 0,
@@ -467,11 +519,19 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
           ]),
           buildRow([
             {
+              name: 'ingresos_exentos_municipio_rotulo',
+              type: 'label',
+              label:
+                '15. menos: Ingresos Por Otras Actividades Exentas en Este Municipio o Distrito (Por Acuerdo)',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'ingresos_exentos_municipio',
+            },
+            {
               name: 'ingresos_exentos_municipio',
               type: 'number',
               label:
                 '15. menos: Ingresos Por Otras Actividades Exentas en Este Municipio o Distrito (Por Acuerdo)',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               path: 'baseGravable.ingresosExentosMunicipio',
               required: true,
               min: 0,
@@ -479,10 +539,17 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
           ]),
           buildRow([
             {
+              name: 'total_ingresos_gravables_rotulo',
+              type: 'label',
+              label: '16. TOTAL INGRESOS GRAVABLES (Renglón 10 Menos 11, 12, 13, 14 y 15)',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'total_ingresos_gravables',
+            },
+            {
               name: 'total_ingresos_gravables',
               type: 'calculated',
               label: '16. TOTAL INGRESOS GRAVABLES (Renglón 10 Menos 11, 12, 13, 14 y 15)',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               path: 'baseGravable.totalIngresosGravables',
               alwaysDisabled: true,
               script:
@@ -497,10 +564,17 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
         rows: [
           buildRow([
             {
+              name: 'total_impuesto_rotulo',
+              type: 'label',
+              label: '17. Total Impuesto',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'total_impuesto',
+            },
+            {
               name: 'total_impuesto',
               type: 'calculated',
               label: '17. Total Impuesto',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               excluded: true,
               alwaysDisabled: true,
               script: 'return sum({{impuesto_actividad}});',
@@ -508,10 +582,17 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
           ]),
           buildRow([
             {
+              name: 'generacion_energia_kw_rotulo',
+              type: 'label',
+              label: '18. Generación de Energía / Capacidad Instalada',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'generacion_energia_kw',
+            },
+            {
               name: 'generacion_energia_kw',
               type: 'number',
               label: '18. Generación de Energía / Capacidad Instalada',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               path: 'generacionEnergiaKw',
               required: true,
               min: 0,
@@ -519,10 +600,17 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
           ]),
           buildRow([
             {
+              name: 'impuesto_ley_56_rotulo',
+              type: 'label',
+              label: '19. Impuesto Ley 56 1981',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'impuesto_ley_56',
+            },
+            {
               name: 'impuesto_ley_56',
               type: 'number',
               label: '19. Impuesto Ley 56 1981',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               path: 'impuestoLey56',
               required: true,
               min: 0,
@@ -530,10 +618,17 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
           ]),
           buildRow([
             {
+              name: 'total_impuesto_industria_comercio_rotulo',
+              type: 'label',
+              label: '20. Total Impuesto de Industria y Comercio (Renglón 17 + 19)',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'total_impuesto_industria_comercio',
+            },
+            {
               name: 'total_impuesto_industria_comercio',
               type: 'calculated',
               label: '20. Total Impuesto de Industria y Comercio (Renglón 17 + 19)',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               excluded: true,
               alwaysDisabled: true,
               script: 'return {{total_impuesto}} + {{impuesto_ley_56}};',
@@ -541,10 +636,17 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
           ]),
           buildRow([
             {
+              name: 'impuesto_avisos_tableros_rotulo',
+              type: 'label',
+              label: '21. Impuesto de Avisos y Tableros (15% Renglón 20)',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'impuesto_avisos_tableros',
+            },
+            {
               name: 'impuesto_avisos_tableros',
               type: 'calculated',
               label: '21. Impuesto de Avisos y Tableros (15% Renglón 20)',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               path: 'impuestoACargo.impuestoAvisosTableros',
               alwaysDisabled: true,
               script: 'return {{total_impuesto_industria_comercio}} * 0.15;',
@@ -552,10 +654,17 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
           ]),
           buildRow([
             {
+              name: 'pago_unidades_sector_financiero_rotulo',
+              type: 'label',
+              label: '22. Pago Por Unidades Comerciales Adicionales del Sector Financiero',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'pago_unidades_sector_financiero',
+            },
+            {
               name: 'pago_unidades_sector_financiero',
               type: 'number',
               label: '22. Pago Por Unidades Comerciales Adicionales del Sector Financiero',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               path: 'impuestoACargo.pagoUnidadesSectorFinanciero',
               required: true,
               min: 0,
@@ -563,11 +672,19 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
           ]),
           buildRow([
             {
+              name: 'sobretasa_bomberil_rotulo',
+              type: 'label',
+              label:
+                '23. Sobretasa Bomberil (Ley 1575 de 2012) (Si la hay, Liquídela Según el Acuerdo Municipal o Distrital)',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'sobretasa_bomberil',
+            },
+            {
               name: 'sobretasa_bomberil',
               type: 'number',
               label:
                 '23. Sobretasa Bomberil (Ley 1575 de 2012) (Si la hay, Liquídela Según el Acuerdo Municipal o Distrital)',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               path: 'impuestoACargo.sobretasaBomberil',
               required: true,
               min: 0,
@@ -575,11 +692,19 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
           ]),
           buildRow([
             {
+              name: 'sobretasa_seguridad_rotulo',
+              type: 'label',
+              label:
+                '24. Sobretasa de Seguridad (Ley 1421 de 2011) (Si la hay, Liquídela Según el Acuerdo Municipal o Distrital)',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'sobretasa_seguridad',
+            },
+            {
               name: 'sobretasa_seguridad',
               type: 'number',
               label:
                 '24. Sobretasa de Seguridad (Ley 1421 de 2011) (Si la hay, Liquídela Según el Acuerdo Municipal o Distrital)',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               path: 'impuestoACargo.sobretasaSeguridad',
               required: true,
               min: 0,
@@ -587,10 +712,17 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
           ]),
           buildRow([
             {
+              name: 'total_impuesto_a_cargo_rotulo',
+              type: 'label',
+              label: '25. Total Impuesto a Cargo (Renglón 20 + 21 + 22 + 23 + 24)',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'total_impuesto_a_cargo',
+            },
+            {
               name: 'total_impuesto_a_cargo',
               type: 'calculated',
               label: '25. Total Impuesto a Cargo (Renglón 20 + 21 + 22 + 23 + 24)',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               path: 'impuestoACargo.totalImpuestoACargo',
               alwaysDisabled: true,
               script:
@@ -604,11 +736,19 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
         rows: [
           buildRow([
             {
+              name: 'valor_exencion_exoneracion_impuesto_rotulo',
+              type: 'label',
+              label:
+                '26. Menos: Valor de Exención o Exoneración Sobre el Impuesto y No Sobre los Ingresos',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'valor_exencion_exoneracion_impuesto',
+            },
+            {
               name: 'valor_exencion_exoneracion_impuesto',
               type: 'number',
               label:
                 '26. Menos: Valor de Exención o Exoneración Sobre el Impuesto y No Sobre los Ingresos',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               path: 'ajusteDeclaracion.valorExencionExoneracionImpuesto',
               required: true,
               min: 0,
@@ -616,11 +756,19 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
           ]),
           buildRow([
             {
+              name: 'retenciones_a_favor_rotulo',
+              type: 'label',
+              label:
+                '27. Menos: Retenciones que le practicaron a favor de este municipio o distrito en este periodo',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'retenciones_a_favor',
+            },
+            {
               name: 'retenciones_a_favor',
               type: 'number',
               label:
                 '27. Menos: Retenciones que le practicaron a favor de este municipio o distrito en este periodo',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               path: 'ajusteDeclaracion.retencionesAFavor',
               required: true,
               min: 0,
@@ -628,11 +776,19 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
           ]),
           buildRow([
             {
+              name: 'autorretenciones_a_favor_rotulo',
+              type: 'label',
+              label:
+                '28. Menos: Autorretenciones practicadas a favor de este municipio o distrito en este periodo',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'autorretenciones_a_favor',
+            },
+            {
               name: 'autorretenciones_a_favor',
               type: 'number',
               label:
                 '28. Menos: Autorretenciones practicadas a favor de este municipio o distrito en este periodo',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               path: 'ajusteDeclaracion.autoretencionesAFavor',
               required: true,
               min: 0,
@@ -640,10 +796,17 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
           ]),
           buildRow([
             {
+              name: 'anticipo_liquidado_anio_anterior_rotulo',
+              type: 'label',
+              label: '29. Menos: Anticipo Liquidado en el Año Anterior',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'anticipo_liquidado_anio_anterior',
+            },
+            {
               name: 'anticipo_liquidado_anio_anterior',
               type: 'number',
               label: '29. Menos: Anticipo Liquidado en el Año Anterior',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               path: 'ajusteDeclaracion.anticipoLiquidadoAnioAnterior',
               required: true,
               min: 0,
@@ -651,11 +814,19 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
           ]),
           buildRow([
             {
+              name: 'anticipo_anio_siguiente_rotulo',
+              type: 'label',
+              label:
+                '30. Anticipo del Año Siguiente (Si Existe, Liquide Porcentaje Según Acuerdo Municipal o Distrital)',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'anticipo_anio_siguiente',
+            },
+            {
               name: 'anticipo_anio_siguiente',
               type: 'number',
               label:
                 '30. Anticipo del Año Siguiente (Si Existe, Liquide Porcentaje Según Acuerdo Municipal o Distrital)',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               path: 'ajusteDeclaracion.anticipoAnioSiguiente',
               required: true,
               min: 0,
@@ -717,11 +888,19 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
           ]),
           buildRow([
             {
+              name: 'saldo_favor_periodo_anterior_rotulo',
+              type: 'label',
+              label:
+                '32. Menos: Saldo a Favor del Periodo Anterior Sin Solicitud de Devolución o Compensación',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'saldo_favor_periodo_anterior',
+            },
+            {
               name: 'saldo_favor_periodo_anterior',
               type: 'number',
               label:
                 '32. Menos: Saldo a Favor del Periodo Anterior Sin Solicitud de Devolución o Compensación',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               path: 'ajusteDeclaracion.saldoFavorPeriodoAnterior',
               required: true,
               min: 0,
@@ -729,10 +908,17 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
           ]),
           buildRow([
             {
+              name: 'total_saldo_a_cargo_rotulo',
+              type: 'label',
+              label: '33. Total Saldo a Cargo (Renglón 25 - 26 - 27 - 28 - 29 + 30 + 31 - 32)',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'total_saldo_a_cargo',
+            },
+            {
               name: 'total_saldo_a_cargo',
               type: 'calculated',
               label: '33. Total Saldo a Cargo (Renglón 25 - 26 - 27 - 28 - 29 + 30 + 31 - 32)',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               path: 'totalDeclaracion.totalSaldoACargo',
               alwaysDisabled: true,
               script: `return max(${SALDO_NETO}, 0);`,
@@ -740,11 +926,19 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
           ]),
           buildRow([
             {
+              name: 'total_saldo_a_favor_rotulo',
+              type: 'label',
+              label:
+                '34. Total Saldo a Favor (Renglón 25 - 26 - 27 - 28 - 29 + 30 + 31 - 32) si el resultado es menor a cero',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'total_saldo_a_favor',
+            },
+            {
               name: 'total_saldo_a_favor',
               type: 'calculated',
               label:
                 '34. Total Saldo a Favor (Renglón 25 - 26 - 27 - 28 - 29 + 30 + 31 - 32) si el resultado es menor a cero',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               path: 'totalDeclaracion.totalSaldoAFavor',
               alwaysDisabled: true,
               script: `return max(-(${SALDO_NETO}), 0);`,
@@ -759,10 +953,17 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
           // saldo a favor en negativo (lo piden algunos municipios) todavia no se hace.
           buildRow([
             {
+              name: 'valor_a_pagar_rotulo',
+              type: 'label',
+              label: '35. Valor a Pagar',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'valor_a_pagar',
+            },
+            {
               name: 'valor_a_pagar',
               type: 'calculated',
               label: '35. Valor a Pagar',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               excluded: true,
               alwaysDisabled: true,
               script: 'return {{total_saldo_a_cargo}};',
@@ -770,11 +971,19 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
           ]),
           buildRow([
             {
+              name: 'descuento_pronto_pago_rotulo',
+              type: 'label',
+              label:
+                '36. Descuento Por Pronto Pago (Si Existe, Liquídelo Según el Acuerdo Municipal o Distrital)',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'descuento_pronto_pago',
+            },
+            {
               name: 'descuento_pronto_pago',
               type: 'number',
               label:
                 '36. Descuento Por Pronto Pago (Si Existe, Liquídelo Según el Acuerdo Municipal o Distrital)',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               path: 'totalDeclaracion.descuentoProntoPago',
               required: true,
               min: 0,
@@ -782,10 +991,17 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
           ]),
           buildRow([
             {
+              name: 'interes_mora_rotulo',
+              type: 'label',
+              label: '37. Más: Intereses de Mora',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'interes_mora',
+            },
+            {
               name: 'interes_mora',
               type: 'number',
               label: '37. Más: Intereses de Mora',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               path: 'totalDeclaracion.interesMora',
               required: true,
               min: 0,
@@ -795,10 +1011,17 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
           ]),
           buildRow([
             {
+              name: 'total_a_pagar_rotulo',
+              type: 'label',
+              label: '38. Total a Pagar (Renglón 35 - 36 + 37)',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'total_a_pagar',
+            },
+            {
               name: 'total_a_pagar',
               type: 'calculated',
               label: '38. Total a Pagar (Renglón 35 - 36 + 37)',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               path: 'totalDeclaracion.totalDeclaracion',
               alwaysDisabled: true,
               // Resta el 34 aunque el rotulo no lo diga: sin eso, con saldo a favor se cobrarian
@@ -815,11 +1038,19 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
         rows: [
           buildRow([
             {
+              name: 'valor_aporte_voluntario_rotulo',
+              type: 'label',
+              label:
+                '39. Liquide el Valor del Pago Voluntario (Según Instrucciones del Municipio/Distrito)',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'valor_aporte_voluntario',
+            },
+            {
               name: 'valor_aporte_voluntario',
               type: 'number',
               label:
                 '39. Liquide el Valor del Pago Voluntario (Según Instrucciones del Municipio/Distrito)',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               path: 'totalDeclaracion.valorAporteVoluntario',
               required: true,
               min: 0,
@@ -827,10 +1058,17 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
           ]),
           buildRow([
             {
+              name: 'total_a_pagar_con_aporte_voluntario_rotulo',
+              type: 'label',
+              label: '40. Total a Pagar Con Pago Voluntario (Renglón 38 + 39)',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'total_a_pagar_con_aporte_voluntario',
+            },
+            {
               name: 'total_a_pagar_con_aporte_voluntario',
               type: 'calculated',
               label: '40. Total a Pagar Con Pago Voluntario (Renglón 38 + 39)',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               excluded: true,
               alwaysDisabled: true,
               script: 'return {{total_a_pagar}} + {{valor_aporte_voluntario}};',
@@ -838,10 +1076,17 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
           ]),
           buildRow([
             {
+              name: 'destino_aporte_voluntario_rotulo',
+              type: 'label',
+              label: 'Destino de Mi Aporte Voluntario',
+              colSpan: ROTULO_COLUMNS,
+              labelFor: 'destino_aporte_voluntario',
+            },
+            {
               name: 'destino_aporte_voluntario',
               type: 'text',
               label: 'Destino de Mi Aporte Voluntario',
-              colSpan: GRID_BASE_COLUMNS,
+              colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               path: 'descripcionAporteVoluntario',
             },
           ]),
