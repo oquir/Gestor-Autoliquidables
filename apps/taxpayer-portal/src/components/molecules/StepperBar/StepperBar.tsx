@@ -99,10 +99,10 @@ const StepperBar = ({ current, labels, colors, showNumberStep }: StepperBarProps
         {/* Barra de progreso */}
         <span className="absolute top-[45.5%] w-full px-3.5 sm:top-[32.5%]" aria-hidden="true">
           {/* Línea de fondo gris */}
-          <div className="relative h-[3px] w-full bg-slate-300 sm:h-[2px]">
+          <div className="relative h-0.75 w-full bg-slate-300 sm:h-0.5">
             {/* Barra de progreso activa */}
             <div
-              className="absolute top-0 left-0 h-full bg-[var(--step-light)] transition-all duration-300 ease-in-out"
+              className="absolute top-0 left-0 h-full bg-(--step-light) transition-all duration-300 ease-in-out"
               style={{
                 width: isMobile ? mobileProgress : progress,
               }}

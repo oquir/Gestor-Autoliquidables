@@ -35,7 +35,7 @@ export default function ErrorFallback({
           </p>
           <details className="mt-4 text-xs text-fg-muted">
             <summary className="cursor-pointer select-none">Detalle técnico</summary>
-            <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-surface-sunken p-3">
+            <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap wrap-break-word rounded-lg bg-surface-sunken p-3">
               {message}
             </pre>
           </details>
