@@ -29,7 +29,7 @@ const SchemaIntroModal = ({ stepIndex, onNext, onBack }: SchemaIntroModalProps) 
       aria-modal="true"
       aria-labelledby="intro-title"
     >
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" aria-hidden="true" />
+      <div className="absolute inset-0 bg-black/60" aria-hidden="true" />
 
       <article
         style={paleta}
