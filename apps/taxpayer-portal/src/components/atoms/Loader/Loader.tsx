@@ -12,7 +12,7 @@ const Loader = ({
 }) => {
   return (
     <div
-      className="fixed inset-0 z-[900] flex items-center justify-center bg-black/85 p-6 backdrop-blur-xs"
+      className="fixed inset-0 z-[900] flex items-center justify-center bg-black/85 p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="loader-titulo"
