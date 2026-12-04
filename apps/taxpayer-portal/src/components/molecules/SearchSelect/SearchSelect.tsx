@@ -20,8 +20,20 @@ const SearchSelect = ({
   onChange,
 }: SearchSelectProps) => {
   const { colors } = useThemeContext()
-  const { isOpen, query, searchRef, selected, searched, results, open, close, setQuery, choose } =
-    useSearchSelect({ options, value, onChange })
+  const {
+    isOpen,
+    query,
+    searchRef,
+    triggerRef,
+    panelRef,
+    selected,
+    searched,
+    results,
+    open,
+    close,
+    setQuery,
+    choose,
+  } = useSearchSelect({ options, value, onChange })
 
   const paleta = {
     '--sel-base': colors.base,
@@ -31,6 +43,7 @@ const SearchSelect = ({
   return (
     <>
       <button
+        ref={triggerRef}
         id={inputId}
         {...errorAttributes}
         type="button"
@@ -52,8 +65,11 @@ const SearchSelect = ({
 
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          {/* Modal de verdad: Tab da la vuelta adentro y al cerrar el foco vuelve al boton (useSearchSelect). */}
           <dialog
+            ref={panelRef}
             open
+            aria-modal="true"
             aria-label={`Buscar ${label}`}
             style={paleta}
             className="static flex max-h-[80vh] w-full max-w-xl flex-col overflow-hidden rounded-xl bg-white p-0 shadow-2xl"
@@ -83,7 +99,8 @@ const SearchSelect = ({
             />
 
             <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-gray-55 px-4 py-3">
-              <span className="text-[11px] text-slate-500">
+              {/* Se anuncia al filtrar: quien no ve sabe cuantas quedan. */}
+              <span aria-live="polite" className="text-[11px] text-slate-500">
                 {results.length} de {options.length}
               </span>
               <button

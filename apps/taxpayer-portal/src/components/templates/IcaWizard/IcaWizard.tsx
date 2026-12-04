@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import useWizardFocus from '../../../hooks/useWizardFocus'
 import { IcaFormOrigin } from '../../organisms'
 import SchemaForm from '../../organisms/schema-form/SchemaForm'
 import SchemaIntroModal from '../../organisms/schema-form/SchemaIntroModal'
@@ -16,6 +17,7 @@ const IcaWizard = ({
   publicacion,
   introOpen,
   introStep,
+  introCount,
   nextIntro,
   backIntro,
   step,
@@ -24,26 +26,65 @@ const IcaWizard = ({
   isLoading,
   next,
   back,
-  onSubmit,
-}: IcaWizardProps) => (
-  <IcaPageShell>
-    <IcaFormOrigin origen={origen} publicacion={publicacion} />
-    <WizardShell
-      identity={identity}
-      step={step}
-      labels={labels}
-      colors={colors}
-      isLastStep={isLastStep}
-      isLoading={isLoading}
-      onBack={back}
-      onNext={next}
-      onSubmit={onSubmit}
-    >
-      <SchemaForm stepIndex={step} />
-    </WizardShell>
+  submit,
+}: IcaWizardProps) => {
+  const {
+    formScopeRef,
+    introScopeRef,
+    announcement,
+    handleNextIntro,
+    handleBackIntro,
+    handleNext,
+    handleBack,
+    handleSubmit,
+  } = useWizardFocus({
+    introOpen,
+    introStep,
+    introCount,
+    nextIntro,
+    backIntro,
+    step,
+    stepCount: labels.length,
+    next,
+    back,
+    submit,
+  })
 
-    {introOpen && <SchemaIntroModal stepIndex={introStep} onNext={nextIntro} onBack={backIntro} />}
-  </IcaPageShell>
-)
+  return (
+    <IcaPageShell>
+      {/* Con el modal de entrada abierto, lo de atras queda inerte: ni Tab ni el lector llegan. */}
+      <div ref={formScopeRef} inert={introOpen} className="contents">
+        <IcaFormOrigin origen={origen} publicacion={publicacion} />
+        <WizardShell
+          identity={identity}
+          step={step}
+          labels={labels}
+          colors={colors}
+          isLastStep={isLastStep}
+          isLoading={isLoading}
+          onBack={handleBack}
+          onNext={handleNext}
+          onSubmit={handleSubmit}
+        >
+          <SchemaForm stepIndex={step} />
+        </WizardShell>
+      </div>
+
+      {introOpen && (
+        <div ref={introScopeRef}>
+          <SchemaIntroModal
+            stepIndex={introStep}
+            onNext={handleNextIntro}
+            onBack={handleBackIntro}
+          />
+        </div>
+      )}
+
+      <p role="status" className="sr-only">
+        {announcement}
+      </p>
+    </IcaPageShell>
+  )
+}
 
 export default memo(IcaWizard)
