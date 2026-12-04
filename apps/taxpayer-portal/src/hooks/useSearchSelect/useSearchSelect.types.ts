@@ -11,6 +11,9 @@ export interface UseSearchSelectResult {
   isOpen: boolean
   query: string
   searchRef: RefObject<HTMLInputElement | null>
+  // El boton que abre el panel (recibe el foco al cerrar) y el panel (Tab da la vuelta adentro).
+  triggerRef: RefObject<HTMLButtonElement | null>
+  panelRef: RefObject<HTMLDialogElement | null>
   selected: CatalogOption | null
   // Lo buscado: el texto al que corresponde results. Va un paso atras de query mientras la lista se
   // pone al dia.

@@ -54,7 +54,12 @@ const SchemaGroupBand = ({ groupId, rows, api }: SchemaGroupBandProps) => {
       </header>
 
       {erroresDeCheck.length > 0 && (
-        <ul className="mb-3 flex list-none flex-col gap-1 rounded-md bg-rose-50 p-3">
+        // Sin control propio: si es el primer error del paso, el foco viene aca (hooks/useWizardFocus).
+        <ul
+          tabIndex={-1}
+          data-schema-error
+          className="mb-3 flex list-none flex-col gap-1 rounded-md bg-rose-50 p-3 focus:outline-none"
+        >
           {erroresDeCheck.map((mensaje) => (
             <li key={mensaje} className="text-xs font-medium text-rose-600">
               {mensaje}

@@ -9,6 +9,7 @@ export type IcaWizardProps = Pick<
   | 'publicacion'
   | 'introOpen'
   | 'introStep'
+  | 'introCount'
   | 'nextIntro'
   | 'backIntro'
   | 'step'
@@ -17,7 +18,7 @@ export type IcaWizardProps = Pick<
   | 'isLoading'
   | 'next'
   | 'back'
-  | 'onSubmit'
+  | 'submit'
 > & {
   identity: string
   colors: ThemePalette
