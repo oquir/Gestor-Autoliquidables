@@ -274,7 +274,7 @@ Quedan 7 `it.fails`: el hallazgo 1 y seis de esta sección. Al corregir cada bug
 >
 > Estado de todos: **sin corregir. Falta la decisión del usuario.** Cada uno tiene su `it.fails` con un comentario `BUG:`.
 
-### 5.1 Un punto después de la coma deja el campo numérico vacío [E]
+### ~~ 5.1 Un punto después de la coma deja el campo numérico vacío [E] ~~
 
 - **Qué pasa**: el filtro del input numérico (`sanitizeNumericInput`) deja pasar un punto después de la coma, pero el lector (`parseFormattedNumber`) no lo acepta y devuelve `null`. `PreviewNumberInput` manda entonces `''` al estado: el usuario ve el número y el campo queda vacío, y al salir del input el número desaparece.
 - **Ejemplos**: `"1,234.56"` (un número pegado en formato inglés), `"0,5."` (un dedo de más), `"12,3.4"`. `"1.234,5"` sí funciona.
