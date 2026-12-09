@@ -47,7 +47,7 @@ export default function MunicipalityForms({
         description="Qué formularios gestiona el municipio y, para cada uno, cómo se revisa y qué recibe en la ventanilla."
       />
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[36rem] text-sm">
+        <table className="w-full min-w-xl text-sm">
           <thead className="text-xs text-fg-muted">
             <tr className="uppercase tracking-wide">
               <th rowSpan={2} scope="col" className="px-5 py-2 text-left align-bottom font-medium">

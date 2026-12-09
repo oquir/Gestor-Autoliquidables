@@ -12,7 +12,7 @@ const StepPointer = ({
 
   return (
     <li
-      className="relative z-[2] grid min-h-[100px] grid-cols-[1fr_auto]"
+      className="relative z-2 grid min-h-25 grid-cols-[1fr_auto]"
       style={
         {
           '--step-base': colors.base,
@@ -34,12 +34,12 @@ const StepPointer = ({
         )}
 
         {/* Punto indicador */}
-        <div className="relative z-[1] flex w-full justify-center bg-white sm:w-2/3">
+        <div className="relative z-1 flex w-full justify-center bg-white sm:w-2/3">
           <div
             className={[
               'mt-1 flex h-12 min-h-12 w-12 min-w-12 items-center justify-center rounded-full border-2 transition-all duration-300 sm:h-6 sm:min-h-6 sm:w-6 sm:min-w-6',
               isActive || isDone
-                ? 'border-[var(--step-base)] bg-[var(--step-base)] text-white'
+                ? 'border-(--step-base) bg-(--step-base) text-white'
                 : 'border-slate-300 bg-white text-slate-400',
             ].join(' ')}
             role="img"

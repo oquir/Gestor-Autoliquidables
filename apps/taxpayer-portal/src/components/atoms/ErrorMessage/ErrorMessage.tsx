@@ -20,7 +20,7 @@ const ErrorMessage = memo(
         id={`${name}-${hasError ? 'error' : 'helper'}`}
         role={hasError ? 'alert' : undefined}
         aria-live={hasError ? 'polite' : undefined}
-        className={`min-h-[1.25rem] text-xs transition-opacity duration-200 ${
+        className={`min-h-5 text-xs transition-opacity duration-200 ${
           hasError
             ? 'font-medium text-rose-600'
             : isVisible

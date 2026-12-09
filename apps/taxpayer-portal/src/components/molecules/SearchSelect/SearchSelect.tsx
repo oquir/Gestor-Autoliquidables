@@ -54,7 +54,7 @@ const SearchSelect = ({
           'flex w-full items-center justify-between gap-2 rounded-md bg-gray-25 px-3 py-2',
           'text-left text-sm transition hover:cursor-pointer',
           'disabled:cursor-not-allowed disabled:bg-zinc-200 disabled:text-gray-500',
-          invalid ? 'border-[1px] border-rose-500' : 'border-[0px]',
+          invalid ? 'border border-rose-500' : 'border-0',
         ].join(' ')}
       >
         <span className={`truncate ${selected ? 'text-slate-800' : 'text-zinc-400'}`}>
@@ -74,7 +74,7 @@ const SearchSelect = ({
             style={paleta}
             className="static flex max-h-[80vh] w-full max-w-xl flex-col overflow-hidden rounded-xl bg-white p-0 shadow-2xl"
           >
-            <header className="shrink-0 bg-[var(--sel-base)] px-5 py-4">
+            <header className="shrink-0 bg-(--sel-base) px-5 py-4">
               <h2 className="text-base font-semibold text-white">Buscar {label}</h2>
               <p className="text-xs text-white/80">Seleccione una opción del catálogo</p>
             </header>

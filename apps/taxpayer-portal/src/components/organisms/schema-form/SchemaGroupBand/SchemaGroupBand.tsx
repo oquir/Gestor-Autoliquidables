@@ -47,7 +47,7 @@ const SchemaGroupBand = ({ groupId, rows, api }: SchemaGroupBandProps) => {
           type="button"
           disabled={!puedeAgregar}
           onClick={() => api.addGroupItem(groupId)}
-          className="rounded-md bg-[var(--grupo-base)] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:cursor-pointer hover:bg-[var(--grupo-dark)] disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-md bg-(--grupo-base) px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:cursor-pointer hover:bg-(--grupo-dark) disabled:cursor-not-allowed disabled:opacity-40"
         >
           + Agregar
         </button>

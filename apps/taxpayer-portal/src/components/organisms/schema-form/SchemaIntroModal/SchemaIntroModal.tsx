@@ -70,7 +70,7 @@ const SchemaIntroModal = ({ stepIndex, onNext, onBack }: SchemaIntroModalProps) 
           <button
             type="button"
             onClick={onNext}
-            className="rounded-xl bg-[var(--intro-base)] px-6 py-2 text-sm font-medium text-white transition-colors hover:cursor-pointer hover:bg-[var(--intro-dark)]"
+            className="rounded-xl bg-(--intro-base) px-6 py-2 text-sm font-medium text-white transition-colors hover:cursor-pointer hover:bg-(--intro-dark)"
           >
             {esUltimo ? 'Comenzar declaración' : 'Siguiente'}
           </button>

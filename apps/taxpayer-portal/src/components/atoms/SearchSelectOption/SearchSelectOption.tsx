@@ -11,8 +11,8 @@ const SearchSelectOption = ({
   showsTarifa,
   onChoose,
 }: SearchSelectOptionProps) => (
-  <li className={selected ? 'bg-[var(--sel-light)]' : undefined}>
-    {/* La elegida se dice (aria-current) y se ve con una marca, no solo con color. */}
+
+  <li className={selected ? 'bg-(--sel-light)' : undefined}>
     <button
       type="button"
       aria-current={selected ? 'true' : undefined}
