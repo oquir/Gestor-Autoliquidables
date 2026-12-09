@@ -4,6 +4,7 @@ import {
   GROUP_SEPARATOR,
   MAX_DISPLAY_DECIMALS,
   MAX_FORMATTABLE,
+  ENGLISH_FORMAT,
 } from './numberFormat.constants'
 import type { FormattableField } from './numberFormat.types'
 
@@ -41,10 +42,18 @@ export function formatNumber(value: number, decimals?: number): string {
 }
 
 // El punto es siempre miles y la coma siempre decimal: "1.5" a la inglesa da 15, a favor de quien
-// declara en Colombia. null si no es numero (el input lo trata como vacio).
+// declara en Colombia. Excepción controlada: si el texto sigue el patrón inglés con miles por coma
+// y punto decimal, se interpreta correctamente en lugar de devolver null.
 export function parseFormattedNumber(text: string): number | null {
   const trimmed: string = text.trim()
   if (trimmed.length === 0) return null
+
+  // En formato inglés (coma = miles, punto = decimal)
+  if (ENGLISH_FORMAT.test(trimmed)) {
+    const normalizedEn: string = trimmed.split(',').join('')
+    const parsedEn: number = Number(normalizedEn)
+    return Number.isFinite(parsedEn) ? parsedEn : null
+  }
 
   // Esta funcion decide que es numero: sin la guarda, Number() leeria "1e5".
   if (!ALLOWED_TEXT.test(trimmed) || !HAS_DIGIT.test(trimmed)) return null
@@ -61,15 +70,25 @@ export function sanitizeNumericInput(raw: string, allowNegative = true, decimals
   const negative: boolean = allowNegative && raw.trimStart().startsWith('-')
   const body: string = raw.replace(/[^\d.,]/g, '')
 
-  // Una sola coma: con dos el texto no parsea.
+  // Caso 1: Formato inglés detectado.
+  // Se normaliza al formato canónico colombiano para mantener consistencia visual.
+  if (ENGLISH_FORMAT.test(body)) {
+    const [intPart, decPart = ''] = body.split('.')
+    const cleanWhole: string = intPart.split(',').join('')
+    const canonical: string =
+      decimals === 0
+        ? cleanWhole
+        : `${cleanWhole}${DECIMAL_SEPARATOR}${decimals === undefined ? decPart : decPart.slice(0, decimals)}`
+
+    return negative ? `-${canonical}` : canonical
+  }
+
+  // Caso 2: Formato colombiano estándar, una sola coma: con dos el texto no parsea.
   const first: number = body.indexOf(DECIMAL_SEPARATOR)
   if (first === -1) return negative ? `-${body}` : body
 
   const whole: string = body.slice(0, first)
-  const rest: string = body
-    .slice(first + 1)
-    .split(DECIMAL_SEPARATOR)
-    .join('')
+  const rest: string = body.slice(first + 1).replace(/[.,]/g, '')
 
   // Con decimals 0 se corta EN la coma: "1234,56" da 1234, no 123456.
   const single: string =
