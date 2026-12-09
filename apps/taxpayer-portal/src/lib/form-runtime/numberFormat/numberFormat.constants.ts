@@ -14,3 +14,6 @@ export const MAX_DISPLAY_DECIMALS: number = 4
 // No es un valor que una declaracion vaya a tener; la guarda existe para que un script con un bug
 // no pinte "1e+21" agrupado de a tres.
 export const MAX_FORMATTABLE: number = 1e21
+
+// Patrón inglés explícito: separador de miles con coma y punto decimal.
+export const ENGLISH_FORMAT = /^-?\d{1,3}(?:,\d{3})+\.\d*$/

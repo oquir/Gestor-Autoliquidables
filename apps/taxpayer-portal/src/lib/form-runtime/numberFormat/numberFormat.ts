@@ -4,6 +4,7 @@ import {
   GROUP_SEPARATOR,
   MAX_DISPLAY_DECIMALS,
   MAX_FORMATTABLE,
+  ENGLISH_FORMAT,
 } from './numberFormat.constants'
 import type { FormattableField } from './numberFormat.types'
 
@@ -54,16 +55,19 @@ export function formatNumber(value: number, decimals?: number): string {
   return value < 0 ? `-${body}` : body
 }
 
-// El punto es SIEMPRE separador de miles y la coma SIEMPRE el decimal, que es la lectura de la
-// localizacion del formulario: por eso "1.000" son mil y no uno. La contra conocida es que quien
-// tipee "1.5" con la costumbre inglesa obtiene 15; es ambiguo de verdad y se eligio el lado que
-// le sirve a quien llena una declaracion colombiana.
-//
-// Devuelve null cuando el texto no es un numero. Que hacer con eso lo decide el input, que lo
-// trata como campo vacio: es lo mismo que hacia el type="number" nativo con un valor invalido.
+// El punto es siempre miles y la coma siempre decimal: "1.5" a la inglesa da 15, a favor de quien
+// declara en Colombia. Excepción controlada: si el texto sigue el patrón inglés con miles por coma
+// y punto decimal, se interpreta correctamente en lugar de devolver null.
 export function parseFormattedNumber(text: string): number | null {
   const trimmed: string = text.trim()
   if (trimmed.length === 0) return null
+
+  // En formato inglés
+  if (ENGLISH_FORMAT.test(trimmed)) {
+    const normalizedEn: string = trimmed.split(',').join('')
+    const parsedEn: number = Number(normalizedEn)
+    return Number.isFinite(parsedEn) ? parsedEn : null
+  }
 
   // Digitos, puntos de miles y a lo sumo una coma decimal, y al menos un digito. La guarda va aca
   // y no solo en el filtro de tipeo porque esta es la funcion que decide que se vuelve numero:
