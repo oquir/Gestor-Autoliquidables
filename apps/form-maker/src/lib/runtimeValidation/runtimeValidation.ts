@@ -10,6 +10,7 @@ import type {
   RuntimeModel,
   RuntimeScope,
   RuntimeSnapshot,
+  RuntimeValidationOptions,
   RuntimeValues,
   ValidationResult,
 } from '../../types/formRuntime'
@@ -19,24 +20,33 @@ import { isPresentationalField } from '../fieldKind/fieldKind'
 import { dedupeIssues, groupColumns } from '../formRuntime/formRuntime.utils'
 import { coerceValues, runFieldScript } from '../scriptRuntime/scriptRuntime'
 import { firstZodMessage, hydrateFieldSchemas } from '../zodHydrate/zodHydrate'
-import { checkKey, coerceValue, effectiveSchemaSource, fieldKey } from './runtimeValidation.utils'
+import {
+  checkKey,
+  coerceValue,
+  effectiveSchemaSource,
+  fieldKey,
+  isEmptyValue,
+} from './runtimeValidation.utils'
 
 // Valida contra los schemas hidratados. errors: lo que lleno mal el usuario; issues: lo que esta
-// mal en el formulario.
+// mal en el formulario. skipRequired (solo el simulador) deja pasar los vacios: lo lleno se sigue
+// validando, y las comprobaciones de grupo tambien.
 export function validateRuntime(
   model: RuntimeModel,
   snapshot: RuntimeSnapshot,
   context?: RuntimeContext,
+  options: RuntimeValidationOptions = {},
 ): ValidationResult {
+  const skipRequired: boolean = options.skipRequired ?? false
   const groupFields: ExportedField[] = [...model.groupFields.values()].flat()
   const { schemas, issues } = hydrateFieldSchemas([...model.rootFields, ...groupFields])
   const errors: Record<string, string> = {}
 
-  collectErrors(model.rootFields, snapshot.root, schemas, errors)
+  collectErrors(model.rootFields, snapshot.root, schemas, errors, skipRequired)
 
   for (const [groupId, fields] of model.groupFields) {
     ;(snapshot.groups[groupId] ?? []).forEach((scope, index) => {
-      collectErrors(fields, scope, schemas, errors, groupId, index)
+      collectErrors(fields, scope, schemas, errors, skipRequired, groupId, index)
     })
   }
 
@@ -130,6 +140,7 @@ function collectErrors(
   scope: RuntimeScope,
   schemas: Map<string, z.ZodType>,
   errors: Record<string, string>,
+  skipRequired: boolean,
   groupId?: string,
   index?: number,
 ): void {
@@ -147,7 +158,10 @@ function collectErrors(
     const schema: z.ZodType | undefined = schemas.get(source)
     if (!schema) continue
 
-    const result = schema.safeParse(coerceValue(field, scope.values[field.name]))
+    const value: unknown = coerceValue(field, scope.values[field.name])
+    if (skipRequired && isEmptyValue(value)) continue
+
+    const result = schema.safeParse(value)
     if (!result.success) {
       errors[fieldKey(field.name, groupId, index)] = firstZodMessage(result.error)
     }

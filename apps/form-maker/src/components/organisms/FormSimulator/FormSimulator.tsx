@@ -1,23 +1,49 @@
-import { useState } from 'react'
-import { ArrowLeft, Moon, Sun } from 'reicon-react'
+import { useRef, useState } from 'react'
+import { AlertTriangle, ArrowLeft, ListCheck, Moon, Sun, Xmark } from 'reicon-react'
 import { useBackClose, useLayoutMode } from '../../../hooks'
 import { useFormPreview } from '../../../hooks/useFormPreview'
 import { useFormStore } from '../../../store'
 import type { FormPreviewApi } from '../../../types'
 import { PreviewForm } from '../preview/PreviewForm'
 import { PreviewResults } from '../preview/PreviewResults'
-import { EXIT_BUTTON_CLASSES, ICON_BUTTON_CLASSES } from './FormSimulator.constants'
+import {
+  EXIT_BUTTON_CLASSES,
+  ICON_BUTTON_ACTIVE_CLASSES,
+  ICON_BUTTON_CLASSES,
+  SKIP_REQUIRED_BANNER_CLASSES,
+  SKIP_REQUIRED_BANNER_CLOSE_CLASSES,
+} from './FormSimulator.constants'
 import { Tooltip } from '../../atoms'
 import { BottomSheet } from '../../molecules'
 
 export function FormSimulator() {
-  const preview: FormPreviewApi = useFormPreview()
+  const skipRequired = useFormStore((state) => state.isSkipRequiredInSimulator)
+  const setSkipRequired = useFormStore((state) => state.setSkipRequiredInSimulator)
+  const preview: FormPreviewApi = useFormPreview({ skipRequired })
   const setSimulatorOpen = useFormStore((state) => state.setSimulatorOpen)
   const isDarkMode = useFormStore((state) => state.isDarkMode)
   const toggleDarkMode = useFormStore((state) => state.toggleDarkMode)
+  const skipRequiredLabel: string = skipRequired
+    ? 'Volver a exigir los campos obligatorios'
+    : 'Ignorar los campos obligatorios'
   const isPhone: boolean = useLayoutMode() === 'phone'
   const [isResultsOpen, setResultsOpen] = useState<boolean>(false)
+  // Cerrar la franja solo la oculta: el modo sigue prendido y el boton sigue en amarillo.
+  const [isBannerDismissed, setBannerDismissed] = useState<boolean>(false)
+  const skipRequiredButtonRef = useRef<HTMLButtonElement>(null)
   useBackClose(true, () => setSimulatorOpen(false))
+
+  function toggleSkipRequired(): void {
+    // Al prenderlo de nuevo la franja vuelve a salir.
+    if (!skipRequired) setBannerDismissed(false)
+    setSkipRequired(!skipRequired)
+  }
+
+  function dismissBanner(): void {
+    setBannerDismissed(true)
+    // El boton de cerrar desaparece: el foco pasa al interruptor en vez de perderse.
+    skipRequiredButtonRef.current?.focus()
+  }
 
   return (
     <div className="flex h-dvh w-full flex-col overflow-hidden bg-surface-sunken text-fg">
@@ -39,6 +65,18 @@ export function FormSimulator() {
               Resultados
             </button>
           )}
+          <Tooltip content={skipRequiredLabel}>
+            <button
+              ref={skipRequiredButtonRef}
+              type="button"
+              onClick={toggleSkipRequired}
+              aria-label="Ignorar los campos obligatorios"
+              aria-pressed={skipRequired}
+              className={skipRequired ? ICON_BUTTON_ACTIVE_CLASSES : ICON_BUTTON_CLASSES}
+            >
+              <ListCheck size={16} />
+            </button>
+          </Tooltip>
           <Tooltip content={isDarkMode ? 'Activar modo claro' : 'Activar modo oscuro'}>
             <button
               type="button"
@@ -61,6 +99,25 @@ export function FormSimulator() {
           </button>
         </div>
       </header>
+
+      {skipRequired && !isBannerDismissed && (
+        <div role="status" className={SKIP_REQUIRED_BANNER_CLASSES}>
+          <AlertTriangle size={14} aria-hidden className="shrink-0" />
+          <span className="min-w-0 flex-1">
+            Obligatorios desactivados: los campos vacíos no bloquean el avance ni el envío.
+          </span>
+          <Tooltip content="Ocultar el aviso">
+            <button
+              type="button"
+              onClick={dismissBanner}
+              aria-label="Ocultar el aviso"
+              className={SKIP_REQUIRED_BANNER_CLOSE_CLASSES}
+            >
+              <Xmark size={14} aria-hidden />
+            </button>
+          </Tooltip>
+        </div>
+      )}
 
       {/* Desde lg cada panel scrollea por su cuenta; abajo, la pagina entera. En el celular el
           scroll-pb deja el campo enfocado por encima del pie pegado de PreviewForm. Es <main>: el
