@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useId } from 'react'
 import type { CSSProperties } from 'react'
 import { useSchemaFormContext } from '../../../../providers/schemaForm'
@@ -15,6 +16,25 @@ const SchemaIntroModal = ({ stepIndex, onNext, onBack }: SchemaIntroModalProps) 
   const pasos: ExportedStep[] = api.model.introSteps
   const paso: ExportedStep | undefined = pasos[stepIndex]
 
+  // Mientras se ve el modal la pagina de atras queda fija. IcaWizard lo monta solo con introOpen,
+  // asi que montar y desmontar es abrir y cerrar; al cerrar se devuelve lo que habia. Si la pagina
+  // tenia barra de scroll, su ancho pasa a padding para que nada salte hacia la derecha; sin barra
+  // no se reserva nada (scrollbar-gutter: stable la reservaba siempre, tambien sin scroll).
+  useEffect(() => {
+    const html: HTMLElement = document.documentElement
+    const previousOverflow: string = html.style.overflow
+    const previousPadding: string = html.style.paddingRight
+    const scrollbarWidth: number = window.innerWidth - html.clientWidth
+
+    html.style.overflow = 'hidden'
+    if (scrollbarWidth > 0) html.style.paddingRight = `${scrollbarWidth}px`
+
+    return () => {
+      html.style.overflow = previousOverflow
+      html.style.paddingRight = previousPadding
+    }
+  }, [])
+
   if (!paso) return null
 
   const esUltimo: boolean = stepIndex === pasos.length - 1
@@ -31,7 +51,7 @@ const SchemaIntroModal = ({ stepIndex, onNext, onBack }: SchemaIntroModalProps) 
       aria-modal="true"
       aria-labelledby={titleId}
     >
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" aria-hidden="true" />
+      <div className="absolute inset-0 bg-black/60" aria-hidden="true" />
 
       <article
         style={paleta}

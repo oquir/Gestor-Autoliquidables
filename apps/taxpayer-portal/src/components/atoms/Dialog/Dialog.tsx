@@ -50,11 +50,7 @@ const Dialog = ({
       aria-describedby="confirm-desc"
     >
       {/* Overlay */}
-      <div
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-        onClick={onCancel}
-        aria-hidden="true"
-      />
+      <div className="absolute inset-0 bg-black/60" onClick={onCancel} aria-hidden="true" />
 
       {/* Card */}
       <article
