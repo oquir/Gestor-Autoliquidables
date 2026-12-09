@@ -14,4 +14,4 @@ export const INLINE_OPTIONS_CLASSES: string = 'flex flex-wrap items-center gap-x
 
 // Un calculado o bloqueado es solo lectura (se enfoca y el lector llega a su valor) pero se ve como
 // antes, apagado. Por atributo y no con read-only:, que tambien pinta selects y casillas.
-export const READONLY_CLASSES: string = '[&[readonly]]:bg-zinc-200 [&[readonly]]:text-gray-500'
+export const READONLY_CLASSES: string = '[[readonly]]:bg-zinc-200 [[readonly]]:text-gray-500'

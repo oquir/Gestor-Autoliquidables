@@ -11,7 +11,7 @@ export const TOAST_CLASSES: NonNullable<ToasterProps['toastOptions']>['className
   warning: 'bg-warning-surface text-warning ring-warning-border',
   info: 'bg-brand-surface text-brand-fg ring-brand-border',
   // El spinner va al final y centrado, no a la izquierda como los iconos de resultado.
-  loading: 'flex-row-reverse items-center [&_[data-icon]]:mt-0',
+  loading: 'flex-row-reverse items-center **:data-icon:mt-0',
   // relative + size-4: con unstyled sonner no le da caja al icono, y su .sonner-loader (absoluto, al
   // 50%) se iba al medio del toast, al lado del titulo.
   icon: 'relative mt-0.5 size-4 shrink-0',

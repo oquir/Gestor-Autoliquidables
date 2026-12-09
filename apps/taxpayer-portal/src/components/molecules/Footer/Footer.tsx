@@ -32,7 +32,7 @@ const Footer = ({ step, isLastStep, back, next }: FooterProps) => {
           type="button"
           label="Continuar"
           onClick={next}
-          className="min-w-10 cursor-pointer gap-2 bg-[var(--btn-bg)] text-sm text-white hover:bg-[var(--btn-bg-hover)]"
+          className="min-w-10 cursor-pointer gap-2 bg-(--btn-bg) text-sm text-white hover:bg-(--btn-bg-hover)"
         >
           <RowIcon className="h-4 w-4 text-white" />
         </Button>
@@ -41,7 +41,7 @@ const Footer = ({ step, isLastStep, back, next }: FooterProps) => {
           key="submit"
           type="submit"
           label="Enviar Solicitud"
-          className="min-w-10 cursor-pointer gap-2 bg-[var(--btn-bg)] text-sm text-white hover:bg-[var(--btn-bg-hover)]"
+          className="min-w-10 cursor-pointer gap-2 bg-(--btn-bg) text-sm text-white hover:bg-(--btn-bg-hover)"
         >
           <RowIcon className="h-4 w-4 text-white" />
         </Button>

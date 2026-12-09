@@ -1,5 +1,4 @@
-import type { FormEventHandler } from 'react'
-import type { RuntimeIssue, SchemaFormApi, WizardStepLabel } from '../../types'
+import type { RuntimeIssue, SchemaFormApi, StepAdvanceOutcome, WizardStepLabel } from '../../types'
 import type { OrigenFormulario } from '../../services/formSchema.types'
 
 export type SchemaStatus = 'idle' | 'loading' | 'success' | 'error'
@@ -20,15 +19,16 @@ export interface IcaDeclaracionApi {
   // El modal introductorio: se responde antes del formulario.
   introOpen: boolean
   introStep: number
-  nextIntro: () => void
+  introCount: number
+  nextIntro: () => StepAdvanceOutcome
   backIntro: () => void
 
-  // El wizard.
+  // El wizard. next, nextIntro y submit dicen que paso para que la carcasa mueva el foco.
   step: number
   labels: WizardStepLabel[]
   isLastStep: boolean
   isLoading: boolean
-  next: () => void
+  next: () => StepAdvanceOutcome
   back: () => void
-  onSubmit: FormEventHandler<HTMLFormElement>
+  submit: () => StepAdvanceOutcome
 }

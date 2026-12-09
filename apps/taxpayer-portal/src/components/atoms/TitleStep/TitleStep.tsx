@@ -11,7 +11,12 @@ const TitleStep = ({ current, labels, colors }: TitleStepProps) => {
       <span className="fontInter text-primary flex min-h-10 min-w-10 items-center justify-center justify-self-end rounded-full bg-white p-0 text-lg font-semibold sm:min-h-fit sm:min-w-fit sm:bg-transparent sm:p-0 sm:text-white">
         {current + 1}.
       </span>
-      <h2 className="justify-self-center text-center text-lg font-normal text-white sm:mr-12 sm:text-xl">
+      {/* Recibe el foco al cambiar de paso (hooks/useWizardFocus): tabIndex -1 lo deja fuera del Tab. */}
+      <h2
+        tabIndex={-1}
+        data-step-title
+        className="justify-self-center text-center text-lg font-normal text-white focus:outline-none sm:mr-12 sm:text-xl"
+      >
         {labels[current].primary} {labels[current].secondary}
       </h2>
     </article>

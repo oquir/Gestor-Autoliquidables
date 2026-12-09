@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
 import { useDataListMunContext } from '../../providers/catalog'
 import { useDialogContext } from '../../providers/dialog'
 import { useEntityContext } from '../../providers/municipality'
@@ -37,6 +36,7 @@ import type {
   RuntimeSnapshot,
   RuntimeValues,
   SchemaFormApi,
+  StepAdvanceOutcome,
   ValidationResult,
   WizardStepLabel,
 } from '../../types'
@@ -317,19 +317,27 @@ const useIcaDeclaracion = (): IcaDeclaracionApi => {
 
   const introOpen: boolean = model.hasIntroModal && !introDone
 
-  const nextIntro = useCallback(() => {
-    const paso: ExportedStep | undefined = model.introSteps[introStep]
-    if (!paso) return
+  const introCount: number = model.introSteps.length
 
-    if (Object.keys(revealKeys(stepErrorKeys(paso, snapshotRef.current))).length > 0) return
+  // Dice que paso para que la carcasa mueva el foco y lo anuncie (hooks/useWizardFocus).
+  const nextIntro = useCallback((): StepAdvanceOutcome => {
+    const paso: ExportedStep | undefined = model.introSteps[introStep]
+    if (!paso) return { kind: 'blocked', errorCount: 0 }
+
+    const errorCount: number = Object.keys(
+      revealKeys(stepErrorKeys(paso, snapshotRef.current)),
+    ).length
+    if (errorCount > 0) return { kind: 'blocked', errorCount }
 
     if (introStep < model.introSteps.length - 1) {
       setIntroStep((previous) => previous + 1)
 
-      return
+      return { kind: 'moved' }
     }
 
     setIntroDone(true)
+
+    return { kind: 'closed' }
   }, [model, introStep, revealKeys])
 
   const backIntro = useCallback(() => setIntroStep((previous) => Math.max(0, previous - 1)), [])
@@ -346,13 +354,18 @@ const useIcaDeclaracion = (): IcaDeclaracionApi => {
 
   const isLastStep: boolean = pasos.length > 0 && step === pasos.length - 1
 
-  const next = useCallback(() => {
+  const next = useCallback((): StepAdvanceOutcome => {
     const paso: ExportedStep | undefined = pasos[step]
-    if (!paso) return
+    if (!paso) return { kind: 'blocked', errorCount: 0 }
 
-    if (Object.keys(revealKeys(stepErrorKeys(paso, snapshotRef.current))).length > 0) return
+    const errorCount: number = Object.keys(
+      revealKeys(stepErrorKeys(paso, snapshotRef.current)),
+    ).length
+    if (errorCount > 0) return { kind: 'blocked', errorCount }
 
     setStep((previous) => Math.min(previous + 1, pasos.length - 1))
+
+    return { kind: 'moved' }
   }, [pasos, step, revealKeys])
 
   const back = useCallback(() => setStep((previous) => Math.max(0, previous - 1)), [])
@@ -423,41 +436,38 @@ const useIcaDeclaracion = (): IcaDeclaracionApi => {
   // Guarda contra el doble envio: un Enter repetido llega antes de que React repinte isLoading.
   const enviando = useRef<boolean>(false)
 
-  const onSubmit = useCallback(
-    (event: FormEvent<HTMLFormElement>) => {
-      event.preventDefault()
-      if (enviando.current) return
+  // Lo llama el submit del formulario (la carcasa hace el preventDefault). Con errores lleva a la
+  // pantalla del primero; la carcasa le pone el foco despues del render que la muestra.
+  const submit = useCallback((): StepAdvanceOutcome => {
+    if (enviando.current) return { kind: 'submitted' }
 
-      // El submit revisa TODAS las pantallas visibles, incluido el modal: volver atras puede romper
-      // un check ya pasado. allSteps deja fuera los ocultos, asi el indice coincide con el del wizard.
-      const claves: string[][] = allSteps(model).map((paso) =>
-        stepErrorKeys(paso, snapshotRef.current),
-      )
-      const errores: Record<string, string> = revealKeys(claves.flat())
-      if (Object.keys(errores).length > 0) {
-        const fallido: number | null = firstStepWithError(claves, errores)
-        // El modal ocupa los primeros indices de claves; si el problema esta ahi se reabre, no se mueve el paso.
-        if (fallido === null) return
-
-        if (fallido < model.introSteps.length) {
-          setIntroDone(false)
-          setIntroStep(fallido)
-
-          return
-        }
-
+    // El submit revisa TODAS las pantallas visibles, incluido el modal: volver atras puede romper
+    // un check ya pasado. allSteps deja fuera los ocultos, asi el indice coincide con el del wizard.
+    const claves: string[][] = allSteps(model).map((paso) =>
+      stepErrorKeys(paso, snapshotRef.current),
+    )
+    const errores: Record<string, string> = revealKeys(claves.flat())
+    const errorCount: number = Object.keys(errores).length
+    if (errorCount > 0) {
+      const fallido: number | null = firstStepWithError(claves, errores)
+      // El modal ocupa los primeros indices de claves; si el problema esta ahi se reabre, no se mueve el paso.
+      if (fallido !== null && fallido < model.introSteps.length) {
+        setIntroDone(false)
+        setIntroStep(fallido)
+      } else if (fallido !== null) {
         setStep(fallido - model.introSteps.length)
-
-        return
       }
 
-      enviando.current = true
-      void enviar().finally(() => {
-        enviando.current = false
-      })
-    },
-    [model, revealKeys, enviar],
-  )
+      return { kind: 'blocked', errorCount }
+    }
+
+    enviando.current = true
+    void enviar().finally(() => {
+      enviando.current = false
+    })
+
+    return { kind: 'submitted' }
+  }, [model, revealKeys, enviar])
 
   return {
     schema,
@@ -468,6 +478,7 @@ const useIcaDeclaracion = (): IcaDeclaracionApi => {
     issues: validation.issues,
     introOpen,
     introStep,
+    introCount,
     nextIntro,
     backIntro,
     step,
@@ -476,7 +487,7 @@ const useIcaDeclaracion = (): IcaDeclaracionApi => {
     isLoading,
     next,
     back,
-    onSubmit,
+    submit,
   }
 }
 

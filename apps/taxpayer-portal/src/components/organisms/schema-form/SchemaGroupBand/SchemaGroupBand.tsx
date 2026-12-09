@@ -47,14 +47,19 @@ const SchemaGroupBand = ({ groupId, rows, api }: SchemaGroupBandProps) => {
           type="button"
           disabled={!puedeAgregar}
           onClick={() => api.addGroupItem(groupId)}
-          className="rounded-md bg-[var(--grupo-base)] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:cursor-pointer hover:bg-[var(--grupo-dark)] disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-md bg-(--grupo-base) px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:cursor-pointer hover:bg-(--grupo-dark) disabled:cursor-not-allowed disabled:opacity-40"
         >
           + Agregar
         </button>
       </header>
 
       {erroresDeCheck.length > 0 && (
-        <ul className="mb-3 flex list-none flex-col gap-1 rounded-md bg-rose-50 p-3">
+        // Sin control propio: si es el primer error del paso, el foco viene aca (hooks/useWizardFocus).
+        <ul
+          tabIndex={-1}
+          data-schema-error
+          className="mb-3 flex list-none flex-col gap-1 rounded-md bg-rose-50 p-3 focus:outline-none"
+        >
           {erroresDeCheck.map((mensaje) => (
             <li key={mensaje} className="text-xs font-medium text-rose-600">
               {mensaje}

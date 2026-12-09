@@ -188,7 +188,7 @@ const SchemaFieldControl = ({
             disabled={disabled || readOnly}
             checked={Boolean(value)}
             onChange={(event) => onChange(event.target.checked)}
-            className="accent-[var(--campo-base)]"
+            className="accent-(--campo-base)"
           />
           {field.title || 'Acepto'}
         </label>
@@ -262,8 +262,8 @@ const SchemaFieldControl = ({
               onClick={() => onChange(toInputValue(value) === option.id ? '' : option.id)}
               className={`${CHIP_BASE_CLASSES} ${
                 toInputValue(value) === option.id
-                  ? 'bg-[var(--campo-base)] text-white'
-                  : 'bg-gray-25 text-slate-700 hover:bg-[var(--campo-light)]'
+                  ? 'bg-(--campo-base) text-white'
+                  : 'bg-gray-25 text-slate-700 hover:bg-(--campo-light)'
               }`}
             >
               {option.label}
@@ -289,7 +289,7 @@ const SchemaFieldControl = ({
                 disabled={disabled || readOnly}
                 checked={toInputValue(value) === option.id}
                 onChange={() => onChange(option.id)}
-                className="accent-[var(--campo-base)]"
+                className="accent-(--campo-base)"
               />
               {option.label}
             </label>
@@ -316,7 +316,7 @@ const SchemaFieldControl = ({
                 disabled={disabled || readOnly}
                 checked={selected.includes(option.id)}
                 onChange={() => onChange(toggleInList(selected, option.id))}
-                className="accent-[var(--campo-base)]"
+                className="accent-(--campo-base)"
               />
               {option.label}
             </label>
