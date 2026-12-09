@@ -46,9 +46,7 @@ const SchemaFieldControl = ({
   // Deshabilitado de verdad (forceDisabled o una condicion apagada) contra solo lectura, que se
   // lee y se enfoca: solo el primero promete el cursor de prohibido en el hover.
   const hardDisabled: boolean = disabled && !readOnly
-  const optionRowClasses: string = hardDisabled
-    ? OPTION_ROW_DISABLED_CLASSES
-    : OPTION_ROW_CLASSES
+  const optionRowClasses: string = hardDisabled ? OPTION_ROW_DISABLED_CLASSES : OPTION_ROW_CLASSES
   const controlClasses: string = `${inputClasses(invalid)} ${READONLY_CLASSES}`
   const inputId: string = ids.input
   const placeholder: string | undefined = placeholderOf(field)
@@ -190,7 +188,7 @@ const SchemaFieldControl = ({
             disabled={disabled || readOnly}
             checked={Boolean(value)}
             onChange={(event) => onChange(event.target.checked)}
-            className="accent-[var(--campo-base)]"
+            className="accent-(--campo-base)"
           />
           {field.title || 'Acepto'}
         </label>
@@ -264,8 +262,8 @@ const SchemaFieldControl = ({
               onClick={() => onChange(toInputValue(value) === option.id ? '' : option.id)}
               className={`${CHIP_BASE_CLASSES} ${
                 toInputValue(value) === option.id
-                  ? 'bg-[var(--campo-base)] text-white'
-                  : 'bg-gray-25 text-slate-700 hover:bg-[var(--campo-light)]'
+                  ? 'bg-(--campo-base) text-white'
+                  : 'bg-gray-25 text-slate-700 hover:bg-(--campo-light)'
               }`}
             >
               {option.label}
@@ -291,7 +289,7 @@ const SchemaFieldControl = ({
                 disabled={disabled || readOnly}
                 checked={toInputValue(value) === option.id}
                 onChange={() => onChange(option.id)}
-                className="accent-[var(--campo-base)]"
+                className="accent-(--campo-base)"
               />
               {option.label}
             </label>
@@ -318,7 +316,7 @@ const SchemaFieldControl = ({
                 disabled={disabled || readOnly}
                 checked={selected.includes(option.id)}
                 onChange={() => onChange(toggleInList(selected, option.id))}
-                className="accent-[var(--campo-base)]"
+                className="accent-(--campo-base)"
               />
               {option.label}
             </label>

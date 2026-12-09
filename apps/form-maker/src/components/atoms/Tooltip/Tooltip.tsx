@@ -116,7 +116,7 @@ function TooltipFloatingBase({
         ref={setFloating}
         style={{ ...floatingStyles, ...styles }}
         // z-[60]: encima de ModalShell (z-50), porque el portal cuelga del body.
-        className={`z-[60] max-w-xs rounded-lg bg-inverse px-3 py-2 text-xs text-on-inverse shadow-lg ${className}`}
+        className={`z-60 max-w-xs rounded-lg bg-inverse px-3 py-2 text-xs text-on-inverse shadow-lg ${className}`}
         {...getFloatingProps()}
       >
         {content}

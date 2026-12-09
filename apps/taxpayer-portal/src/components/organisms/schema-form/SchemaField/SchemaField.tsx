@@ -110,7 +110,7 @@ const SchemaField = ({
       <p
         id={error ? ids.error : undefined}
         role={error ? 'alert' : undefined}
-        className={`min-h-[1.25rem] text-xs ${error ? 'font-medium text-rose-600' : 'text-slate-500'}`}
+        className={`min-h-5 text-xs ${error ? 'font-medium text-rose-600' : 'text-slate-500'}`}
       >
         {error ?? (clamped ? 'El cálculo dio negativo y se recortó a 0' : ' ')}
       </p>
