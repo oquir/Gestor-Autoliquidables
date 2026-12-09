@@ -1,7 +1,7 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import type { CatalogOption } from '../../types'
 import type { UseSearchSelectParams, UseSearchSelectResult } from './useSearchSelect.types'
-import { filterOptions, findSelected } from './useSearchSelect.utils'
+import { filterOptions, findSelected, keepTabInside } from './useSearchSelect.utils'
 
 // El modal del search_select; existe en vez de un select nativo porque montar 425+ opciones x 15 repeticiones seria lo caro.
 const useSearchSelect = ({
@@ -12,6 +12,8 @@ const useSearchSelect = ({
   const [isOpen, setIsOpen] = useState<boolean>(false)
   const [query, setQuery] = useState<string>('')
   const searchRef = useRef<HTMLInputElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const panelRef = useRef<HTMLDialogElement>(null)
 
   const selected: CatalogOption | null = findSelected(options, value)
   // La lista sigue a lo buscado con useDeferredValue: cada letra sale al instante en el buscador y
@@ -50,17 +52,26 @@ const useSearchSelect = ({
 
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') close()
+      else if (event.key === 'Tab') keepTabInside(event, panelRef.current)
     }
 
     window.addEventListener('keydown', onKeyDown)
+    const trigger: HTMLButtonElement | null = triggerRef.current
 
-    return () => window.removeEventListener('keydown', onKeyDown)
+    // Al cerrar (elegir, Cancelar o Escape) el foco vuelve al boton: si no, queda en el body y
+    // quien usa teclado o lector pierde el lugar.
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      trigger?.focus()
+    }
   }, [isOpen, close])
 
   return {
     isOpen,
     query,
     searchRef,
+    triggerRef,
+    panelRef,
     selected,
     searched,
     results,

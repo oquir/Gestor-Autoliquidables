@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+import { useId } from 'react'
 import type { CSSProperties } from 'react'
 import { useSchemaFormContext } from '../../../../providers/schemaForm'
 import { useThemeContext } from '../../../../providers/theme'
@@ -10,8 +12,28 @@ import type { SchemaIntroModalProps } from './SchemaIntroModal.types'
 const SchemaIntroModal = ({ stepIndex, onNext, onBack }: SchemaIntroModalProps) => {
   const api: SchemaFormApi = useSchemaFormContext()
   const { colors } = useThemeContext()
+  const titleId: string = useId()
   const pasos: ExportedStep[] = api.model.introSteps
   const paso: ExportedStep | undefined = pasos[stepIndex]
+
+  // Mientras se ve el modal la pagina de atras queda fija. IcaWizard lo monta solo con introOpen,
+  // asi que montar y desmontar es abrir y cerrar; al cerrar se devuelve lo que habia. Si la pagina
+  // tenia barra de scroll, su ancho pasa a padding para que nada salte hacia la derecha; sin barra
+  // no se reserva nada (scrollbar-gutter: stable la reservaba siempre, tambien sin scroll).
+  useEffect(() => {
+    const html: HTMLElement = document.documentElement
+    const previousOverflow: string = html.style.overflow
+    const previousPadding: string = html.style.paddingRight
+    const scrollbarWidth: number = window.innerWidth - html.clientWidth
+
+    html.style.overflow = 'hidden'
+    if (scrollbarWidth > 0) html.style.paddingRight = `${scrollbarWidth}px`
+
+    return () => {
+      html.style.overflow = previousOverflow
+      html.style.paddingRight = previousPadding
+    }
+  }, [])
 
   if (!paso) return null
 
@@ -27,9 +49,9 @@ const SchemaIntroModal = ({ stepIndex, onNext, onBack }: SchemaIntroModalProps) 
       className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="intro-title"
+      aria-labelledby={titleId}
     >
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" aria-hidden="true" />
+      <div className="absolute inset-0 bg-black/60" aria-hidden="true" />
 
       <article
         style={paleta}
@@ -39,7 +61,13 @@ const SchemaIntroModal = ({ stepIndex, onNext, onBack }: SchemaIntroModalProps) 
           <p className="text-xs font-medium text-slate-500">
             Paso {stepIndex + 1} de {pasos.length}
           </p>
-          <h2 id="intro-title" className="text-lg font-semibold text-slate-800">
+          {/* Recibe el foco al abrir el modal y al cambiar de paso; tabIndex -1 lo deja fuera del Tab. */}
+          <h2
+            id={titleId}
+            tabIndex={-1}
+            data-step-title
+            className="text-lg font-semibold text-slate-800 focus:outline-none"
+          >
             {paso.title}
           </h2>
           {paso.subtitle && <p className="mt-1 text-sm text-slate-600">{paso.subtitle}</p>}
@@ -62,7 +90,7 @@ const SchemaIntroModal = ({ stepIndex, onNext, onBack }: SchemaIntroModalProps) 
           <button
             type="button"
             onClick={onNext}
-            className="rounded-xl bg-[var(--intro-base)] px-6 py-2 text-sm font-medium text-white transition-colors hover:cursor-pointer hover:bg-[var(--intro-dark)]"
+            className="rounded-xl bg-(--intro-base) px-6 py-2 text-sm font-medium text-white transition-colors hover:cursor-pointer hover:bg-(--intro-dark)"
           >
             {esUltimo ? 'Comenzar declaración' : 'Siguiente'}
           </button>

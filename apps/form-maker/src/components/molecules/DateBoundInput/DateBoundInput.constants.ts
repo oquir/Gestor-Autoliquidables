@@ -18,4 +18,4 @@ export const CONTROL_CLASSES: string =
   'w-full rounded-md border border-border bg-field px-2 py-1 text-xs text-fg outline-none focus:border-brand-border'
 
 // El icono del calendario lo pinta el navegador: sin color-scheme oscuro queda negro sobre negro.
-export const DATE_CONTROL_CLASSES: string = `${CONTROL_CLASSES} dark:[color-scheme:dark]`
+export const DATE_CONTROL_CLASSES: string = `${CONTROL_CLASSES} dark:scheme-dark`

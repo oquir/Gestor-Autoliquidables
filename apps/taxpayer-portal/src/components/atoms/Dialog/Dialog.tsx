@@ -50,11 +50,7 @@ const Dialog = ({
       aria-describedby="confirm-desc"
     >
       {/* Overlay */}
-      <div
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-        onClick={onCancel}
-        aria-hidden="true"
-      />
+      <div className="absolute inset-0 bg-black/60" onClick={onCancel} aria-hidden="true" />
 
       {/* Card */}
       <article
@@ -92,7 +88,7 @@ const Dialog = ({
               ref={confirmBtn}
               type="button"
               onClick={onConfirm}
-              className="order-1 w-full cursor-pointer rounded-xl bg-[var(--bg-base)] px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-[var(--bg-dark)] active:scale-[0.98] sm:order-2 sm:w-auto sm:py-2"
+              className="order-1 w-full cursor-pointer rounded-xl bg-(--bg-base) px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-(--bg-dark) active:scale-[0.98] sm:order-2 sm:w-auto sm:py-2"
             >
               {confirmText}
             </button>

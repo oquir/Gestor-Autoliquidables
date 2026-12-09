@@ -84,6 +84,7 @@ const ICAForm = () => {
         publicacion={ica.publicacion}
         introOpen={ica.introOpen}
         introStep={ica.introStep}
+        introCount={ica.introCount}
         nextIntro={ica.nextIntro}
         backIntro={ica.backIntro}
         step={ica.step}
@@ -92,7 +93,7 @@ const ICAForm = () => {
         isLoading={ica.isLoading}
         next={ica.next}
         back={ica.back}
-        onSubmit={ica.onSubmit}
+        submit={ica.submit}
       />
     </SchemaFormContext>
   )
