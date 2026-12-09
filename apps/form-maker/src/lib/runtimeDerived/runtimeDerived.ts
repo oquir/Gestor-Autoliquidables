@@ -89,6 +89,7 @@ export function computeDerivedValues(
             scriptValues,
             scriptValues[name],
             index,
+            context,
           ),
           name,
           next,
