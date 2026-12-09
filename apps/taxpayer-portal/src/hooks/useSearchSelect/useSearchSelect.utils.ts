@@ -22,3 +22,26 @@ export function findSelected(options: CatalogOption[], value: unknown): CatalogO
 
   return options.find((option) => option.id === id) ?? null
 }
+
+// El panel es modal: Tab y Shift+Tab dan la vuelta adentro en vez de salir a la pagina de atras
+// (calcado de usePreviewSearchSelect del simulador de FormMaker).
+export function keepTabInside(event: KeyboardEvent, panel: HTMLElement | null): void {
+  if (!panel) return
+  const focusables: HTMLElement[] = [
+    ...panel.querySelectorAll<HTMLElement>('input:not(:disabled), button:not(:disabled)'),
+  ]
+  if (focusables.length === 0) return
+
+  const first: HTMLElement = focusables[0]
+  const last: HTMLElement = focusables[focusables.length - 1]
+  const active: Element | null = document.activeElement
+  const isInside: boolean = active !== null && panel.contains(active)
+
+  if (event.shiftKey && (active === first || !isInside)) {
+    event.preventDefault()
+    last.focus()
+  } else if (!event.shiftKey && (active === last || !isInside)) {
+    event.preventDefault()
+    first.focus()
+  }
+}
