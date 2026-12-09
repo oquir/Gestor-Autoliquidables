@@ -16,13 +16,16 @@ import type {
   RuntimeContext,
   RuntimeModel,
   RuntimeSnapshot,
+  RuntimeValidationOptions,
   RuntimeValues,
 } from '../../types'
 import { emptyGroupItem, reconcileState, removeRevealedItem } from './useFormPreview.utils'
 
 // Unico contacto del simulador con el store, solo para buildFormExport. Las respuestas viven en el
-// arbol, nunca en el store.
-export function useFormPreview(): FormPreviewApi {
+// arbol, nunca en el store. Las opciones de validacion llegan de afuera: son de la vista, no del
+// export.
+export function useFormPreview(options: RuntimeValidationOptions = {}): FormPreviewApi {
+  const skipRequired: boolean = options.skipRequired ?? false
   const formSteps = useFormStore((state) => state.formSteps)
   const setupConfig = useFormStore((state) => state.setupConfig)
   const introSteps = useFormStore((state) => state.introModal.steps)
@@ -64,8 +67,8 @@ export function useFormPreview(): FormPreviewApi {
     [model, state, context],
   )
   const validation = useMemo(
-    () => validateRuntime(model, snapshot, context),
-    [model, snapshot, context],
+    () => validateRuntime(model, snapshot, context, { skipRequired }),
+    [model, snapshot, context, skipRequired],
   )
   const payload = useMemo(() => buildPayload(model, snapshot), [model, snapshot])
 

@@ -35,6 +35,11 @@ export function isRequiredBySchema(field: ExportedField, values: RuntimeValues =
   return !source.trim().endsWith('.optional()')
 }
 
+// Vacio despues de coerceValue: sin valor, o un multiselect que se marco y se desmarco.
+export function isEmptyValue(value: unknown): boolean {
+  return value === undefined || (Array.isArray(value) && value.length === 0)
+}
+
 // Un number espera number y el input entrega string: el consumidor hace esta misma conversion.
 export function coerceValue(field: ExportedField, raw: unknown): unknown {
   if (MULTI_VALUE_FIELD_TYPES.includes(field.type)) {

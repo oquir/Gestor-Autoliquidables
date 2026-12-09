@@ -640,7 +640,7 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0.00"
+                "placeholder": "0,00"
               }
             ]
           },
@@ -681,7 +681,7 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0.00"
+                "placeholder": "0,00"
               }
             ]
           },
@@ -769,7 +769,7 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0.00"
+                "placeholder": "0,00"
               }
             ]
           },
@@ -810,7 +810,7 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0.00"
+                "placeholder": "0,00"
               }
             ]
           },
@@ -851,7 +851,7 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0.00"
+                "placeholder": "0,00"
               }
             ]
           },
@@ -892,7 +892,7 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0.00"
+                "placeholder": "0,00"
               }
             ]
           },
@@ -933,7 +933,7 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0.00"
+                "placeholder": "0,00"
               }
             ]
           },
@@ -1078,7 +1078,7 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0.00"
+                "placeholder": "0,00"
               },
               {
                 "fieldId": "f4775640-9756-47cf-9d39-45411c113e7c",
@@ -1242,7 +1242,7 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "suffix": "kW",
-                "placeholder": "0.00"
+                "placeholder": "0,00"
               }
             ]
           },
@@ -1283,7 +1283,7 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0.00"
+                "placeholder": "0,00"
               }
             ]
           },
@@ -1415,7 +1415,7 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0.00"
+                "placeholder": "0,00"
               }
             ]
           },
@@ -1456,7 +1456,7 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0.00"
+                "placeholder": "0,00"
               }
             ]
           },
@@ -1497,7 +1497,7 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0.00"
+                "placeholder": "0,00"
               }
             ]
           },
@@ -1596,7 +1596,7 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0.00"
+                "placeholder": "0,00"
               }
             ]
           },
@@ -1637,7 +1637,7 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0.00"
+                "placeholder": "0,00"
               }
             ]
           },
@@ -1678,7 +1678,7 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0.00"
+                "placeholder": "0,00"
               }
             ]
           },
@@ -1719,7 +1719,7 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0.00"
+                "placeholder": "0,00"
               }
             ]
           },
@@ -1760,7 +1760,7 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0.00"
+                "placeholder": "0,00"
               }
             ]
           },
@@ -1833,7 +1833,7 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0.00"
+                "placeholder": "0,00"
               }
             ]
           },
@@ -1915,7 +1915,7 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0.00"
+                "placeholder": "0,00"
               }
             ]
           },
@@ -2117,7 +2117,7 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0.00"
+                "placeholder": "0,00"
               }
             ]
           },
@@ -2164,7 +2164,7 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0.00"
+                "placeholder": "0,00"
               }
             ]
           },
@@ -2262,7 +2262,7 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0.00"
+                "placeholder": "0,00"
               }
             ]
           },

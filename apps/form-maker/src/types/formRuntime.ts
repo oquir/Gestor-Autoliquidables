@@ -56,6 +56,11 @@ export interface RuntimeIssue {
   message: string
 }
 
+// skipRequired: un campo vacio no da error. Solo para probar calculos en el simulador.
+export interface RuntimeValidationOptions {
+  skipRequired?: boolean
+}
+
 export interface ValidationResult {
   errors: Record<string, string>
   issues: RuntimeIssue[]

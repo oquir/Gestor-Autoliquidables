@@ -13,6 +13,7 @@ import type {
   PreviewState,
   RuntimeModel,
   RuntimeSnapshot,
+  RuntimeValidationOptions,
   ValidationResult,
 } from '../../src/types'
 import { createInitialState, resolveRuntime } from '../../src/lib/formRuntime/formRuntime'
@@ -22,6 +23,7 @@ import {
   checkKey,
   coerceValue,
   fieldKey,
+  isEmptyValue,
   isRequiredBySchema,
 } from '../../src/lib/runtimeValidation/runtimeValidation.utils'
 
@@ -29,13 +31,14 @@ function validate(
   steps: FormStep[],
   values: Record<string, unknown>,
   groups?: Record<string, Record<string, unknown>[]>,
+  options?: RuntimeValidationOptions,
 ): ValidationResult {
   const model: RuntimeModel = modelOf(steps)
   const initial: PreviewState = createInitialState(model)
   const state: PreviewState = { values, groups: { ...initial.groups, ...groups } }
   const snapshot: RuntimeSnapshot = resolveRuntime(model, state)
 
-  return validateRuntime(model, snapshot)
+  return validateRuntime(model, snapshot, undefined, options)
 }
 
 describe('errores de los campos', () => {
@@ -264,6 +267,102 @@ describe('obligatorios con valores que parecen vacíos', () => {
   // que pasa hoy; si se decide que required obliga a marcarlo, esta prueba cambia a proposito.
   it('un checkbox obligatorio sin marcar no da error', () => {
     expect(validate(steps, { nombre: 'Ana', monto: 1, acepto: false }).errors).toEqual({})
+  })
+})
+
+// Issue #33: el interruptor del simulador para probar calculos sin llenar los obligatorios.
+describe('ignorar obligatorios (simulador)', () => {
+  const SKIP: RuntimeValidationOptions = { skipRequired: true }
+  const steps: FormStep[] = [
+    makeStep('Datos', [
+      makeField('text', 'nombre', { validations: { required: true } }),
+      makeField('text', 'documento', {
+        validations: { required: true, pattern: '^\\d{6,10}$' },
+      }),
+      makeField('number', 'monto', { validations: { required: true, min: 0 } }),
+      makeField('checkbox_group', 'medios', {
+        validations: { required: true },
+        options: [
+          { id: '1', label: 'Uno' },
+          { id: '2', label: 'Dos' },
+        ],
+      }),
+    ]),
+  ]
+
+  it('sin la opción, los obligatorios vacíos dan error como siempre', () => {
+    const result: ValidationResult = validate(steps, {})
+
+    expect(Object.keys(result.errors).sort()).toEqual(['documento', 'medios', 'monto', 'nombre'])
+  })
+
+  it('con la opción, los vacíos no dan error', () => {
+    expect(validate(steps, { nombre: '', monto: '', medios: [] }, undefined, SKIP).errors).toEqual(
+      {},
+    )
+  })
+
+  it('lo que sí se llena se sigue validando', () => {
+    const result: ValidationResult = validate(
+      steps,
+      { documento: '12ab', monto: -5 },
+      undefined,
+      SKIP,
+    )
+
+    expect(Object.keys(result.errors).sort()).toEqual(['documento', 'monto'])
+  })
+
+  it('un paso con solo obligatorios vacíos queda limpio para avanzar', () => {
+    const model: RuntimeModel = modelOf(steps)
+    const snapshot: RuntimeSnapshot = resolveRuntime(model, createInitialState(model))
+    const errors: Record<string, string> = validateRuntime(model, snapshot, undefined, SKIP).errors
+
+    expect(stepErrorKeys(model.steps[0], snapshot).filter((key) => errors[key])).toEqual([])
+  })
+
+  it('las comprobaciones de grupo siguen corriendo, y una fila vacía no da error', () => {
+    const grouped: FormStep[] = [
+      makeStep(
+        'Actividades',
+        [
+          makeRow(
+            [makeField('number', 'ingresos', { validations: { required: true } })],
+            'grupo-a',
+          ),
+          makeField('number', 'total_declarado'),
+        ],
+        [
+          makeGroup('a', {
+            checks: [
+              {
+                id: 'suma',
+                label: 'Suma',
+                enabled: true,
+                script: 'return sum({{ingresos}}) === {{total_declarado}};',
+                message: 'No cuadra',
+              },
+            ],
+          }),
+        ],
+      ),
+    ]
+    const result: ValidationResult = validate(
+      grouped,
+      { total_declarado: 99 },
+      { 'grupo-a': [{ ingresos: 5 }, { ingresos: undefined }] },
+      SKIP,
+    )
+
+    expect(result.errors).toEqual({ [checkKey('grupo-a', 'suma')]: 'No cuadra' })
+  })
+
+  it('isEmptyValue: sin valor o lista vacía; un false o un cero no son vacíos', () => {
+    expect(isEmptyValue(undefined)).toBe(true)
+    expect(isEmptyValue([])).toBe(true)
+    expect(isEmptyValue(['1'])).toBe(false)
+    expect(isEmptyValue(false)).toBe(false)
+    expect(isEmptyValue(0)).toBe(false)
   })
 })
 

@@ -54,7 +54,7 @@ export const DECIMALS_BY_FIELD: Record<string, number> = {
 export const MONEY_PREFIX: string = '$'
 
 // El de todo number editable sin uno propio (decision del usuario, 2026-12-09).
-export const NUMBER_PLACEHOLDER: string = '0.00'
+export const NUMBER_PLACEHOLDER: string = '0,00'
 
 // Los documentos son solo digitos (DOCUMENTO_PATTERN): el placeholder lo dice antes del error.
 export const DOCUMENTO_PLACEHOLDER: string = 'Solo números, sin puntos ni guiones'
