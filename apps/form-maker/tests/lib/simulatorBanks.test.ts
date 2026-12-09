@@ -239,7 +239,7 @@ describe('UVT y salario mínimo', () => {
     expect(parseValoresPaste(raw, keys).valores?.[0].uvt).toBe(52374)
   })
 
-    it('un solo punto de miles se lee como entero: "49.799" da 49799', () => {
+  it('un solo punto de miles se lee como entero: "49.799" da 49799', () => {
     const raw: string = JSON.stringify([{ anio: 2025, valorUvt: '49.799', salario: 1 }])
 
     expect(parseValoresPaste(raw, keys).valores?.[0].uvt).toBe(49799)

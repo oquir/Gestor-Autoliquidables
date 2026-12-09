@@ -28,6 +28,15 @@ pnpm lint:fix           # ESLint con --fix + Prettier --write
 pnpm format             # Prettier --write
 ```
 
+## Hooks de git (Husky)
+
+`pnpm install` **en la raíz** instala dos hooks (lo hace el script `prepare`). Quien instala solo dentro de una app no los tiene.
+
+- **pre-commit**: `lint-staged` corre ESLint `--fix` y Prettier solo sobre los archivos del commit (`lint-staged.config.js`). Lo que se arregla solo vuelve al commit; un error de ESLint que no se arregla solo lo detiene. No corre el lint completo, que tarda minutos: para eso sigue `pnpm lint`.
+- **commit-msg**: `commitlint` exige el encabezado `tipo(alcance): mensaje`, con el tipo en minúsculas (`feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`) y hasta 100 caracteres (`commitlint.config.js`). El mensaje puede ir en español; los merges no se revisan.
+
+`git commit --no-verify` salta los dos hooks: solo para emergencias. Los hooks corren en cada máquina, no en GitHub: lo que se fusiona desde la web no pasa por ellos. En VS Code o GitHub Desktop, el hook necesita que `node` y `pnpm` estén en el PATH.
+
 ## La demo: tres apps, sin backend
 
 No hay backend ni Mockoon: todo corre en el navegador. Cada app tiene su puerto y el navegador aísla IndexedDB por origen (el puerto cuenta), así que para compartir datos el dashboard sirve `/puente.html`, una página sin interfaz dueña de la base `autoliquidables-compartido`. FormMaker y el consumidor le hablan por un `<iframe>` oculto y `postMessage`. El código está en [`packages/puente-local`](packages/puente-local/README.md) y funciona porque los tres puertos son el mismo _sitio_ (`localhost`).

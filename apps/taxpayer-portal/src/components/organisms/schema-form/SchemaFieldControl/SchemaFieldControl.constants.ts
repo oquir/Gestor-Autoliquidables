@@ -5,8 +5,7 @@ export const OPTION_ROW_BASE_CLASSES: string = 'flex items-center gap-2 text-sm 
 
 // La fila entera se toca: habilitada pointer, deshabilitada prohibido.
 export const OPTION_ROW_CLASSES: string = `${OPTION_ROW_BASE_CLASSES} hover:cursor-pointer`
-export const OPTION_ROW_DISABLED_CLASSES: string =
-  `${OPTION_ROW_BASE_CLASSES} hover:cursor-not-allowed`
+export const OPTION_ROW_DISABLED_CLASSES: string = `${OPTION_ROW_BASE_CLASSES} hover:cursor-not-allowed`
 
 export const STACKED_OPTIONS_CLASSES: string = 'flex flex-col gap-1'
 

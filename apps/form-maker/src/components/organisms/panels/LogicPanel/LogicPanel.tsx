@@ -7,7 +7,11 @@ import { PanelSection } from '../../../molecules/PanelSection/PanelSection'
 import { ConditionEditor } from '../ConditionEditor/ConditionEditor'
 import { FieldRulesEditor } from '../FieldRulesEditor/FieldRulesEditor'
 import { FieldScriptEditor } from '../FieldScriptEditor/FieldScriptEditor'
-import { HINT_CLASSES, READ_ONLY_DESCRIPTION, FORCE_DISABLED_DESCRIPTION } from './LogicPanel.constants'
+import {
+  HINT_CLASSES,
+  READ_ONLY_DESCRIPTION,
+  FORCE_DISABLED_DESCRIPTION,
+} from './LogicPanel.constants'
 
 export function LogicPanel({ field }: { field: CanvasField }) {
   const updateField = useFormStore((state) => state.updateField)
@@ -38,7 +42,12 @@ export function LogicPanel({ field }: { field: CanvasField }) {
         aside={
           <ToggleSwitch
             checked={isAlwaysDisabled}
-            onChange={(checked) => updateField(field.id, { alwaysDisabled: checked, forceDisabled: checked ? isForceDisabled : false, })}
+            onChange={(checked) =>
+              updateField(field.id, {
+                alwaysDisabled: checked,
+                forceDisabled: checked ? isForceDisabled : false,
+              })
+            }
             label="Dejar el campo siempre deshabilitado"
           />
         }

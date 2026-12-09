@@ -122,7 +122,9 @@ export interface FormState extends BanksSlice {
   redo: () => void
   updateField: (
     fieldId: string,
-    updates: Partial<Pick<CanvasField, 'label' | 'colSpan' | 'title' | 'alwaysDisabled' | 'forceDisabled'>>,
+    updates: Partial<
+      Pick<CanvasField, 'label' | 'colSpan' | 'title' | 'alwaysDisabled' | 'forceDisabled'>
+    >,
   ) => void
   setFieldName: (fieldId: string, name: string) => void
   setFieldLabelFor: (labelId: string, targetFieldId: string | null) => void
