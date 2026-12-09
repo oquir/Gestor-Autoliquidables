@@ -40,6 +40,8 @@ export interface FieldSpec {
   // label.
   labelFor?: string
   inlineOptions?: boolean
+  // Los number sin uno propio toman NumericDefaults.numberPlaceholder.
+  placeholder?: string
 }
 
 // Reglas numericas con alcance propio: el redondeo nombra a los excluidos y el signo a los
@@ -51,6 +53,7 @@ export interface NumericDefaults {
   decimalsByField: Record<string, number>
   moneyPrefix: string
   suffixByField: Record<string, string>
+  numberPlaceholder: string
 }
 
 // Como FieldDataSource pero por nombre: los uuid existen recien despues de buildRow.

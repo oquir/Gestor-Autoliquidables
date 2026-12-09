@@ -53,6 +53,17 @@ export const DECIMALS_BY_FIELD: Record<string, number> = {
 // El prefijo de todo renglon de plata, que son los numericos fuera de FIELDS_WITHOUT_ROUNDING.
 export const MONEY_PREFIX: string = '$'
 
+// El de todo number editable sin uno propio (decision del usuario, 2026-12-09).
+export const NUMBER_PLACEHOLDER: string = '0.00'
+
+// Los documentos son solo digitos (DOCUMENTO_PATTERN): el placeholder lo dice antes del error.
+export const DOCUMENTO_PLACEHOLDER: string = 'Solo números, sin puntos ni guiones'
+
+// Columnas de la etiqueta a la izquierda en los pasos de renglones (Base gravable a Pago
+// voluntario); el campo se queda con el resto de la fila.
+// Los textos de esos renglones son largos y los importes cortos, por eso la etiqueta lleva mas.
+export const ROTULO_COLUMNS: number = 10
+
 // La unidad de los que no llevan plata. X1000 y no ‰: el por mil se confunde con el por ciento.
 export const SUFFIX_BY_FIELD: Record<string, string> = {
   tarifa_x_mil: 'X1000',

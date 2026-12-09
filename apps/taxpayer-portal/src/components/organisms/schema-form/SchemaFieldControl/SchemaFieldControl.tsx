@@ -244,7 +244,6 @@ const SchemaFieldControl = ({
 
     case 'toggle_group':
       return (
-        // biome-ignore lint/a11y/useSemanticElements: un fieldset trae borde, margen y legend propios; el nombre ya lo da aria-labelledby
         <div
           role="group"
           aria-labelledby={ids.label}
@@ -301,7 +300,6 @@ const SchemaFieldControl = ({
       const selected: string[] = toSelectedList(value)
 
       return (
-        // biome-ignore lint/a11y/useSemanticElements: un fieldset trae borde, margen y legend propios; el nombre ya lo da aria-labelledby
         <div
           role="group"
           aria-labelledby={ids.label}
