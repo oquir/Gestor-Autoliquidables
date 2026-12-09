@@ -141,7 +141,8 @@ export function resolveTemplateConditions<T extends { rows: CanvasRow[] }>(steps
 // las olvida.
 // Alcances: formato a todos; redondeo menos roundingExceptions; signo a los number y a
 // clampedCalculated; decimales iguales salvo decimalsByField; prefijo $ donde se redondea y sufijo
-// de suffixByField en el resto.
+// de suffixByField en el resto; placeholder a los number que no traen uno (los calculados no lo
+// muestran nunca: siempre tienen valor).
 export function applyNumericDefaults<T extends { rows: CanvasRow[] }>(
   steps: T[],
   defaults: NumericDefaults,
@@ -162,6 +163,9 @@ export function applyNumericDefaults<T extends { rows: CanvasRow[] }>(
         }
         field.suffix = defaults.suffixByField[field.name]
         if (field.type === 'number' || clamped.has(field.name)) field.allowsNegative = false
+        if (field.type === 'number' && !field.alwaysDisabled && field.placeholder === undefined) {
+          field.placeholder = defaults.numberPlaceholder
+        }
       }
     }
   }
@@ -210,6 +214,7 @@ export function buildRow(specs: FieldSpec[], groupId?: string): CanvasRow {
       dataSource: spec.dataSource,
       labelFor: spec.labelFor,
       inlineOptions: spec.inlineOptions,
+      placeholder: spec.placeholder,
     })
 
     colStart += spec.colSpan / divisor
