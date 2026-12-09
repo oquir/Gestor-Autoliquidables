@@ -235,11 +235,7 @@ describe('reglas', () => {
     expect(resolve(steps, { tipo: 'c', base: 10 }).root.values.tarifa).toBe(30)
   })
 
-  // BUG: computeDerivedValues no le pasa el contexto a los scripts de las reglas (runtimeDerived.ts,
-  // el runFieldScript de effect.script), asi que dentro de una regla uvt(), fechaLimite() y
-  // mesesDeMora() responden como si no hubiera tablas. Pendiente de confirmar con el usuario;
-  // it.fails avisa cuando se corrija.
-  it.fails('una regla con script ve el contexto (uvt, fechas) como el script del campo', () => {
+  it('una regla con script ve el contexto (uvt, fechas) como el script del campo', () => {
     const conUvt: FormStep[] = [
       makeStep('Paso', [
         makeField('number', 'minimo', {
