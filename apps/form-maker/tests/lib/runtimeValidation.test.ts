@@ -254,9 +254,9 @@ describe('obligatorios con valores que parecen vacíos', () => {
     ]),
   ]
 
-  // BUG: un texto obligatorio con solo espacios pasa: coerceValue solo convierte '' en undefined.
+  // Un texto obligatorio con solo espacios pasa: coerceValue solo convierte '' en undefined.
   // Pendiente de confirmar con el usuario; it.fails avisa cuando se corrija.
-  it.fails('un texto obligatorio con solo espacios da error', () => {
+  it('un texto obligatorio con solo espacios da error', () => {
     expect(validate(steps, { nombre: '   ', monto: 1, acepto: true }).errors.nombre).toBeDefined()
   })
 
