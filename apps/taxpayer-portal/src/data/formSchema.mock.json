@@ -31,6 +31,7 @@
       "field.labelFor",
       "field.logic.rules",
       "field.logic.script",
+      "field.placeholder",
       "field.prefix",
       "field.rounding",
       "field.suffix",
@@ -99,7 +100,8 @@
                   },
                   "dataSource": {
                     "catalog": "anios_gravables"
-                  }
+                  },
+                  "placeholder": "Seleccione el año gravable"
                 }
               ]
             },
@@ -158,7 +160,8 @@
                   },
                   "dataSource": {
                     "catalog": "tipos_declaracion"
-                  }
+                  },
+                  "placeholder": "Seleccione el tipo de declaración"
                 }
               ]
             }
@@ -223,7 +226,8 @@
                 },
                 "dataSource": {
                   "catalog": "tipos_documento"
-                }
+                },
+                "placeholder": "Seleccione el tipo de documento"
               },
               {
                 "fieldId": "86733ad0-2d46-4b49-b9d7-af85caf8ecf3",
@@ -250,7 +254,8 @@
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "contribuyente.numeroDocumento"
-                }
+                },
+                "placeholder": "Solo números, sin puntos ni guiones"
               },
               {
                 "fieldId": "0a5dff4d-05d9-4208-a6f3-0270dce2fc59",
@@ -329,7 +334,8 @@
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "contribuyente.primerNombre"
-                }
+                },
+                "placeholder": "Ej: Juan"
               },
               {
                 "fieldId": "dc0d9e11-69cc-4274-9171-20d5f1e0d971",
@@ -351,7 +357,8 @@
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "contribuyente.segundoNombre"
-                }
+                },
+                "placeholder": "Opcional"
               },
               {
                 "fieldId": "435819dc-ec9b-4915-a724-909cfa35d1aa",
@@ -373,7 +380,8 @@
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "contribuyente.primerApellido"
-                }
+                },
+                "placeholder": "Ej: Pérez"
               },
               {
                 "fieldId": "6854e9ce-80f4-49c9-ab27-d6492e2330c8",
@@ -395,7 +403,8 @@
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "contribuyente.segundoApellido"
-                }
+                },
+                "placeholder": "Opcional"
               }
             ]
           },
@@ -423,7 +432,8 @@
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "contribuyente.nombreCompleto"
-                }
+                },
+                "placeholder": "Nombre de la empresa como figura en el RUT"
               }
             ]
           },
@@ -446,7 +456,8 @@
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "contribuyente.direccion"
-                }
+                },
+                "placeholder": "Ej: Calle 10 # 5-20"
               },
               {
                 "fieldId": "c5801f23-105b-4fd0-962d-a84e16858260",
@@ -465,7 +476,8 @@
                 },
                 "dataSource": {
                   "catalog": "departamentos"
-                }
+                },
+                "placeholder": "Seleccione el departamento"
               },
               {
                 "fieldId": "36ac7ca2-20d6-47f4-972a-89bc83225709",
@@ -490,7 +502,8 @@
                 "dataSource": {
                   "catalog": "municipios",
                   "dependsOn": "departamento"
-                }
+                },
+                "placeholder": "Seleccione el municipio"
               }
             ]
           },
@@ -513,7 +526,8 @@
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "contribuyente.telefono"
-                }
+                },
+                "placeholder": "Ej: 3001234567"
               },
               {
                 "fieldId": "a5317cf4-e4da-46d7-95e0-b0d252cdef81",
@@ -530,7 +544,8 @@
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "contribuyente.correo"
-                }
+                },
+                "placeholder": "Ej: nombre@correo.com"
               }
             ]
           },
@@ -556,7 +571,8 @@
                 },
                 "formatted": true,
                 "allowsNegative": false,
-                "decimals": 0
+                "decimals": 0,
+                "placeholder": "Ej: 1"
               },
               {
                 "fieldId": "612a6198-de4b-466a-89a5-05fbe7a348a9",
@@ -576,7 +592,8 @@
                 },
                 "dataSource": {
                   "catalog": "clasificaciones_contribuyente"
-                }
+                },
+                "placeholder": "Seleccione la clasificación"
               }
             ]
           }
@@ -622,7 +639,8 @@
                 "formatted": true,
                 "allowsNegative": false,
                 "decimals": 0,
-                "prefix": "$"
+                "prefix": "$",
+                "placeholder": "0.00"
               }
             ]
           },
@@ -662,7 +680,8 @@
                 "formatted": true,
                 "allowsNegative": false,
                 "decimals": 0,
-                "prefix": "$"
+                "prefix": "$",
+                "placeholder": "0.00"
               }
             ]
           },
@@ -749,7 +768,8 @@
                 "formatted": true,
                 "allowsNegative": false,
                 "decimals": 0,
-                "prefix": "$"
+                "prefix": "$",
+                "placeholder": "0.00"
               }
             ]
           },
@@ -789,7 +809,8 @@
                 "formatted": true,
                 "allowsNegative": false,
                 "decimals": 0,
-                "prefix": "$"
+                "prefix": "$",
+                "placeholder": "0.00"
               }
             ]
           },
@@ -829,7 +850,8 @@
                 "formatted": true,
                 "allowsNegative": false,
                 "decimals": 0,
-                "prefix": "$"
+                "prefix": "$",
+                "placeholder": "0.00"
               }
             ]
           },
@@ -869,7 +891,8 @@
                 "formatted": true,
                 "allowsNegative": false,
                 "decimals": 0,
-                "prefix": "$"
+                "prefix": "$",
+                "placeholder": "0.00"
               }
             ]
           },
@@ -909,7 +932,8 @@
                 "formatted": true,
                 "allowsNegative": false,
                 "decimals": 0,
-                "prefix": "$"
+                "prefix": "$",
+                "placeholder": "0.00"
               }
             ]
           },
@@ -1006,7 +1030,8 @@
                       "field": "tarifa_x_mil"
                     }
                   ]
-                }
+                },
+                "placeholder": "Busque por código o nombre de la actividad"
               },
               {
                 "fieldId": "084769c1-1b48-4d3b-ad7e-20cc2fc1db81",
@@ -1052,7 +1077,8 @@
                 "formatted": true,
                 "allowsNegative": false,
                 "decimals": 0,
-                "prefix": "$"
+                "prefix": "$",
+                "placeholder": "0.00"
               },
               {
                 "fieldId": "f4775640-9756-47cf-9d39-45411c113e7c",
@@ -1215,7 +1241,8 @@
                 "formatted": true,
                 "allowsNegative": false,
                 "decimals": 0,
-                "suffix": "kW"
+                "suffix": "kW",
+                "placeholder": "0.00"
               }
             ]
           },
@@ -1255,7 +1282,8 @@
                 "formatted": true,
                 "allowsNegative": false,
                 "decimals": 0,
-                "prefix": "$"
+                "prefix": "$",
+                "placeholder": "0.00"
               }
             ]
           },
@@ -1386,7 +1414,8 @@
                 "formatted": true,
                 "allowsNegative": false,
                 "decimals": 0,
-                "prefix": "$"
+                "prefix": "$",
+                "placeholder": "0.00"
               }
             ]
           },
@@ -1426,7 +1455,8 @@
                 "formatted": true,
                 "allowsNegative": false,
                 "decimals": 0,
-                "prefix": "$"
+                "prefix": "$",
+                "placeholder": "0.00"
               }
             ]
           },
@@ -1466,7 +1496,8 @@
                 "formatted": true,
                 "allowsNegative": false,
                 "decimals": 0,
-                "prefix": "$"
+                "prefix": "$",
+                "placeholder": "0.00"
               }
             ]
           },
@@ -1564,7 +1595,8 @@
                 "formatted": true,
                 "allowsNegative": false,
                 "decimals": 0,
-                "prefix": "$"
+                "prefix": "$",
+                "placeholder": "0.00"
               }
             ]
           },
@@ -1604,7 +1636,8 @@
                 "formatted": true,
                 "allowsNegative": false,
                 "decimals": 0,
-                "prefix": "$"
+                "prefix": "$",
+                "placeholder": "0.00"
               }
             ]
           },
@@ -1644,7 +1677,8 @@
                 "formatted": true,
                 "allowsNegative": false,
                 "decimals": 0,
-                "prefix": "$"
+                "prefix": "$",
+                "placeholder": "0.00"
               }
             ]
           },
@@ -1684,7 +1718,8 @@
                 "formatted": true,
                 "allowsNegative": false,
                 "decimals": 0,
-                "prefix": "$"
+                "prefix": "$",
+                "placeholder": "0.00"
               }
             ]
           },
@@ -1724,7 +1759,8 @@
                 "formatted": true,
                 "allowsNegative": false,
                 "decimals": 0,
-                "prefix": "$"
+                "prefix": "$",
+                "placeholder": "0.00"
               }
             ]
           },
@@ -1796,7 +1832,8 @@
                 "formatted": true,
                 "allowsNegative": false,
                 "decimals": 0,
-                "prefix": "$"
+                "prefix": "$",
+                "placeholder": "0.00"
               }
             ]
           },
@@ -1836,7 +1873,8 @@
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "ajusteDeclaracion.descripcionSancion"
-                }
+                },
+                "placeholder": "Describa brevemente la sanción"
               }
             ]
           },
@@ -1876,7 +1914,8 @@
                 "formatted": true,
                 "allowsNegative": false,
                 "decimals": 0,
-                "prefix": "$"
+                "prefix": "$",
+                "placeholder": "0.00"
               }
             ]
           },
@@ -2077,7 +2116,8 @@
                 "formatted": true,
                 "allowsNegative": false,
                 "decimals": 0,
-                "prefix": "$"
+                "prefix": "$",
+                "placeholder": "0.00"
               }
             ]
           },
@@ -2123,7 +2163,8 @@
                 "formatted": true,
                 "allowsNegative": false,
                 "decimals": 0,
-                "prefix": "$"
+                "prefix": "$",
+                "placeholder": "0.00"
               }
             ]
           },
@@ -2220,7 +2261,8 @@
                 "formatted": true,
                 "allowsNegative": false,
                 "decimals": 0,
-                "prefix": "$"
+                "prefix": "$",
+                "placeholder": "0.00"
               }
             ]
           },
@@ -2300,7 +2342,8 @@
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "descripcionAporteVoluntario"
-                }
+                },
+                "placeholder": "Opcional: a qué destina su aporte"
               }
             ]
           }
@@ -2333,7 +2376,8 @@
                 },
                 "dataSource": {
                   "catalog": "tipos_documento"
-                }
+                },
+                "placeholder": "Seleccione el tipo de documento"
               },
               {
                 "fieldId": "5495704c-23ed-4eac-b2da-759ffb99a01b",
@@ -2360,7 +2404,8 @@
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "declarante.numeroDocumento"
-                }
+                },
+                "placeholder": "Solo números, sin puntos ni guiones"
               }
             ]
           },
@@ -2383,7 +2428,8 @@
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "declarante.nombreCompleto"
-                }
+                },
+                "placeholder": "Nombres y apellidos completos"
               }
             ]
           },
@@ -2435,7 +2481,8 @@
                 },
                 "dataSource": {
                   "catalog": "tipos_documento"
-                }
+                },
+                "placeholder": "Seleccione el tipo de documento"
               },
               {
                 "fieldId": "8cf101d4-df9e-4139-b47b-386ba20afc65",
@@ -2462,7 +2509,8 @@
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "responsableLegal.numeroDocumento"
-                }
+                },
+                "placeholder": "Solo números, sin puntos ni guiones"
               }
             ]
           },
@@ -2485,7 +2533,8 @@
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "responsableLegal.primerNombre"
-                }
+                },
+                "placeholder": "Ej: Juan"
               },
               {
                 "fieldId": "2657345a-4e6d-4477-a57e-f28dbcfcda39",
@@ -2502,7 +2551,8 @@
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "responsableLegal.segundoNombre"
-                }
+                },
+                "placeholder": "Opcional"
               },
               {
                 "fieldId": "b2fc4669-6fb9-4b97-af72-737acd814181",
@@ -2519,7 +2569,8 @@
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "responsableLegal.primerApellido"
-                }
+                },
+                "placeholder": "Ej: Pérez"
               },
               {
                 "fieldId": "8874d3dc-5218-410a-9211-008d99b39a41",
@@ -2536,7 +2587,8 @@
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "responsableLegal.segundoApellido"
-                }
+                },
+                "placeholder": "Opcional"
               }
             ]
           },
@@ -2559,7 +2611,8 @@
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "responsableLegal.celular"
-                }
+                },
+                "placeholder": "Ej: 3001234567"
               },
               {
                 "fieldId": "a049704a-8edd-4efb-9b97-6e3d11b2dd0a",
@@ -2576,7 +2629,8 @@
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "responsableLegal.correoElectronico"
-                }
+                },
+                "placeholder": "Ej: nombre@correo.com"
               },
               {
                 "fieldId": "f095aa13-e836-430b-b870-472f55038c63",
@@ -2593,7 +2647,8 @@
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "responsableLegal.nroTarjetaProfesional"
-                }
+                },
+                "placeholder": "Ej: 123456-T"
               }
             ]
           }
