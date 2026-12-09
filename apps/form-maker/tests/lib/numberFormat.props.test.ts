@@ -93,15 +93,11 @@ describe('sanitizeNumericInput y capIntegerDigits (propiedades)', () => {
     )
   })
 
-  // BUG (hallazgo 5.1 de docs/Hallazgos-Pruebas.md, lo encontro esta prueba): el filtro deja un
-  // punto despues de la coma ("1,234.56" pegado a la inglesa, "0,5." por un dedo) y el parser no lo
-  // lee. PreviewNumberInput manda '' al estado: el usuario ve el numero y el campo queda vacio.
-  // Pendiente de confirmar con el usuario; it.fails avisa cuando se corrija.
-  it.fails('un número pegado a la inglesa ("1,234.56") se puede leer', () => {
+  it('un número pegado a la inglesa ("1,234.56") se puede leer', () => {
     expect(parseFormattedNumber(sanitizeNumericInput('1,234.56'))).not.toBeNull()
   })
 
-  it.fails('lo que deja pasar el input, con cualquier tecleo, se puede leer', () => {
+  it('lo que deja pasar el input, con cualquier tecleo, se puede leer', () => {
     fc.assert(
       fc.property(TYPED_TEXT, fc.boolean(), (raw: string, allowNegative: boolean) => {
         const clean: string = sanitizeNumericInput(raw, allowNegative)
