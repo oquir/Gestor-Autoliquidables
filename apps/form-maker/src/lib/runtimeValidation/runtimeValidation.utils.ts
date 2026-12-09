@@ -51,8 +51,13 @@ export function coerceValue(field: ExportedField, raw: unknown): unknown {
     return Number.isNaN(parsed) ? raw : parsed
   }
 
+  if (typeof raw === 'string') {
+    const trimmed = raw.trim()
+    return trimmed === '' ? undefined : trimmed
+  }
+
   // Vacio a undefined, para que .optional() lo acepte.
-  if (raw === '' || raw === null) return undefined
+  if (raw === null) return undefined
 
   return raw
 }
