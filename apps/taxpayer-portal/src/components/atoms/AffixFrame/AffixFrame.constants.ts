@@ -3,8 +3,7 @@
 export const FRAME_BASE_CLASSES: string =
   'flex w-full items-center gap-1.5 rounded-md bg-gray-25 px-3 transition has-disabled:cursor-not-allowed has-disabled:bg-zinc-200 has-[input[readonly]]:bg-zinc-200'
 
-export const FRAME_IDLE_CLASSES: string =
-  'border-0 focus-within:ring-4 focus-within:ring-blue-100'
+export const FRAME_IDLE_CLASSES: string = 'border-0 focus-within:ring-4 focus-within:ring-blue-100'
 
 export const FRAME_INVALID_CLASSES: string =
   'border border-rose-500 focus-within:border-rose-600 focus-within:ring-4 focus-within:ring-rose-100'

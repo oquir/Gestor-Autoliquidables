@@ -11,7 +11,6 @@ const SearchSelectOption = ({
   showsTarifa,
   onChoose,
 }: SearchSelectOptionProps) => (
-
   <li className={selected ? 'bg-(--sel-light)' : undefined}>
     <button
       type="button"

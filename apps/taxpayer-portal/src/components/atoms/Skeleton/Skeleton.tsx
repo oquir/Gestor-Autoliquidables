@@ -34,9 +34,7 @@ const Skeleton = ({
 
   // Si no está animado, usamos directamente el color base sin animación
   const combinedClassName = [
-    isAnimated
-      ? 'animate-pulse bg-(--bg-light) opacity-80 dark:bg-(--bg-base)'
-      : 'bg-(--bg-base)',
+    isAnimated ? 'animate-pulse bg-(--bg-light) opacity-80 dark:bg-(--bg-base)' : 'bg-(--bg-base)',
     roundMap[rounded],
     className,
   ].join(' ')
