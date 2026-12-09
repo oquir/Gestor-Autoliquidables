@@ -38,7 +38,6 @@ const FieldTooltip = ({ tooltip, label }: FieldTooltipProps) => {
   }, [isOpen])
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: el hover es un atajo del mouse; con teclado y tactil la abre el boton
     <span
       className="relative inline-flex"
       onMouseEnter={() => setHovered(true)}
