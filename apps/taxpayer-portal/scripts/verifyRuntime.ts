@@ -653,6 +653,111 @@ titulo('Pasos ocultos (step.hidden)')
 igual('no se cuentan entre los que se navegan', visibleSteps(miniModel).length, 1)
 igual('pero su calculado viaja en el payload', miniPayload.datos?.aporte, 5000)
 
+// --- 14. Probar las reglas con el RuntimeContext  ---------------------------------------
+
+titulo('Reglas con RuntimeContext: uvt() dentro de logic.rules')
+
+const miniUvt: FormExport = {
+  projectMeta: {
+    formId: 'mini-uvt',
+    formType: null,
+    version: '1.0.0',
+    createdAt: '',
+    requires: [],
+  },
+  setupConfig: { hasIntroModal: false },
+  formSchema: {
+    gridBaseColumns: 4,
+    steps: [
+      {
+        stepId: 's1',
+        title: 'Paso 1',
+        rows: [
+          {
+            rowId: 'r1',
+            columns: 4,
+            fields: [
+              campo({
+                name: 'aplica',
+                type: 'checkbox',
+              }),
+              campo({
+                name: 'minimo',
+                type: 'number',
+                logic: {
+                  rules: [
+                    {
+                      id: 'regla-uvt',
+                      matchAll: true,
+                      when: [{ field: 'aplica', operator: 'equals', value: true }],
+                      effects: [
+                        {
+                          id: 'efecto-uvt',
+                          kind: 'script',
+                          script: {
+                            source: 'return uvt() * 10;',
+                            compiled: 'return uvt() * 10;',
+                            reads: [],
+                          },
+                        },
+                      ],
+                    },
+                  ],
+                },
+              }),
+              campo({
+                name: 'minimo_control',
+                type: 'calculated',
+                logic: {
+                  script: {
+                    source: 'return uvt() * 10;',
+                    compiled: 'return uvt() * 10;',
+                    reads: [],
+                  },
+                },
+              }),
+            ],
+          },
+        ],
+      },
+    ],
+  },
+}
+
+const uvtModel = buildRuntimeModel(miniUvt)
+const uvtContext = buildRuntimeContext('ica', '2026-06-01') // Carga tablas de fábrica (UVT 2026 = 52.374)
+
+// Escenario 1: aplica = false (control funciona, regla no dispara)
+const uvtSinAplicarState: PreviewState = createInitialState(uvtModel)
+uvtSinAplicarState.values.aplica = false
+const uvtSinAplicarSnap: RuntimeSnapshot = resolveRuntime(uvtModel, uvtSinAplicarState, uvtContext)
+
+igual(
+  'control: script directo del campo lee UVT 2026 (52.374 * 10)',
+  uvtSinAplicarSnap.root.values.minimo_control,
+  523_740,
+)
+ok(
+  'con aplica = false, la regla no asigna 523.740',
+  uvtSinAplicarSnap.root.values.minimo !== 523_740,
+)
+
+// Escenario 2: aplica = true (la regla debe recibir RuntimeContext y calcular 523.740)
+const uvtAplicandoState: PreviewState = createInitialState(uvtModel)
+uvtAplicandoState.values.aplica = true
+const uvtAplicandoSnap: RuntimeSnapshot = resolveRuntime(uvtModel, uvtAplicandoState, uvtContext)
+
+igual(
+  'regla con efecto script: recibe RuntimeContext y calcula uvt() * 10 = 523.740',
+  uvtAplicandoSnap.root.values.minimo,
+  523_740,
+)
+ok(
+  'sin errores de compilacion o ejecucion en la regla',
+  validateRuntime(uvtModel, uvtAplicandoSnap).issues.length === 0,
+  JSON.stringify(validateRuntime(uvtModel, uvtAplicandoSnap).issues),
+)
+
 // --- Resultado ---------------------------------------------------------------------------------
 
 console.log(
