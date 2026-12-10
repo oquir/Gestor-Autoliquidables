@@ -29,6 +29,17 @@ import {
   RANGE_START_MISSING,
   REQUIRED_CHOICE_MESSAGE,
   REQUIRED_MESSAGE,
+  INVALID_OPTION_MESSAGE,
+  INVALID_NUMBER_MESSAGE,
+  INVALID_STRING_MESSAGE,
+  INVALID_FILE_MESSAGE,
+  DEFAULT_PATTERN_MESSAGE,
+  minItemsMessage,
+  minLengthMessage,
+  maxLengthMessage,
+  minNumberMessage,
+  maxNumberMessage,
+  maxItemsMessage,
 } from './zodSchema.constants'
 
 // El schema como texto: el consumidor lo ejecuta con new Function. No sabe de visibleWhen: sacar un
@@ -40,7 +51,7 @@ export function buildGroupZodSchema(group: RepeatableGroup, fields: CanvasField[
     .map((field) => `${JSON.stringify(field.name)}: ${buildZodSchema(field)}`)
     .join(', ')
 
-  return `z.array(z.object({ ${shape} })).min(${group.min}).max(${group.max})`
+  return `z.array(z.object({ ${shape} })).min(${group.min}, { message: ${JSON.stringify(minItemsMessage(group.min))} }).max(${group.max}, { message: ${JSON.stringify(maxItemsMessage(group.max))} })`
 }
 
 export function buildZodSchema(field: CanvasField): string {
@@ -133,7 +144,10 @@ function buildSchemaFor(field: CanvasField, v: FieldValidationRules): string {
     // catalogo y cae en z.string().
     const options: FieldOption[] = exportableOptions(field) ?? []
     const ids: string[] = options.map((option) => JSON.stringify(option.id))
-    schema = ids.length > 0 ? `z.enum([${ids.join(', ')}])` : 'z.string()'
+    schema =
+      ids.length > 0
+        ? `z.enum([${ids.join(', ')}], { message: ${JSON.stringify(INVALID_OPTION_MESSAGE)} })`
+        : `z.string({ message: ${JSON.stringify(INVALID_STRING_MESSAGE)} })`
 
     if (isMultiValueField(field.type)) {
       return v.required
@@ -147,9 +161,13 @@ function buildSchemaFor(field: CanvasField, v: FieldValidationRules): string {
   switch (field.type) {
     case 'number':
     case 'calculated': {
-      schema = 'z.number()'
-      if (v.min !== undefined) schema += `.min(${v.min})`
-      if (v.max !== undefined) schema += `.max(${v.max})`
+      schema = `z.number({ message: ${JSON.stringify(INVALID_NUMBER_MESSAGE)} })`
+      if (v.min !== undefined) {
+        schema += `.min(${v.min}, { message: ${JSON.stringify(minNumberMessage(v.min))} })`
+      }
+      if (v.max !== undefined) {
+        schema += `.max(${v.max}, { message: ${JSON.stringify(maxNumberMessage(v.max))} })`
+      }
       // Digitos de la parte entera, como refine: con .max() no se puede decir.
       const digits: number | undefined = effectiveMaxLength(v.maxLength)
       if (digits !== undefined) {
@@ -170,24 +188,24 @@ function buildSchemaFor(field: CanvasField, v: FieldValidationRules): string {
       schema += `.refine((f) => f.size <= ${maxBytes}, { message: "Máximo ${config.maxSizeMB}MB" })`
       if (config.acceptedFormats.length > 0) {
         const acceptedJson = JSON.stringify(config.acceptedFormats)
-        schema += `.refine((f) => { const accepted = ${acceptedJson}; return accepted.some((a) => a.startsWith(".") ? f.name.toLowerCase().endsWith(a.toLowerCase()) : a.endsWith("/*") ? f.type.startsWith(a.slice(0, -1)) : f.type === a); }, { message: "Formato no permitido" })`
+        schema += `.refine((f) => { const accepted = ${acceptedJson}; return accepted.some((a) => a.startsWith(".") ? f.name.toLowerCase().endsWith(a.toLowerCase()) : a.endsWith("/*") ? f.type.startsWith(a.slice(0, -1)) : f.type === a); }, { message: ${JSON.stringify(INVALID_FILE_MESSAGE)} })`
       }
       break
     }
     default: {
-      schema = 'z.string()'
-      if (v.minLength !== undefined) schema += `.min(${v.minLength})`
-      // effectiveMaxLength, el mismo que aplica el input: si no, discreparian.
+      schema = `z.string({ message: ${JSON.stringify(INVALID_STRING_MESSAGE)} })`
+      if (v.minLength !== undefined) {
+        schema += `.min(${v.minLength}, { message: ${JSON.stringify(minLengthMessage(v.minLength))} })`
+      }
       const chars: number | undefined = effectiveMaxLength(v.maxLength)
-      if (chars !== undefined) schema += `.max(${chars})`
-      // Un telefono o un correo sin patron propio igual sale con el de su tipo: ver lib/fieldContact.
+      if (chars !== undefined) {
+        schema += `.max(${chars}, { message: ${JSON.stringify(maxLengthMessage(chars))} })`
+      }
       const format: PatternRule | undefined = effectivePattern(field, v)
       if (format) {
         const source: string = JSON.stringify(format.pattern)
-        const message: string = format.message
-          ? `, { message: ${JSON.stringify(format.message)} }`
-          : ''
-        schema += `.regex(new RegExp(${source})${message})`
+        const patternMsg: string = format.message || DEFAULT_PATTERN_MESSAGE
+        schema += `.regex(new RegExp(${source}), { message: ${JSON.stringify(patternMsg)} })`
       }
     }
   }

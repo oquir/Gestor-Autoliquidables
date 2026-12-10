@@ -23,3 +23,24 @@ export const RANGE_ORDER_MESSAGE: string = 'La fecha final no puede ser anterior
 export const REQUIRED_MESSAGE: string = 'Este campo es obligatorio'
 
 export const REQUIRED_CHOICE_MESSAGE: string = 'Elige al menos una opción'
+
+export const INVALID_OPTION_MESSAGE: string = 'Opción inválida'
+export const INVALID_NUMBER_MESSAGE: string = 'Debe ser un número válido'
+export const INVALID_STRING_MESSAGE: string = 'Texto inválido'
+export const INVALID_FILE_MESSAGE: string = 'Archivo inválido'
+export const DEFAULT_PATTERN_MESSAGE: string = 'Formato inválido'
+
+export const minLengthMessage = (min: number): string =>
+  `Mínimo ${min} ${min === 1 ? 'carácter' : 'caracteres'}`
+
+export const maxLengthMessage = (max: number): string =>
+  `Máximo ${max} ${max === 1 ? 'carácter' : 'caracteres'}`
+
+export const minNumberMessage = (min: number): string => `El valor mínimo es ${min}`
+export const maxNumberMessage = (max: number): string => `El valor máximo es ${max}`
+
+export const minItemsMessage = (min: number): string =>
+  `Mínimo ${min} ${min === 1 ? 'elemento' : 'elementos'}`
+
+export const maxItemsMessage = (max: number): string =>
+  `Máximo ${max} ${max === 1 ? 'elemento' : 'elementos'}`
