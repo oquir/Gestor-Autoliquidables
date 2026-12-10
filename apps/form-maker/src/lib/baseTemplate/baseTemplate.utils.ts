@@ -208,6 +208,7 @@ export function buildRow(specs: FieldSpec[], groupId?: string): CanvasRow {
       styles: {},
       logic: { script: spec.script, rules: pendingRules(spec.rules) },
       alwaysDisabled: spec.alwaysDisabled,
+      forceDisabled: spec.forceDisabled,
       apiBinding: bindingFor(spec),
       visibleWhen: pendingCondition(spec.visibleWhen),
       enableWhen: pendingCondition(spec.enableWhen),

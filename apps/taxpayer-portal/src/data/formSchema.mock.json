@@ -301,6 +301,7 @@
                   ]
                 },
                 "alwaysDisabled": true,
+                "forceDisabled": true,
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "contribuyente.digitoVerificacion"

@@ -32,6 +32,8 @@ export interface FieldSpec {
   validationOverrides?: TemplateValidationOverride[]
   script?: string
   alwaysDisabled?: boolean
+  // Solo tiene efecto junto a alwaysDisabled: apaga el control entero en vez de dejarlo en lectura.
+  forceDisabled?: boolean
   visibleWhen?: TemplateCondition
   enableWhen?: TemplateCondition
   rules?: TemplateRule[]

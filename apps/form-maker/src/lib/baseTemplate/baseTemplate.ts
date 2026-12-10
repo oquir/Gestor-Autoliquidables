@@ -261,6 +261,7 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
               path: 'contribuyente.digitoVerificacion',
               required: true,
               alwaysDisabled: true,
+              forceDisabled: true,
               // La base en 0 evita que un DV calculado quede pegado al cambiar de tipo de documento.
               script: 'return 0;',
               rules: [
