@@ -3,6 +3,7 @@ import { CANVAS_TOOLS } from '../../constants/canvasTool'
 import { ZOOM_DEFAULT } from '../../constants/canvasZoom'
 import { STEP_NAVIGATION_OFFSETS } from '../../constants/stepNavigation'
 import { zoomIn, zoomOut } from '../../lib/canvasZoom/canvasZoom'
+import { logShortcutError, warnIfStaleStore } from '../../lib/devStaleStore/devStaleStore'
 import { saveDraftOrWarn } from '../../lib/draftSave/draftSave'
 import { adjacentStep, orderedSteps } from '../../lib/stepNavigation/stepNavigation'
 import { getActiveRows, getAllFields, useFormStore } from '../../store/formStore'
@@ -25,7 +26,19 @@ export function useKeyboardShortcuts() {
       toolBeforeSpace = null
     }
 
+    // Un atajo con Ctrl que no responde no deja rastro: en desarrollo se avisa del store viejo tras
+    // una recarga en caliente, y cualquier error sale a la consola pidiendo recargar.
     function handleKeyDown(event: KeyboardEvent): void {
+      if (event.ctrlKey || event.metaKey) warnIfStaleStore('formStore', useFormStore)
+
+      try {
+        runShortcut(event)
+      } catch (error: unknown) {
+        logShortcutError(error)
+      }
+    }
+
+    function runShortcut(event: KeyboardEvent): void {
       const isMod = event.ctrlKey || event.metaKey
       const state: FormState = useFormStore.getState()
 

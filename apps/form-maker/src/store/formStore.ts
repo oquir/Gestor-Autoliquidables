@@ -7,6 +7,7 @@ import { HISTORY_BURST_MS, HISTORY_LIMIT } from '../constants/history'
 import { sameIdSet, toggleId, withoutIds } from '../lib/canvasSelection/canvasSelection'
 import { clampZoom, minCanvasZoom } from '../lib/canvasZoom/canvasZoom'
 import { layoutModeFor } from '../lib/layoutMode/layoutMode'
+import { registerDevStore } from '../lib/devStaleStore/devStaleStore'
 import { slugifyFieldName, uniqueFieldName } from '../lib/fieldName/fieldName'
 import { allowsManualOptions, isOptionBasedField } from '../lib/fieldOptions/fieldOptions'
 import { createFieldRule, moveRule } from '../lib/fieldRule/fieldRule'
@@ -1079,6 +1080,8 @@ const HISTORY_OPTIONS: ZundoOptions<FormState, HistorySnapshot> = {
 export const useFormStore: UseBoundStore<
   Mutate<StoreApi<FormState>, [['temporal', StoreApi<TemporalState<HistorySnapshot>>]]>
 > = create<FormState>()(temporal(createFormState, HISTORY_OPTIONS))
+
+registerDevStore('formStore', useFormStore)
 
 // Deshacer y rehacer escriben con el set crudo de zundo: no son pasos nuevos. Despues se reconcilia
 // la vista; esa escritura solo toca la vista y el historial la descarta.

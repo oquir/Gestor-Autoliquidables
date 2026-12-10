@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { CANVAS_TOOLS } from '../../constants/canvasTool'
+import { logShortcutError, warnIfStaleStore } from '../../lib/devStaleStore'
 import { stepPdfZoom } from '../../lib/pdfDesign'
 import { savePdfDesign } from '../../lib/pdfDesignBank'
 import { buildPdfHtml, printPdfHtml } from '../../lib/pdfFile'
@@ -24,7 +25,18 @@ export function usePdfDesignerShortcuts(): void {
       toolBeforeSpace = null
     }
 
+    // Como en useKeyboardShortcuts: aviso del store viejo y de cualquier error, pidiendo recargar.
     function handleKeyDown(event: KeyboardEvent): void {
+      if (event.ctrlKey || event.metaKey) warnIfStaleStore('pdfDesignStore', usePdfDesignStore)
+
+      try {
+        runShortcut(event)
+      } catch (error: unknown) {
+        logShortcutError(error)
+      }
+    }
+
+    function runShortcut(event: KeyboardEvent): void {
       const state: PdfDesignState = usePdfDesignStore.getState()
       const isMod: boolean = event.ctrlKey || event.metaKey
 

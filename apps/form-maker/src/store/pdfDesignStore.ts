@@ -4,6 +4,7 @@ import { HISTORY_BURST_MS, HISTORY_LIMIT } from '../constants'
 import { createBurstGate } from '../lib/history'
 import { pdfComponentHtml } from '../lib/pdfComponents'
 import { layoutModeFor } from '../lib/layoutMode/layoutMode'
+import { registerDevStore } from '../lib/devStaleStore'
 import { clampPdfZoom, createBlankDesign, minPdfZoom, normalizeMargins } from '../lib/pdfDesign'
 import { loadPdfDesign } from '../lib/pdfDesignBank'
 import { factoryPdfDesign } from '../lib/pdfTemplates'
@@ -405,6 +406,8 @@ const PDF_HISTORY_OPTIONS: ZundoOptions<PdfDesignState, PdfHistorySnapshot> = {
 export const usePdfDesignStore: UseBoundStore<
   Mutate<StoreApi<PdfDesignState>, [['temporal', StoreApi<TemporalState<PdfHistorySnapshot>>]]>
 > = create<PdfDesignState>()(temporal(createPdfDesignState, PDF_HISTORY_OPTIONS))
+
+registerDevStore('pdfDesignStore', usePdfDesignStore)
 
 // Deshacer y rehacer escriben con el set crudo de zundo y no se registran; despues se repara la
 // vista (seleccion u hoja que ya no existen).
