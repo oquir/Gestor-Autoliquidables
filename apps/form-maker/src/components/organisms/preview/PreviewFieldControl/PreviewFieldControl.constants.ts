@@ -1,5 +1,7 @@
+// En oscuro bg-field y surface-raised son el mismo gris: el bloqueado se aclara (inset y borde mas
+// fuerte) para no confundirse con uno editable.
 export const CONTROL_BASE_CLASSES: string =
-  'w-full rounded-md border bg-field px-2.5 py-1.5 text-sm text-fg outline-none transition-colors pointer-coarse:text-base disabled:cursor-not-allowed disabled:bg-surface-raised disabled:text-fg-muted [[readonly]]:bg-surface-raised'
+  'w-full rounded-md border bg-field px-2.5 py-1.5 text-sm text-fg outline-none transition-colors pointer-coarse:text-base disabled:cursor-not-allowed disabled:bg-surface-raised disabled:text-fg-muted [[readonly]]:bg-surface-raised dark:disabled:border-border-strong dark:disabled:bg-surface-inset dark:[[readonly]]:border-border-strong dark:[[readonly]]:bg-surface-inset'
 
 export const CONTROL_IDLE_CLASSES: string = 'border-border focus:border-brand-border'
 

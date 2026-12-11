@@ -1,5 +1,5 @@
 export const TRIGGER_BASE_CLASSES: string =
-  'flex w-full items-center justify-between gap-2 rounded-md border bg-field px-2.5 py-1.5 text-left text-sm outline-none transition-colors hover:cursor-pointer disabled:cursor-not-allowed disabled:bg-surface-raised disabled:text-fg-muted'
+  'flex w-full items-center justify-between gap-2 rounded-md border bg-field px-2.5 py-1.5 text-left text-sm outline-none transition-colors hover:cursor-pointer disabled:cursor-not-allowed disabled:bg-surface-raised disabled:text-fg-muted dark:disabled:border-border-strong dark:disabled:bg-surface-inset'
 
 export const TRIGGER_IDLE_CLASSES: string = 'border-border hover:border-brand-border'
 
