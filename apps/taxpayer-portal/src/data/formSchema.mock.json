@@ -2476,6 +2476,10 @@
                   "zodSchema": "z.string({ message: \"Texto inválido\" }).optional()"
                 },
                 "logic": {},
+                "enableWhen": {
+                  "field": "tipo_representante",
+                  "operator": "isNotEmpty"
+                },
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "responsableLegal.idTipoDocumento"
@@ -2507,6 +2511,10 @@
                   ]
                 },
                 "logic": {},
+                "enableWhen": {
+                  "field": "tipo_representante",
+                  "operator": "isNotEmpty"
+                },
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "responsableLegal.numeroDocumento"
@@ -2531,6 +2539,10 @@
                   "zodSchema": "z.string({ message: \"Texto inválido\" }).optional()"
                 },
                 "logic": {},
+                "enableWhen": {
+                  "field": "tipo_representante",
+                  "operator": "isNotEmpty"
+                },
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "responsableLegal.primerNombre"
@@ -2549,6 +2561,10 @@
                   "zodSchema": "z.string({ message: \"Texto inválido\" }).optional()"
                 },
                 "logic": {},
+                "enableWhen": {
+                  "field": "tipo_representante",
+                  "operator": "isNotEmpty"
+                },
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "responsableLegal.segundoNombre"
@@ -2567,6 +2583,10 @@
                   "zodSchema": "z.string({ message: \"Texto inválido\" }).optional()"
                 },
                 "logic": {},
+                "enableWhen": {
+                  "field": "tipo_representante",
+                  "operator": "isNotEmpty"
+                },
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "responsableLegal.primerApellido"
@@ -2585,6 +2605,10 @@
                   "zodSchema": "z.string({ message: \"Texto inválido\" }).optional()"
                 },
                 "logic": {},
+                "enableWhen": {
+                  "field": "tipo_representante",
+                  "operator": "isNotEmpty"
+                },
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "responsableLegal.segundoApellido"
@@ -2609,6 +2633,10 @@
                   "zodSchema": "z.string({ message: \"Texto inválido\" }).regex(new RegExp(\"^(?!([0-9])\\\\1+$)3[0-9]{9}$\"), { message: \"Ingrese un celular válido: 10 dígitos que empiezan por 3\" }).optional()"
                 },
                 "logic": {},
+                "enableWhen": {
+                  "field": "tipo_representante",
+                  "operator": "isNotEmpty"
+                },
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "responsableLegal.celular"
@@ -2627,6 +2655,10 @@
                   "zodSchema": "z.string({ message: \"Texto inválido\" }).regex(new RegExp(\"^[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\\\.[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?\\\\.)+[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?$\"), { message: \"Ingrese un correo válido\" }).optional()"
                 },
                 "logic": {},
+                "enableWhen": {
+                  "field": "tipo_representante",
+                  "operator": "isNotEmpty"
+                },
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "responsableLegal.correoElectronico"
@@ -2645,6 +2677,10 @@
                   "zodSchema": "z.string({ message: \"Texto inválido\" }).optional()"
                 },
                 "logic": {},
+                "enableWhen": {
+                  "field": "tipo_representante",
+                  "operator": "isNotEmpty"
+                },
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "responsableLegal.nroTarjetaProfesional"

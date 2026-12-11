@@ -59,6 +59,12 @@ const SOLO_PERSONA_JURIDICA: TemplateCondition = {
   value: TIPO_DOCUMENTO_NIT,
 }
 
+// Los datos del responsable legal se llenan despues de elegir el tipo de representante.
+const CON_TIPO_REPRESENTANTE: TemplateCondition = {
+  field: 'tipo_representante',
+  operator: 'isNotEmpty',
+}
+
 // El maximo baja de 10 a 9 digitos con NIT. Cada bloque observa su propio tipo de documento.
 function nitOverride(tipoDocumentoField: string): TemplateValidationOverride {
   return {
@@ -1171,6 +1177,7 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
               placeholder: 'Seleccione el tipo de documento',
               colSpan: 8,
               path: 'responsableLegal.idTipoDocumento',
+              enableWhen: CON_TIPO_REPRESENTANTE,
               dataSource: { catalog: CATALOG_TIPOS_DOCUMENTO },
             },
             {
@@ -1180,6 +1187,7 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
               placeholder: DOCUMENTO_PLACEHOLDER,
               colSpan: 8,
               path: 'responsableLegal.numeroDocumento',
+              enableWhen: CON_TIPO_REPRESENTANTE,
               pattern: DOCUMENTO_PATTERN,
               message: DOCUMENTO_MESSAGE,
               validationOverrides: [nitOverride('tipo_documento_responsable')],
@@ -1193,6 +1201,7 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
               placeholder: 'Ej: Juan',
               colSpan: 4,
               path: 'responsableLegal.primerNombre',
+              enableWhen: CON_TIPO_REPRESENTANTE,
             },
             {
               name: 'segundo_nombre_responsable',
@@ -1201,6 +1210,7 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
               placeholder: 'Opcional',
               colSpan: 4,
               path: 'responsableLegal.segundoNombre',
+              enableWhen: CON_TIPO_REPRESENTANTE,
             },
             {
               name: 'primer_apellido_responsable',
@@ -1209,6 +1219,7 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
               placeholder: 'Ej: Pérez',
               colSpan: 4,
               path: 'responsableLegal.primerApellido',
+              enableWhen: CON_TIPO_REPRESENTANTE,
             },
             {
               name: 'segundo_apellido_responsable',
@@ -1217,6 +1228,7 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
               placeholder: 'Opcional',
               colSpan: 4,
               path: 'responsableLegal.segundoApellido',
+              enableWhen: CON_TIPO_REPRESENTANTE,
             },
           ]),
           buildRow([
@@ -1227,6 +1239,7 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
               placeholder: 'Ej: 3001234567',
               colSpan: 6,
               path: 'responsableLegal.celular',
+              enableWhen: CON_TIPO_REPRESENTANTE,
             },
             {
               name: 'correo_responsable',
@@ -1235,6 +1248,7 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
               placeholder: 'Ej: nombre@correo.com',
               colSpan: 5,
               path: 'responsableLegal.correoElectronico',
+              enableWhen: CON_TIPO_REPRESENTANTE,
             },
             {
               name: 'numero_tarjeta_profesional',
@@ -1243,6 +1257,7 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
               placeholder: 'Ej: 123456-T',
               colSpan: 5,
               path: 'responsableLegal.nroTarjetaProfesional',
+              enableWhen: CON_TIPO_REPRESENTANTE,
             },
           ]),
         ],
