@@ -2,6 +2,11 @@ import type { CanvasField } from '../../types/field'
 import type { JsonNode } from '../../types/jsonTree'
 import type { MappingNode, OrphanBinding } from '../../types/payloadMapping'
 import type { SchemaNode, SchemaNodeType } from '../../types/payloadSchema'
+import {
+  attachmentOwners,
+  isAttachmentCapable,
+  isValidAttachmentId,
+} from '../fieldAttachment/fieldAttachment'
 import { conceptKindOf, conceptOwners, isValidConceptId } from '../fieldConcept/fieldConcept'
 import { resolveLeafType } from '../payloadSchema/payloadSchema'
 import { buildNode, buildPathIndex } from './payloadMapping.utils'
@@ -65,6 +70,30 @@ export function summarizeConcepts(fields: CanvasField[]): JsonNode {
     if ((owners.get(id) ?? []).length > 1) return `⚠ ${name} · idConcepto ${id} repetido`
 
     return `← ${name} · idConcepto ${id} · ${conceptKindOf(field.type)}`
+  })
+}
+
+// Los adjuntos del RIT, como los conceptos: una linea por campo, con aviso si falta o se repite el
+// tipo de documento.
+export function summarizeAttachments(fields: CanvasField[]): JsonNode {
+  const attachments: CanvasField[] = fields.filter(
+    (field) => field.apiBinding?.kind === 'attachment' && isAttachmentCapable(field.type),
+  )
+  if (attachments.length === 0) return '— ninguno —'
+
+  const owners: Map<number, CanvasField[]> = attachmentOwners(fields)
+
+  return attachments.map((field) => {
+    const name: string = field.label.trim() || field.name
+    const id: number | undefined =
+      field.apiBinding?.kind === 'attachment' ? field.apiBinding.idTipoDocumentoAdjunto : undefined
+
+    if (!isValidAttachmentId(id)) return `⚠ ${name} · sin idTipoDocumentoAdjunto`
+    if ((owners.get(id) ?? []).length > 1) {
+      return `⚠ ${name} · idTipoDocumentoAdjunto ${id} repetido`
+    }
+
+    return `← ${name} · idTipoDocumentoAdjunto ${id}`
   })
 }
 

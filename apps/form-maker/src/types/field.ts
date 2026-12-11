@@ -106,9 +106,13 @@ export interface FieldRule {
 }
 
 // concept: lo que el contrato fijo no contempla; sin idConcepto la revision de exportacion bloquea.
-// Ver lib/fieldConcept.
+// Ver lib/fieldConcept. attachment: un campo archivo de un formulario del RIT, en la lista
+// archivosAdjuntos con su tipo de documento. Ver lib/fieldAttachment.
 export type ApiBinding =
-  { kind: 'mapped'; path: string } | { kind: 'excluded' } | { kind: 'concept'; idConcepto?: number }
+  | { kind: 'mapped'; path: string }
+  | { kind: 'excluded' }
+  | { kind: 'concept'; idConcepto?: number }
+  | { kind: 'attachment'; idTipoDocumentoAdjunto?: number }
 
 // Vive en el campo que origina la seleccion, no en los que se llenan: un solo dueno, como labelFor.
 export interface CatalogFill {

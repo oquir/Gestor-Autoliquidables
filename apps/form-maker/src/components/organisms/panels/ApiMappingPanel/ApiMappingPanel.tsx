@@ -10,6 +10,7 @@ import { PayloadDestinationSwitch } from '../../../molecules/PayloadDestinationS
 import { FieldOptionsModal } from '../../FieldOptionsModal/FieldOptionsModal'
 import { FieldDataSourceEditor } from '../FieldDataSourceEditor/FieldDataSourceEditor'
 import {
+  ATTACHMENT_HINT,
   DESTINATION_DESCRIPTION,
   ERROR_CLASSES,
   EXCLUDED_HINT,
@@ -17,11 +18,13 @@ import {
   NOTE_CLASSES,
   OPTIONS_DISCARD_HINT,
   PENDING_PATH_HINT,
+  RIT_DESTINATION_DESCRIPTION,
   WARNING_CLASSES,
 } from './ApiMappingPanel.constants'
 
 export function ApiMappingPanel({ field }: { field: CanvasField }) {
   const {
+    isRit,
     destination,
     disabledDestinations,
     path,
@@ -35,6 +38,8 @@ export function ApiMappingPanel({ field }: { field: CanvasField }) {
     conceptId,
     conceptKind,
     conceptClash,
+    attachmentId,
+    attachmentClash,
     dataSourceCandidates,
     isAskingOptions,
     handleDestinationChange,
@@ -42,6 +47,7 @@ export function ApiMappingPanel({ field }: { field: CanvasField }) {
     handleOptionsCancel,
     handlePathChange,
     handleConceptIdChange,
+    handleAttachmentIdChange,
   } = useApiMappingPanel({ field })
 
   if (isPresentationalField(field.type)) {
@@ -54,9 +60,13 @@ export function ApiMappingPanel({ field }: { field: CanvasField }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <PanelSection title="Envío a la API" description={DESTINATION_DESCRIPTION}>
+      <PanelSection
+        title="Envío a la API"
+        description={isRit ? RIT_DESTINATION_DESCRIPTION : DESTINATION_DESCRIPTION}
+      >
         <PayloadDestinationSwitch
           destination={destination}
+          isRit={isRit}
           disabledReasons={disabledDestinations}
           onChange={handleDestinationChange}
         />
@@ -145,6 +155,36 @@ export function ApiMappingPanel({ field }: { field: CanvasField }) {
               <p className={ERROR_CLASSES}>
                 El campo “{conceptClash.label}” ya usa el idConcepto {conceptId}: dos conceptos con
                 el mismo id se pisarían en el backend.
+              </p>
+            )}
+          </>
+        )}
+
+        {destination === 'attachment' && (
+          <>
+            <LabeledInput
+              id="attachment-id"
+              label="idTipoDocumentoAdjunto"
+              type="number"
+              min={1}
+              step={1}
+              placeholder="Ej. 1"
+              value={attachmentId ?? ''}
+              onChange={(event) => handleAttachmentIdChange(event.target.value)}
+            />
+
+            <p className={HINT_CLASSES}>{ATTACHMENT_HINT}</p>
+
+            {attachmentId === undefined && (
+              <p className={ERROR_CLASSES}>
+                Falta el idTipoDocumentoAdjunto: sin él, el formulario no se puede exportar.
+              </p>
+            )}
+
+            {attachmentClash !== null && (
+              <p className={ERROR_CLASSES}>
+                El campo “{attachmentClash.label}” ya usa el idTipoDocumentoAdjunto {attachmentId}:
+                el backend no distinguiría los dos archivos.
               </p>
             )}
           </>

@@ -155,6 +155,14 @@ describe('collectRequires', () => {
     expect(words).toEqual(['type:number', 'type:text'])
   })
 
+  it('un adjunto del RIT pide binding:attachment', () => {
+    expect(
+      single(
+        makeField('file', 'rut', { apiBinding: { kind: 'attachment', idTipoDocumentoAdjunto: 1 } }),
+      ),
+    ).toEqual(['binding:attachment', 'type:file'])
+  })
+
   it('el ICA declara lo que el consumidor tiene que saber hacer', () => {
     const words: string[] = buildIcaExport().projectMeta.requires
 

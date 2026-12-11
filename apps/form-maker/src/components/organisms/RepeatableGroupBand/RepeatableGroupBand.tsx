@@ -1,8 +1,7 @@
 import { useDroppable } from '@dnd-kit/core'
 import { type CSSProperties, useState } from 'react'
 import { Layers, Plus } from 'reicon-react'
-import { PAYLOAD_SCHEMA } from '../../../constants'
-import { arrayPaths } from '../../../lib'
+import { arrayPaths, payloadSchemaFor } from '../../../lib'
 import { useFormStore } from '../../../store'
 import { CanvasRow } from '../CanvasRow'
 import { GroupChecksEditor } from '../panels/GroupChecksEditor'
@@ -32,7 +31,8 @@ export function RepeatableGroupBand({
   const addRowToGroup = useFormStore((state) => state.addRowToGroup)
   const removeGroup = useFormStore((state) => state.removeGroup)
   const isRowDragActive = useFormStore((state) => state.rowDrag !== null)
-  const paths: string[] = arrayPaths(PAYLOAD_SCHEMA)
+  const formType = useFormStore((state) => state.setupConfig.formType)
+  const paths: string[] = arrayPaths(payloadSchemaFor(formType))
   // La configuracion del grupo va plegada: se toca casi nunca.
   const [isConfigOpen, setIsConfigOpen] = useState<boolean>(false)
 

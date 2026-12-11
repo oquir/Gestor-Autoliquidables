@@ -1,5 +1,7 @@
 import type { ExportedField } from '../../types/exportForm'
+import type { AdjuntoPayload } from '../../types/fieldAttachment'
 import type { ConceptoPayload } from '../../types/fieldConcept'
+import { isAttachmentCapable, isValidAttachmentId } from '../fieldAttachment/fieldAttachment'
 import { isValidConceptId } from '../fieldConcept/fieldConcept'
 import { hasReservedPathKey } from '../payloadSchema/payloadSchema'
 
@@ -94,6 +96,16 @@ export function conceptEntry(field: ExportedField, value: unknown): ConceptoPayl
     case 'archivo':
       return value instanceof File ? { idConcepto, tipo: 'archivo', valorTexto: value.name } : null
   }
+}
+
+// Sin archivo cargado no viaja: el backend no quiere items vacios.
+export function attachmentEntry(field: ExportedField, value: unknown): AdjuntoPayload | null {
+  const binding = field.apiBinding
+  if (binding?.kind !== 'attachment' || !isAttachmentCapable(field.type)) return null
+  if (!isValidAttachmentId(binding.idTipoDocumentoAdjunto)) return null
+  if (!(value instanceof File)) return null
+
+  return { idTipoDocumentoAdjunto: binding.idTipoDocumentoAdjunto, archivo: value.name }
 }
 
 // Opciones a mano: viaja el texto (su uuid no lo conoce el backend). Las de catalogo van con su id.

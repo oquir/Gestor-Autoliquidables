@@ -11,11 +11,13 @@ import type { CanvasField, ExportedField, FormStep, RuntimeModel } from '../../s
 import type { PreviewState } from '../../src/types'
 import { createInitialState, resolveRuntime } from '../../src/lib/formRuntime/formRuntime'
 import {
+  attachmentFieldCount,
   buildPayload,
   conceptFieldCount,
   mappedFieldCount,
 } from '../../src/lib/runtimePayload/runtimePayload'
 import {
+  attachmentEntry,
   conceptEntry,
   parsePath,
   setDeepValue,
@@ -27,6 +29,17 @@ function mapped(type: string, name: string, path: string, extra: Partial<CanvasF
 
 function concept(type: string, name: string, idConcepto: number, extra: Partial<CanvasField> = {}) {
   return makeField(type, name, { apiBinding: { kind: 'concept', idConcepto }, ...extra })
+}
+
+function attachment(
+  name: string,
+  idTipoDocumentoAdjunto: number,
+  extra: Partial<CanvasField> = {},
+): CanvasField {
+  return makeField('file', name, {
+    apiBinding: { kind: 'attachment', idTipoDocumentoAdjunto },
+    ...extra,
+  })
 }
 
 function payloadOf(
@@ -203,6 +216,117 @@ describe('buildPayload', () => {
     // El rotulo no cuenta: un presentacional no viaja.
     expect(mappedFieldCount(model)).toBe(3)
     expect(conceptFieldCount(model)).toBe(1)
+  })
+})
+
+describe('buildPayload con adjuntos del RIT', () => {
+  const ritSteps: FormStep[] = [
+    makeStep('Datos', [
+      mapped('text', 'documento', 'numeroDocumento'),
+      makeField('select', 'tiene_contador', {
+        apiBinding: { kind: 'excluded' },
+        options: [{ id: 'si', label: 'Sí' }],
+      }),
+      attachment('rut', 1),
+      attachment('camara', 2),
+      attachment('tarjeta_contador', 5, {
+        visibleWhen: { fieldId: fieldId('tiene_contador'), operator: 'equals', value: 'si' },
+      }),
+    ]),
+  ]
+
+  function ritPayload(values: Record<string, unknown>): Record<string, unknown> {
+    const model: RuntimeModel = modelOf(ritSteps, { formType: 'rit_inscripcion' })
+    const initial: PreviewState = createInitialState(model)
+
+    return buildPayload(model, resolveRuntime(model, { values, groups: initial.groups }))
+  }
+
+  it('cada archivo cargado y visible va en archivosAdjuntos con su tipo, en orden', () => {
+    expect(
+      ritPayload({
+        documento: '1020',
+        camara: new File(['x'], 'camara.pdf'),
+        rut: new File(['x'], 'rut.pdf'),
+        tarjeta_contador: new File(['x'], 'tarjeta.pdf'),
+      }),
+    ).toEqual({
+      numeroDocumento: '1020',
+      archivosAdjuntos: [
+        { idTipoDocumentoAdjunto: 1, archivo: 'rut.pdf' },
+        { idTipoDocumentoAdjunto: 2, archivo: 'camara.pdf' },
+      ],
+    })
+  })
+
+  it('sin archivo no viaja, sin huecos; oculto tampoco', () => {
+    expect(
+      ritPayload({
+        camara: new File(['x'], 'camara.pdf'),
+        tiene_contador: 'si',
+        tarjeta_contador: new File(['x'], 'tarjeta.pdf'),
+      }),
+    ).toEqual({
+      archivosAdjuntos: [
+        { idTipoDocumentoAdjunto: 2, archivo: 'camara.pdf' },
+        { idTipoDocumentoAdjunto: 5, archivo: 'tarjeta.pdf' },
+      ],
+    })
+  })
+
+  it('con adjuntos declarados la lista sale aunque este vacia; sin adjuntos no aparece', () => {
+    expect(ritPayload({})).toEqual({ archivosAdjuntos: [] })
+    expect(payloadOf([makeStep('Datos', [mapped('text', 'a', 'x')])], { a: 'v' })).toEqual({
+      x: 'v',
+    })
+  })
+
+  it('un adjunto sin id valido no viaja, y no cuenta como concepto', () => {
+    const model: RuntimeModel = modelOf(
+      [makeStep('Datos', [makeField('file', 'suelto', { apiBinding: { kind: 'attachment' } })])],
+      { formType: 'rit_cancelacion' },
+    )
+    const initial: PreviewState = createInitialState(model)
+    const payload = buildPayload(
+      model,
+      resolveRuntime(model, {
+        values: { suelto: new File(['x'], 'a.pdf') },
+        groups: initial.groups,
+      }),
+    )
+
+    expect(payload).toEqual({ archivosAdjuntos: [] })
+    expect(attachmentFieldCount(model)).toBe(1)
+    expect(conceptFieldCount(model)).toBe(0)
+  })
+})
+
+describe('attachmentEntry', () => {
+  const exported = (extra: Partial<ExportedField> = {}): ExportedField =>
+    ({
+      type: 'file',
+      apiBinding: { kind: 'attachment', idTipoDocumentoAdjunto: 3 },
+      ...extra,
+    }) as ExportedField
+
+  it('un archivo viaja con su nombre y su tipo; un texto no', () => {
+    expect(attachmentEntry(exported(), new File(['x'], 'cedula.pdf'))).toEqual({
+      idTipoDocumentoAdjunto: 3,
+      archivo: 'cedula.pdf',
+    })
+    expect(attachmentEntry(exported(), 'cedula.pdf')).toBeNull()
+  })
+
+  it('un campo que no es archivo, o sin id valido, no viaja', () => {
+    const file: File = new File(['x'], 'a.pdf')
+
+    expect(attachmentEntry(exported({ type: 'text' }), file)).toBeNull()
+    expect(
+      attachmentEntry(
+        exported({ apiBinding: { kind: 'attachment', idTipoDocumentoAdjunto: 1.5 } }),
+        file,
+      ),
+    ).toBeNull()
   })
 })
 

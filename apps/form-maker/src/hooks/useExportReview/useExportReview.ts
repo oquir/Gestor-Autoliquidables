@@ -40,11 +40,12 @@ export function useExportReview(onPass: () => void): UseExportReviewResult {
 
   function request(): void {
     // getState: corre una vez por clic, y suscribirse redibujaria el panel con cada cambio.
-    const { formSteps, introModal, formScript } = useFormStore.getState()
+    const { formSteps, introModal, formScript, setupConfig } = useFormStore.getState()
     const found: FormProblem[] = diagnoseForm({
       formSteps,
       introSteps: introModal.steps,
       formScript,
+      formType: setupConfig.formType,
     })
 
     if (found.length === 0) {
@@ -70,6 +71,13 @@ export function useExportReview(onPass: () => void): UseExportReviewResult {
       selectField(null)
       setSidebarTab('logic')
       setSidebarOpen(true)
+      return
+    }
+
+    // Lo que falta en el formulario entero se ve en el resumen del payload.
+    if (target.kind === 'payload') {
+      selectField(null)
+      setCanvasViewMode('payload')
       return
     }
 

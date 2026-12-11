@@ -212,6 +212,20 @@ describe('lo que solo viaja si aplica', () => {
     ).toBeUndefined()
   })
 
+  it('un adjunto sale tal cual, y el tipo del RIT llega en projectMeta', () => {
+    const steps: FormStep[] = only(
+      makeField('file', 'rut', { apiBinding: { kind: 'attachment', idTipoDocumentoAdjunto: 4 } }),
+    )
+
+    expect(exportedField(steps, 'rut').apiBinding).toEqual({
+      kind: 'attachment',
+      idTipoDocumentoAdjunto: 4,
+    })
+    expect(exportSteps(steps, { formType: 'rit_actualizacion' }).projectMeta.formType).toBe(
+      'rit_actualizacion',
+    )
+  })
+
   it('redondeo, formato y signo solo en los numéricos', () => {
     const number: ExportedField = exportedField(
       only(

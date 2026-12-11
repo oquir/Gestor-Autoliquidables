@@ -1,13 +1,14 @@
-import { PAYLOAD_SCHEMA } from '../../constants/payloadSchema'
+import { RIT_RESPONSABLES_ARRAY_PATH } from '../../constants/payloadSchema'
 import type { CanvasField, FieldCondition } from '../../types/field'
 import type { FieldGraph } from '../../types/fieldGraph'
 import type { ScriptCompileResult } from '../../types/fieldScript'
 import type { DiagnoseFormInput, ProblemTarget } from '../../types/formDiagnostics'
 import type { CanvasRow } from '../../types/formStructure'
-import type { SchemaLeaf } from '../../types/payloadSchema'
+import type { SchemaLeaf, SchemaNode } from '../../types/payloadSchema'
 import type { CanvasTarget } from '../../types/placement'
 import type { SidebarTab } from '../../types/ui'
 import { unsupportedDeclarations } from '../cssStyles/cssStyles'
+import { isAttachmentCapable, isValidAttachmentId } from '../fieldAttachment/fieldAttachment'
 import { isValidConceptId } from '../fieldConcept/fieldConcept'
 import { buildFieldGraph, describeCycle, topologicalOrder } from '../fieldGraph/fieldGraph'
 import { isPresentationalField } from '../fieldKind/fieldKind'
@@ -22,10 +23,16 @@ import {
 import { enabledChecks } from '../groupCheck/groupCheck'
 import { hasReservedPathKey, resolveLeaf } from '../payloadSchema/payloadSchema'
 import {
+  ATTACHMENT_IN_DECLARATION_MESSAGE,
+  ATTACHMENT_IN_GROUP_MESSAGE,
+  ATTACHMENT_NOT_FILE_MESSAGE,
   CONCEPT_IN_GROUP_MESSAGE,
+  CONCEPT_IN_RIT_MESSAGE,
   CYCLE_MESSAGE,
+  DUPLICATE_ATTACHMENT_ID_MESSAGE,
   DUPLICATE_CONCEPT_ID_MESSAGE,
   HOST_MAPPING_MESSAGE,
+  INVALID_ATTACHMENT_ID_MESSAGE,
   INVALID_CONCEPT_ID_MESSAGE,
   INVALID_CONDITION_PATTERN_MESSAGE,
   INVALID_OVERRIDE_PATTERN_MESSAGE,
@@ -34,6 +41,10 @@ import {
   PRELUDE_READS_FIELDS_MESSAGE,
   PRELUDE_WHERE,
   RESERVED_MAPPING_MESSAGE,
+  RIT_FORM_WHERE,
+  RIT_NO_ATTACHMENTS_MESSAGE,
+  RIT_NO_RESPONSABLES_MESSAGE,
+  RIT_RESPONSABLES_OPTIONAL_MESSAGE,
   SCRIPT_SUBJECT,
   TYPES_WITHOUT_PATTERN,
   UNKNOWN_REFS_HINT,
@@ -308,12 +319,12 @@ export function conditionPatternProblems(located: LocatedField): ProblemDraft[] 
 }
 
 // Como useApiMappingPanel: una ruta inexistente es huerfana; una hoja del aplicativo no es de
-// nadie.
-export function mappingProblems(located: LocatedField): ProblemDraft[] {
+// nadie. El contrato es el del tipo de formulario.
+export function mappingProblems(located: LocatedField, schema: SchemaNode): ProblemDraft[] {
   const binding = located.field.apiBinding
   if (binding?.kind !== 'mapped') return []
 
-  const leaf: SchemaLeaf | null = resolveLeaf(PAYLOAD_SCHEMA, binding.path)
+  const leaf: SchemaLeaf | null = resolveLeaf(schema, binding.path)
   const where: string = fieldWhere(located.field)
   const target: ProblemTarget = fieldTarget(located, 'apiMapping')
 
@@ -370,6 +381,117 @@ export function conceptProblems(
       where,
       message: `${DUPLICATE_CONCEPT_ID_MESSAGE} ${binding.idConcepto} (${others.map(fieldWhere).join(', ')})`,
       target,
+    })
+  }
+
+  return problems
+}
+
+// El destino que el tipo de formulario no tiene: el RIT no recibe conceptos y una declaracion no
+// tiene adjuntos. El panel no los ofrece; solo llegan editando el JSON o cambiando de tipo.
+export function destinationProblems(located: LocatedField, isRit: boolean): ProblemDraft[] {
+  const kind = located.field.apiBinding?.kind
+  if (isPresentationalField(located.field.type)) return []
+
+  const where: string = fieldWhere(located.field)
+  const target: ProblemTarget = fieldTarget(located, 'apiMapping')
+
+  if (isRit && kind === 'concept') {
+    return [{ severity: 'error', where, message: CONCEPT_IN_RIT_MESSAGE, target }]
+  }
+
+  if (!isRit && kind === 'attachment') {
+    return [{ severity: 'error', where, message: ATTACHMENT_IN_DECLARATION_MESSAGE, target }]
+  }
+
+  return []
+}
+
+// Errores, como los del concepto: sin id no viaja, con id repetido el backend no distingue los
+// archivos, y dentro de un grupo o en un campo que no es archivo la lista lo ignora.
+export function attachmentProblems(
+  located: LocatedField,
+  owners: Map<number, CanvasField[]>,
+): ProblemDraft[] {
+  const binding = located.field.apiBinding
+  if (binding?.kind !== 'attachment' || isPresentationalField(located.field.type)) return []
+
+  const where: string = fieldWhere(located.field)
+  const target: ProblemTarget = fieldTarget(located, 'apiMapping')
+
+  if (!isAttachmentCapable(located.field.type)) {
+    return [{ severity: 'error', where, message: ATTACHMENT_NOT_FILE_MESSAGE, target }]
+  }
+
+  const problems: ProblemDraft[] = []
+
+  if (located.inGroup) {
+    problems.push({ severity: 'error', where, message: ATTACHMENT_IN_GROUP_MESSAGE, target })
+  }
+
+  if (!isValidAttachmentId(binding.idTipoDocumentoAdjunto)) {
+    problems.push({ severity: 'error', where, message: INVALID_ATTACHMENT_ID_MESSAGE, target })
+    return problems
+  }
+
+  const others: CanvasField[] = (owners.get(binding.idTipoDocumentoAdjunto) ?? []).filter(
+    (owner) => owner.id !== located.field.id,
+  )
+
+  if (others.length > 0) {
+    problems.push({
+      severity: 'error',
+      where,
+      message: `${DUPLICATE_ATTACHMENT_ID_MESSAGE} ${binding.idTipoDocumentoAdjunto} (${others.map(fieldWhere).join(', ')})`,
+      target,
+    })
+  }
+
+  return problems
+}
+
+// Avisos de un formulario del RIT: lo que el backend rechaza (sin adjuntos o sin responsable legal).
+// Son avisos y no errores: el autor puede estar armandolo a medias.
+export function ritFormProblems(items: LocatedItems): ProblemDraft[] {
+  const problems: ProblemDraft[] = []
+  const payloadTarget: ProblemTarget = { kind: 'payload' }
+
+  const hasAttachment: boolean = items.fields.some(
+    (located) =>
+      located.field.apiBinding?.kind === 'attachment' &&
+      isAttachmentCapable(located.field.type) &&
+      !located.inGroup,
+  )
+  if (!hasAttachment) {
+    problems.push({
+      severity: 'warning',
+      where: RIT_FORM_WHERE,
+      message: RIT_NO_ATTACHMENTS_MESSAGE,
+      target: payloadTarget,
+    })
+  }
+
+  const responsables: LocatedGroup[] = items.groups.filter(
+    (located) => located.group.arrayPath === RIT_RESPONSABLES_ARRAY_PATH,
+  )
+  if (responsables.length === 0) {
+    problems.push({
+      severity: 'warning',
+      where: RIT_FORM_WHERE,
+      message: RIT_NO_RESPONSABLES_MESSAGE,
+      target: payloadTarget,
+    })
+  }
+
+  for (const { group, canvas } of responsables) {
+    if (group.min >= 1) continue
+
+    const title: string = group.title.trim()
+    problems.push({
+      severity: 'warning',
+      where: title.length > 0 ? title : group.name,
+      message: RIT_RESPONSABLES_OPTIONAL_MESSAGE,
+      target: { kind: 'group', groupId: group.id, canvas },
     })
   }
 

@@ -10,8 +10,9 @@ export type MappingNode =
   | { kind: 'array'; key: string; item?: MappingNode }
   | { kind: 'leaf'; key: string; schemaType: SchemaNodeType; binding: LeafBindingStatus }
 
-// contract incluye al campo que aun no eligio hoja.
-export type PayloadDestination = 'contract' | 'concept' | 'excluded'
+// contract incluye al campo que aun no eligio hoja. concept solo en declaraciones, attachment solo en
+// el RIT.
+export type PayloadDestination = 'contract' | 'concept' | 'attachment' | 'excluded'
 
 export interface OrphanBinding {
   fieldId: string

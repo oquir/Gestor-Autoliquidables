@@ -25,11 +25,16 @@ import {
   FIELD_TYPES,
   MAX_ROW_COLUMNS,
   MIN_ROW_COLUMNS,
-  PAYLOAD_SCHEMA,
   SELECT_CLASSES,
 } from '../../../constants'
 import { useCanvasReveal } from '../../../hooks'
-import { arrayPaths, buildCanvasList, buildLinkedLabelIndex, hasTooltip } from '../../../lib'
+import {
+  arrayPaths,
+  buildCanvasList,
+  buildLinkedLabelIndex,
+  hasTooltip,
+  payloadSchemaFor,
+} from '../../../lib'
 import {
   findFieldById,
   getActiveGroups,
@@ -307,6 +312,7 @@ export function CanvasList() {
   const activeRows = useFormStore(getActiveRows)
   const activeGroups = useFormStore(getActiveGroups)
   const activeCanvas = useFormStore((state) => state.activeCanvas)
+  const formType = useFormStore((state) => state.setupConfig.formType)
   const formSteps = useFormStore((state) => state.formSteps)
   const introSteps = useFormStore((state) => state.introModal.steps)
   const selectedFieldIds = useFormStore((state) => state.selectedFieldIds)
@@ -357,7 +363,10 @@ export function CanvasList() {
   const editingGroup: RepeatableGroup | undefined = editingGroupId
     ? activeGroups.find((group) => group.id === editingGroupId)
     : undefined
-  const groupArrayPaths: string[] = useMemo(() => arrayPaths(PAYLOAD_SCHEMA), [])
+  const groupArrayPaths: string[] = useMemo(
+    () => arrayPaths(payloadSchemaFor(formType)),
+    [formType],
+  )
 
   function handleFieldClick(fieldId: string): void {
     if (canvasTool === 'select') {

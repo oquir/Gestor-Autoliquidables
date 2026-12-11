@@ -2,13 +2,19 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { INDUSTRIA_COMERCIO_INTRO_STEPS } from '../../src/constants/baseTemplate'
 import { buildInitialFormSteps, buildInitialIntroSteps } from '../../src/store/formStore.utils'
 import { fieldId, makeField, makeGroup, makeRow, makeStep } from '../helpers/canvasFixtures'
-import type { CanvasField, FormProblem, FormStep, IntroModalStep } from '../../src/types'
+import type { CanvasField, FormProblem, FormStep, FormType, IntroModalStep } from '../../src/types'
 import { diagnoseForm } from '../../src/lib/formDiagnostics/formDiagnostics'
 import {
+  ATTACHMENT_IN_DECLARATION_MESSAGE,
+  ATTACHMENT_IN_GROUP_MESSAGE,
+  ATTACHMENT_NOT_FILE_MESSAGE,
   CONCEPT_IN_GROUP_MESSAGE,
+  CONCEPT_IN_RIT_MESSAGE,
   CYCLE_MESSAGE,
+  DUPLICATE_ATTACHMENT_ID_MESSAGE,
   DUPLICATE_CONCEPT_ID_MESSAGE,
   HOST_MAPPING_MESSAGE,
+  INVALID_ATTACHMENT_ID_MESSAGE,
   INVALID_CONCEPT_ID_MESSAGE,
   INVALID_CONDITION_PATTERN_MESSAGE,
   INVALID_OVERRIDE_PATTERN_MESSAGE,
@@ -16,6 +22,9 @@ import {
   ORPHAN_MAPPING_MESSAGE,
   PRELUDE_READS_FIELDS_MESSAGE,
   RESERVED_MAPPING_MESSAGE,
+  RIT_NO_ATTACHMENTS_MESSAGE,
+  RIT_NO_RESPONSABLES_MESSAGE,
+  RIT_RESPONSABLES_OPTIONAL_MESSAGE,
   UNSUPPORTED_CSS_MESSAGE,
 } from '../../src/lib/formDiagnostics/formDiagnostics.constants'
 
@@ -29,6 +38,34 @@ function diagnose(
     formScript: options.formScript ?? '',
   })
 }
+
+// Un formulario del RIT: el contrato y los destinos cambian con el tipo.
+function diagnoseRit(
+  fields: (CanvasField | ReturnType<typeof makeRow>)[],
+  groups?: FormStep['groups'],
+  formType: FormType = 'rit_inscripcion',
+): FormProblem[] {
+  return diagnoseForm({
+    formSteps: [makeStep('Paso', fields, groups)],
+    introSteps: [],
+    formScript: '',
+    formType,
+  })
+}
+
+// Lo minimo que el backend del RIT acepta: un adjunto y un grupo de responsables con minimo 1.
+const RIT_ATTACHMENT: CanvasField = makeField('file', 'rut', {
+  apiBinding: { kind: 'attachment', idTipoDocumentoAdjunto: 1 },
+})
+const RIT_RESPONSABLE_ROW = makeRow(
+  [
+    makeField('text', 'documento_rl', {
+      apiBinding: { kind: 'mapped', path: 'responsablesLegales[].numeroDocumento' },
+    }),
+  ],
+  'grupo-responsables',
+)
+const RIT_RESPONSABLES_GROUP = makeGroup('responsables', { arrayPath: 'responsablesLegales' })
 
 function messages(problems: FormProblem[]): string[] {
   return problems.map((problem) => problem.message)
@@ -197,6 +234,119 @@ describe('diagnoseForm', () => {
     expect(texts).toContain(INVALID_CONCEPT_ID_MESSAGE)
     expect(texts.filter((text) => text.startsWith(DUPLICATE_CONCEPT_ID_MESSAGE))).toHaveLength(2)
     expect(texts).toContain(CONCEPT_IN_GROUP_MESSAGE)
+  })
+
+  it('un RIT con adjunto y responsables, mapeado a su contrato, sale limpio', () => {
+    const problems: FormProblem[] = diagnoseRit(
+      [
+        makeField('text', 'documento', {
+          apiBinding: { kind: 'mapped', path: 'numeroDocumento' },
+        }),
+        RIT_ATTACHMENT,
+        RIT_RESPONSABLE_ROW,
+      ],
+      [RIT_RESPONSABLES_GROUP],
+    )
+
+    expect(problems).toEqual([])
+  })
+
+  it('el contrato depende del tipo: una ruta del ICA es huérfana en el RIT, y al revés', () => {
+    const icaPath: CanvasField = makeField('text', 'doc', {
+      apiBinding: { kind: 'mapped', path: 'contribuyente.numeroDocumento' },
+    })
+    const ritPath: CanvasField = makeField('text', 'doc', {
+      apiBinding: { kind: 'mapped', path: 'numeroDocumento' },
+    })
+
+    expect(
+      messages(
+        diagnoseRit([icaPath, RIT_ATTACHMENT, RIT_RESPONSABLE_ROW], [RIT_RESPONSABLES_GROUP]),
+      ),
+    ).toEqual([`${ORPHAN_MAPPING_MESSAGE} contribuyente.numeroDocumento`])
+    expect(messages(diagnose([ritPath]))).toEqual([`${ORPHAN_MAPPING_MESSAGE} numeroDocumento`])
+  })
+
+  it('idTipoSolicitud lo pone el aplicativo receptor', () => {
+    const problems: FormProblem[] = diagnoseRit(
+      [
+        makeField('number', 'tipo', { apiBinding: { kind: 'mapped', path: 'idTipoSolicitud' } }),
+        RIT_ATTACHMENT,
+        RIT_RESPONSABLE_ROW,
+      ],
+      [RIT_RESPONSABLES_GROUP],
+    )
+
+    expect(messages(problems)).toEqual([`${HOST_MAPPING_MESSAGE} idTipoSolicitud`])
+  })
+
+  it('adjuntos sin id, con id repetido, dentro de un grupo o en un campo que no es archivo', () => {
+    const problems: FormProblem[] = diagnoseRit(
+      [
+        makeField('file', 'sin_id', { apiBinding: { kind: 'attachment' } }),
+        makeField('file', 'uno', { apiBinding: { kind: 'attachment', idTipoDocumentoAdjunto: 2 } }),
+        makeField('file', 'otro', {
+          apiBinding: { kind: 'attachment', idTipoDocumentoAdjunto: 2 },
+        }),
+        makeField('text', 'texto', {
+          apiBinding: { kind: 'attachment', idTipoDocumentoAdjunto: 3 },
+        }),
+        makeRow(
+          [
+            makeField('file', 'en_grupo', {
+              apiBinding: { kind: 'attachment', idTipoDocumentoAdjunto: 4 },
+            }),
+          ],
+          'grupo-responsables',
+        ),
+      ],
+      [RIT_RESPONSABLES_GROUP],
+    )
+    const texts: string[] = messages(problems)
+
+    expect(texts).toContain(INVALID_ATTACHMENT_ID_MESSAGE)
+    expect(texts.filter((text) => text.startsWith(DUPLICATE_ATTACHMENT_ID_MESSAGE))).toHaveLength(2)
+    expect(texts).toContain(ATTACHMENT_NOT_FILE_MESSAGE)
+    expect(texts).toContain(ATTACHMENT_IN_GROUP_MESSAGE)
+    expect(problems.every((problem) => problem.severity === 'error')).toBe(true)
+  })
+
+  it('un concepto en un RIT y un adjunto en una declaración son errores', () => {
+    const concept: CanvasField = makeField('text', 'nota', {
+      apiBinding: { kind: 'concept', idConcepto: 5 },
+    })
+
+    expect(
+      messages(
+        diagnoseRit([concept, RIT_ATTACHMENT, RIT_RESPONSABLE_ROW], [RIT_RESPONSABLES_GROUP]),
+      ),
+    ).toEqual([CONCEPT_IN_RIT_MESSAGE])
+    expect(messages(diagnose([RIT_ATTACHMENT]))).toEqual([ATTACHMENT_IN_DECLARATION_MESSAGE])
+  })
+
+  it('un RIT sin adjuntos ni responsables avisa, sin bloquear, y lleva a la vista Payload', () => {
+    const problems: FormProblem[] = diagnoseRit([makeField('text', 'x')], [], 'rit_cancelacion')
+
+    expect(messages(problems)).toEqual([RIT_NO_ATTACHMENTS_MESSAGE, RIT_NO_RESPONSABLES_MESSAGE])
+    expect(problems.every((problem) => problem.severity === 'warning')).toBe(true)
+    expect(problems.map((problem) => problem.target)).toEqual([
+      { kind: 'payload' },
+      { kind: 'payload' },
+    ])
+  })
+
+  it('el grupo de responsables con mínimo 0 avisa en el grupo', () => {
+    const problems: FormProblem[] = diagnoseRit(
+      [RIT_ATTACHMENT, RIT_RESPONSABLE_ROW],
+      [makeGroup('responsables', { arrayPath: 'responsablesLegales', min: 0 })],
+    )
+
+    expect(messages(problems)).toEqual([RIT_RESPONSABLES_OPTIONAL_MESSAGE])
+    expect(problems[0].target).toMatchObject({ kind: 'group', groupId: 'grupo-responsables' })
+  })
+
+  it('una declaración no recibe los avisos del RIT', () => {
+    expect(diagnose([makeField('text', 'x')])).toEqual([])
   })
 
   it('un ciclo entre campos se reporta una vez, por nombre', () => {

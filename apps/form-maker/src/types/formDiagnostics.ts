@@ -1,5 +1,6 @@
 import type { FormStep, IntroModalStep } from './formStructure'
 import type { CanvasTarget } from './placement'
+import type { FormType } from './setup'
 import type { SidebarTab } from './ui'
 
 // error bloquea la exportacion; warning solo informa, porque puede ser a proposito.
@@ -11,6 +12,8 @@ export type ProblemTarget =
   | { kind: 'row'; rowId: string; canvas: CanvasTarget }
   | { kind: 'group'; groupId: string; canvas: CanvasTarget }
   | { kind: 'prelude' }
+  // Lo que es del formulario entero y no de un campo (un RIT sin adjuntos): abre la vista Payload.
+  | { kind: 'payload' }
 
 export interface FormProblem {
   id: string
@@ -25,4 +28,6 @@ export interface DiagnoseFormInput {
   formSteps: FormStep[]
   introSteps: IntroModalStep[]
   formScript: string
+  // Elige el contrato y los destinos validos. Sin tipo, el del ICA.
+  formType?: FormType | null
 }

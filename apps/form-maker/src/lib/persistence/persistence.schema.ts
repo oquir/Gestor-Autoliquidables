@@ -132,6 +132,7 @@ const apiBindingSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('mapped'), path: z.string() }),
   z.object({ kind: z.literal('excluded') }),
   z.object({ kind: z.literal('concept'), idConcepto: z.number().optional() }),
+  z.object({ kind: z.literal('attachment'), idTipoDocumentoAdjunto: z.number().optional() }),
 ])
 
 const fieldDataSourceSchema = z.object({
@@ -224,7 +225,14 @@ const stepSchema = z.object({
 const setupConfigSchema = z.object({
   isComplete: z.boolean(),
   formType: z
-    .enum(['industria_comercio', 'retencion_industria_comercio', 'autorretencion'])
+    .enum([
+      'industria_comercio',
+      'retencion_industria_comercio',
+      'autorretencion',
+      'rit_inscripcion',
+      'rit_actualizacion',
+      'rit_cancelacion',
+    ])
     .nullable(),
   hasIntroModal: z.boolean(),
   introModalSteps: z.number(),

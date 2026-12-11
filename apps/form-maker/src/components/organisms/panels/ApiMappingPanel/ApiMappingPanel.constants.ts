@@ -12,6 +12,12 @@ export const ERROR_CLASSES: string =
 export const DESTINATION_DESCRIPTION: string =
   'A dónde va a parar el valor de este campo: a una propiedad del objeto que recibe la API, a la lista de conceptos (lo que el contrato no contempla) o a ninguna parte. Un campo excluido sigue sirviendo para cálculos y condiciones, pero no viaja.'
 
+export const RIT_DESTINATION_DESCRIPTION: string =
+  'A dónde va a parar el valor de este campo: a una propiedad de la solicitud del RIT, a la lista de documentos adjuntos (solo un campo Archivo) o a ninguna parte. Un campo excluido sigue sirviendo para cálculos y condiciones, pero no viaja.'
+
+export const ATTACHMENT_HINT: string =
+  'El tipo de documento en el backend (por ejemplo, 1 es el RUT). El archivo viaja en archivosAdjuntos solo si el contribuyente lo carga.'
+
 export const EXCLUDED_HINT: string =
   'Este campo no viaja a la API. Sigue sirviendo para cálculos y condiciones dentro del formulario.'
 

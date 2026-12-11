@@ -129,6 +129,52 @@ export const PAYLOAD_SCHEMA: SchemaNode = object('root', [
   responsableLegal,
 ])
 
+// SolicitudRitE del backend, el mismo para los tres tramites. archivosAdjuntos no esta: lo arma
+// buildPayload con los campos archivo marcados como adjunto, como la lista de conceptos.
+// idTipoSolicitud sale del formType (RIT_TIPO_SOLICITUD) y lo pone el aplicativo receptor.
+export const RIT_PAYLOAD_SCHEMA: SchemaNode = object('root', [
+  hostScalar('codigoMunicipio', 'string'),
+  hostScalar('idTipoSolicitud', 'number'),
+  scalar('idTipoDocumento', 'number'),
+  scalar('numeroDocumento', 'string'),
+  scalar('primerNombre', 'string'),
+  scalar('segundoNombre', 'string'),
+  scalar('primerApellido', 'string'),
+  scalar('segundoApellido', 'string'),
+  scalar('nombreCompleto', 'string'),
+  scalar('idCiudad', 'number'),
+  scalar('direccion', 'string'),
+  scalar('correo', 'string'),
+  scalar('telefono', 'string'),
+  scalar('idActividadEconomica', 'number'),
+  array(
+    'establecimientosComercio',
+    object('item', [
+      scalar('nombreEstablecimiento', 'string'),
+      scalar('matriculaMercantil', 'string'),
+      scalar('direccionEstablecimiento', 'string'),
+    ]),
+  ),
+  array(
+    'responsablesLegales',
+    object('item', [
+      scalar('idTipoRepresentante', 'number'),
+      scalar('idTipoDocumento', 'number'),
+      scalar('numeroDocumento', 'string'),
+      scalar('primerNombre', 'string'),
+      scalar('segundoNombre', 'string'),
+      scalar('primerApellido', 'string'),
+      scalar('segundoApellido', 'string'),
+      scalar('nombreCompleto', 'string'),
+      scalar('telefono', 'string'),
+      scalar('correo', 'string'),
+    ]),
+  ),
+])
+
+// El backend rechaza la solicitud sin al menos un item de este arreglo.
+export const RIT_RESPONSABLES_ARRAY_PATH: string = 'responsablesLegales'
+
 // Tramos que nunca son una ruta del contrato: escribir en "__proto__" contaminaria Object.prototype
 // en el consumidor, que corre JSON ajeno.
 export const RESERVED_PATH_KEYS: ReadonlySet<string> = new Set([

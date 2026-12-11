@@ -1,6 +1,16 @@
-import type { SchemaLeaf, SchemaNode, SchemaNodeType } from '../../types'
-import { RESERVED_PATH_KEYS } from '../../constants/payloadSchema'
+import type { FormType, SchemaLeaf, SchemaNode, SchemaNodeType } from '../../types'
+import {
+  PAYLOAD_SCHEMA,
+  RESERVED_PATH_KEYS,
+  RIT_PAYLOAD_SCHEMA,
+} from '../../constants/payloadSchema'
+import { isRitFormType } from '../formType/formType'
 import { collectLeaves } from './payloadSchema.utils'
+
+// El contrato que recibe la API segun el tipo de formulario. Sin tipo, el del ICA, como hasta ahora.
+export function payloadSchemaFor(formType: FormType | null): SchemaNode {
+  return isRitFormType(formType) ? RIT_PAYLOAD_SCHEMA : PAYLOAD_SCHEMA
+}
 
 export function flattenLeaves(schema: SchemaNode): SchemaLeaf[] {
   const leaves: SchemaLeaf[] = []

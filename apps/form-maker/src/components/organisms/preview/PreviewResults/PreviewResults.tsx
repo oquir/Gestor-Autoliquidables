@@ -1,5 +1,9 @@
 import { useMemo, useState } from 'react'
-import { conceptFieldCount, mappedFieldCount } from '../../../../lib/runtimePayload/runtimePayload'
+import {
+  attachmentFieldCount,
+  conceptFieldCount,
+  mappedFieldCount,
+} from '../../../../lib/runtimePayload/runtimePayload'
 import type { RuntimeIssue } from '../../../../types/formRuntime'
 import { JsonCode } from '../../../molecules/JsonCode/JsonCode'
 import { TabButtonGroup } from '../../../molecules/TabButtonGroup/TabButtonGroup'
@@ -11,6 +15,7 @@ export function PreviewResults({ preview }: PreviewResultsProps) {
   const errorEntries: [string, string][] = Object.entries(preview.errors)
   const issues: RuntimeIssue[] = preview.issues
   const conceptCount: number = conceptFieldCount(preview.model)
+  const attachmentCount: number = attachmentFieldCount(preview.model)
 
   const payloadJson: string = useMemo(
     () => JSON.stringify(preview.payload, null, 2),
@@ -29,6 +34,7 @@ export function PreviewResults({ preview }: PreviewResultsProps) {
         <span className="text-[11px] text-fg-subtle">
           {mappedFieldCount(preview.model)} mapeados
           {conceptCount > 0 && ` · ${conceptCount} conceptos`}
+          {attachmentCount > 0 && ` · ${attachmentCount} adjuntos`}
         </span>
       </div>
 

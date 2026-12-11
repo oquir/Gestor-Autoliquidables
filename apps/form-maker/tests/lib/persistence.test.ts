@@ -399,6 +399,38 @@ describe('parseDraft: inválidos', () => {
     expect(parseDraft(newer).status).toBe('invalid')
   })
 
+  it('un tramite del RIT con un adjunto abre igual', () => {
+    const load: DraftLoad = parseDraft(
+      draftAt(
+        DRAFT_SCHEMA_VERSION,
+        [
+          field({
+            name: 'rut',
+            type: 'file',
+            apiBinding: { kind: 'attachment', idTipoDocumentoAdjunto: 2 },
+          }),
+        ],
+        {
+          formScript: '',
+          setupConfig: {
+            isComplete: true,
+            formType: 'rit_cancelacion',
+            hasIntroModal: false,
+            introModalSteps: 0,
+          },
+        },
+      ),
+    )
+
+    expect(load.status).toBe('ok')
+    if (load.status !== 'ok') return
+    expect(load.draft.setupConfig.formType).toBe('rit_cancelacion')
+    expect(byName(load, 'rut').apiBinding).toEqual({
+      kind: 'attachment',
+      idTipoDocumentoAdjunto: 2,
+    })
+  })
+
   it('sanea un enlace peligroso del texto enriquecido', () => {
     const load: DraftLoad = parseDraft(
       draftAt(

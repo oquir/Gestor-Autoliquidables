@@ -6,19 +6,21 @@ import {
   SWITCH_TRACK_CLASSES,
 } from '../../../constants/uiClasses'
 import {
-  PAYLOAD_DESTINATIONS,
+  DECLARATION_DESTINATIONS,
+  RIT_DESTINATIONS,
   SWITCH_ITEM_DISABLED_CLASSES,
 } from './PayloadDestinationSwitch.constants'
 import type { PayloadDestinationSwitchProps } from './PayloadDestinationSwitch.types'
 
 export function PayloadDestinationSwitch({
   destination,
+  isRit,
   disabledReasons,
   onChange,
 }: PayloadDestinationSwitchProps) {
   return (
     <div className={SWITCH_TRACK_CLASSES}>
-      {PAYLOAD_DESTINATIONS.map((item) => {
+      {(isRit ? RIT_DESTINATIONS : DECLARATION_DESTINATIONS).map((item) => {
         const isActive: boolean = destination === item.destination
         const disabledReason: string | undefined = disabledReasons[item.destination]
 

@@ -663,10 +663,11 @@ const createFormState: StateCreator<FormState, [['temporal', unknown]], []> = (s
       const sourceRow = findRowContainingField(state, fieldId)
       const leavesItemScope: boolean =
         sourceRow?.groupId !== targetRow.groupId && movedField.apiBinding?.kind === 'mapped'
-      // Un concepto no vive en un grupo (la lista es plana): queda excluido, no suelto, y conserva
-      // sus opciones a mano.
+      // Un concepto o un adjunto no vive en un grupo (la lista es plana): queda excluido, no suelto,
+      // y conserva sus opciones a mano.
       const entersGroupAsConcept: boolean =
-        targetRow.groupId !== undefined && movedField.apiBinding?.kind === 'concept'
+        targetRow.groupId !== undefined &&
+        (movedField.apiBinding?.kind === 'concept' || movedField.apiBinding?.kind === 'attachment')
 
       const placed: CanvasField = {
         ...movedField,

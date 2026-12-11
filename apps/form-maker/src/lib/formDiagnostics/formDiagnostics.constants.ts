@@ -38,6 +38,35 @@ export const DUPLICATE_CONCEPT_ID_MESSAGE: string = 'Otro campo usa el mismo idC
 export const CONCEPT_IN_GROUP_MESSAGE: string =
   'Un concepto no puede vivir dentro de un grupo repetible: la lista de conceptos lo ignoraría.'
 
+export const CONCEPT_IN_RIT_MESSAGE: string =
+  'Se envía como concepto, pero el RIT no recibe conceptos: pásalo a Contrato, Adjunto o Excluido.'
+
+export const ATTACHMENT_IN_DECLARATION_MESSAGE: string =
+  'Se envía como adjunto, pero solo los formularios del RIT tienen adjuntos.'
+
+export const ATTACHMENT_NOT_FILE_MESSAGE: string =
+  'Se envía como adjunto pero no es un campo Archivo.'
+
+export const INVALID_ATTACHMENT_ID_MESSAGE: string =
+  'Se envía como adjunto pero no tiene un idTipoDocumentoAdjunto válido (un entero positivo).'
+
+export const DUPLICATE_ATTACHMENT_ID_MESSAGE: string =
+  'Otro campo usa el mismo idTipoDocumentoAdjunto:'
+
+export const ATTACHMENT_IN_GROUP_MESSAGE: string =
+  'Un adjunto no puede vivir dentro de un grupo repetible: la lista de adjuntos lo ignoraría.'
+
+export const RIT_FORM_WHERE: string = 'Formulario del RIT'
+
+export const RIT_NO_ATTACHMENTS_MESSAGE: string =
+  'Ningún campo Archivo se envía como adjunto, y el backend rechaza una solicitud sin adjuntos.'
+
+export const RIT_NO_RESPONSABLES_MESSAGE: string =
+  'Ningún grupo repetible va a responsablesLegales, y el backend rechaza una solicitud sin responsable legal.'
+
+export const RIT_RESPONSABLES_OPTIONAL_MESSAGE: string =
+  'El grupo de responsablesLegales permite cero repeticiones, y el backend rechaza una solicitud sin responsable legal: pon el mínimo en 1.'
+
 export const CYCLE_MESSAGE: string = 'Ciclo entre campos:'
 
 export const UNSUPPORTED_CSS_MESSAGE: string =

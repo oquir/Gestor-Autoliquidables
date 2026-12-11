@@ -1,4 +1,4 @@
-import { FORM_TYPES } from '../../../constants/formType'
+import { DECLARATION_FORM_TYPES, RIT_CARD, RIT_FORM_TYPES } from '../../../constants/formType'
 import { useProjectImport } from '../../../hooks/useProjectImport/useProjectImport'
 import { useSetupWizard } from '../../../hooks/useSetupWizard/useSetupWizard'
 import { Button } from '../../atoms/Button/Button'
@@ -14,11 +14,13 @@ export function SetupWizardModal({ draftWasInvalid = false }: SetupWizardModalPr
   const {
     step,
     selection,
+    ritFormType,
     hasIntroModal,
     introModalSteps,
     canProceed,
     canFinish,
     setSelection,
+    setRitFormType,
     setHasIntroModal,
     setIntroModalSteps,
     goNext,
@@ -34,6 +36,7 @@ export function SetupWizardModal({ draftWasInvalid = false }: SetupWizardModalPr
       title={
         <>
           {step === 1 && 'Tipo de formulario'}
+          {step === 'rit' && 'Trámite del RIT'}
           {step === 2 && 'Modal de entrada'}
           {step === 'import' && 'Cargar formulario'}
         </>
@@ -49,6 +52,26 @@ export function SetupWizardModal({ draftWasInvalid = false }: SetupWizardModalPr
                 className="px-4 py-1.5 text-sm hover:cursor-pointer"
               >
                 Siguiente
+              </Button>
+            </WizardFooterActions>
+          )}
+
+          {step === 'rit' && (
+            <WizardFooterActions justify="between">
+              <Button
+                variant="ghost"
+                onClick={goBack}
+                className="px-4 py-1.5 text-sm hover:cursor-pointer"
+              >
+                Atrás
+              </Button>
+              <Button
+                variant="primary"
+                disabled={!canProceed}
+                onClick={goNext}
+                className="px-4 py-1.5 text-sm hover:cursor-pointer"
+              >
+                Crear proyecto
               </Button>
             </WizardFooterActions>
           )}
@@ -109,7 +132,7 @@ export function SetupWizardModal({ draftWasInvalid = false }: SetupWizardModalPr
 
       {step === 1 && (
         <div className="flex flex-col gap-2">
-          {FORM_TYPES.map((option) => (
+          {DECLARATION_FORM_TYPES.map((option) => (
             <SelectableOptionCard
               key={option.value}
               label={option.label}
@@ -119,6 +142,13 @@ export function SetupWizardModal({ draftWasInvalid = false }: SetupWizardModalPr
             />
           ))}
 
+          <SelectableOptionCard
+            label={RIT_CARD.label}
+            description={RIT_CARD.description}
+            selected={selection === 'rit'}
+            onClick={() => setSelection('rit')}
+          />
+
           <div className="mt-2 flex flex-col border-t border-slate-200 pt-4 dark:border-neutral-700">
             <SelectableOptionCard
               label="Cargar formulario"
@@ -127,6 +157,23 @@ export function SetupWizardModal({ draftWasInvalid = false }: SetupWizardModalPr
               onClick={() => setSelection('import')}
             />
           </div>
+        </div>
+      )}
+
+      {step === 'rit' && (
+        <div className="flex flex-col gap-2">
+          <p className="text-sm text-slate-600 dark:text-neutral-300">
+            Cada municipio tiene un formulario por trámite. ¿Cuál vas a construir?
+          </p>
+          {RIT_FORM_TYPES.map((option) => (
+            <SelectableOptionCard
+              key={option.value}
+              label={option.label}
+              description={option.description}
+              selected={ritFormType === option.value}
+              onClick={() => setRitFormType(option.value)}
+            />
+          ))}
         </div>
       )}
 

@@ -10,6 +10,8 @@ export interface UseApiMappingPanelParams {
 }
 
 export interface UseApiMappingPanelResult {
+  // El RIT cambia el contrato y cambia Concepto por Adjunto.
+  isRit: boolean
   destination: PayloadDestination
   disabledDestinations: Partial<Record<PayloadDestination, string>>
   path: string
@@ -23,6 +25,8 @@ export interface UseApiMappingPanelResult {
   conceptId: number | undefined
   conceptKind: ConceptValueKind | null
   conceptClash: CanvasField | null
+  attachmentId: number | undefined
+  attachmentClash: CanvasField | null
   dataSourceCandidates: CanvasField[]
   isAskingOptions: boolean
   handleDestinationChange: (destination: PayloadDestination) => void
@@ -30,4 +34,5 @@ export interface UseApiMappingPanelResult {
   handleOptionsCancel: () => void
   handlePathChange: (nextPath: string) => void
   handleConceptIdChange: (raw: string) => void
+  handleAttachmentIdChange: (raw: string) => void
 }
