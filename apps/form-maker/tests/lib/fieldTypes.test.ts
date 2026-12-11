@@ -42,21 +42,21 @@ const INPUT_CASES: TypeCase[] = [
     extra: { validations: { pattern: '^[A-Z]+$' } },
     good: 'ABC',
     bad: 'abc',
-    badError: /^Invalid string: must match pattern/,
+    badError: /^Formato inválido/,
   },
   {
     type: 'textarea',
     extra: { validations: { maxLength: 5 } },
     good: 'hola',
     bad: 'demasiado',
-    badError: /^Too big: expected string to have <=5/,
+    badError: /^Máximo 5 caracteres/,
   },
   {
     type: 'number',
     extra: { validations: { min: 0 } },
     good: 1500,
     bad: -1,
-    badError: /^Too small: expected number to be >=0/,
+    badError: /^El valor mínimo es 0/,
   },
   { type: 'tel', good: '3001234567', bad: '12345', badError: /^Ingrese un celular válido/ },
   { type: 'email', good: 'ana@empresa.co', bad: 'ana@', badError: /^Ingrese un correo válido$/ },
@@ -66,7 +66,7 @@ const INPUT_CASES: TypeCase[] = [
     extra: { validations: { maxLength: 10 } },
     good: 'Bogotá',
     bad: 'muy largo de verdad',
-    badError: /^Too big: expected string to have <=10/,
+    badError: /^Máximo 10 caracteres/,
   },
   { type: 'select', good: '2' },
   { type: 'search_select', good: '4711' },
@@ -525,7 +525,9 @@ describe('grupo repetible de punta a punta', () => {
   it('el grupo declara su tope de filas en el schema', () => {
     const result: PipelineResult = runPipeline(steps, {})
 
-    expect(result.exported.formSchema.steps[0].groups?.[0].zodSchema).toContain('.min(1).max(3)')
+    expect(result.exported.formSchema.steps[0].groups?.[0].zodSchema).toContain(
+      '.min(1, { message: "Mínimo 1 elemento" }).max(3, { message: "Máximo 3 elementos" })',
+    )
     expect(result.exported.projectMeta.requires).toContain('step.groups')
   })
 })
