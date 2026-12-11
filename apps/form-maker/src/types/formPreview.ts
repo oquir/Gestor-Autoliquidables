@@ -1,5 +1,17 @@
 import type { CatalogBank } from './catalog'
-import type { PreviewState, RuntimeIssue, RuntimeModel, RuntimeSnapshot } from './formRuntime'
+import type {
+  PreviewState,
+  RuntimeIssue,
+  RuntimeModel,
+  RuntimeSnapshot,
+  RuntimeValidationOptions,
+} from './formRuntime'
+
+// Lo que la vista del simulador le pide al motor y no viene en el export. today: AAAA/MM/DD; sin
+// ella, la fecha real.
+export interface FormPreviewOptions extends RuntimeValidationOptions {
+  today?: string | null
+}
 
 // Ids de un campo del simulador. Unicos por repeticion de un grupo: con el nombre solo, la etiqueta
 // de cada repeticion apuntaba al campo de la primera.

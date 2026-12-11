@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { hasFills, resolveFills } from '../../lib/catalogFill'
 import { buildFormExport } from '../../lib'
 import { buildRuntimeModel, createInitialState, resolveRuntime } from '../../lib/formRuntime'
-import { enTexto } from '../../lib'
+import { anioDe, enTexto } from '../../lib'
 import { maxDatesEnUso } from '../../lib'
 import { catalogOptions } from '../../lib/mockCatalog'
 import { buildPayload } from '../../lib/runtimePayload'
@@ -10,22 +10,22 @@ import { validateRuntime } from '../../lib/runtimeValidation'
 import { valoresEnUso } from '../../lib'
 import { useFormStore } from '../../store'
 import type { ExportedField } from '../../types'
-import type { FormPreviewApi } from '../../types'
+import type { FormPreviewApi, FormPreviewOptions } from '../../types'
 import type {
   PreviewState,
   RuntimeContext,
   RuntimeModel,
   RuntimeSnapshot,
-  RuntimeValidationOptions,
   RuntimeValues,
 } from '../../types'
 import { emptyGroupItem, reconcileState, removeRevealedItem } from './useFormPreview.utils'
 
 // Unico contacto del simulador con el store, solo para buildFormExport. Las respuestas viven en el
-// arbol, nunca en el store. Las opciones de validacion llegan de afuera: son de la vista, no del
-// export.
-export function useFormPreview(options: RuntimeValidationOptions = {}): FormPreviewApi {
+// arbol, nunca en el store. Las opciones (obligatorios, fecha simulada) llegan de afuera: son de la
+// vista, no del export.
+export function useFormPreview(options: FormPreviewOptions = {}): FormPreviewApi {
   const skipRequired: boolean = options.skipRequired ?? false
+  const today: string | null = options.today ?? null
   const formSteps = useFormStore((state) => state.formSteps)
   const setupConfig = useFormStore((state) => state.setupConfig)
   const introSteps = useFormStore((state) => state.introModal.steps)
@@ -51,16 +51,18 @@ export function useFormPreview(options: RuntimeValidationOptions = {}): FormPrev
   }, [model])
 
   // Las tablas entran por fuera del modelo, como al consumidor. Aca se elige que lista de
-  // vencimientos aplica.
+  // vencimientos aplica. Con fecha simulada el ano de la tabla sale de ella, no del reloj: si no,
+  // una fecha del ano siguiente buscaria el vencimiento en la tabla de este ano.
   const context: RuntimeContext = useMemo(() => {
     const ahora = new Date()
+    const hoy: string = today ?? enTexto(ahora)
 
     return {
-      reglas: maxDatesEnUso(maxDates, ahora.getFullYear())[model.declaracion],
-      hoy: enTexto(ahora),
+      reglas: maxDatesEnUso(maxDates, anioDe(hoy) ?? ahora.getFullYear())[model.declaracion],
+      hoy,
       valores: valoresEnUso(valores),
     }
-  }, [maxDates, valores, model.declaracion])
+  }, [maxDates, valores, model.declaracion, today])
 
   const snapshot: RuntimeSnapshot = useMemo(
     () => resolveRuntime(model, state, context),

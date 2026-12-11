@@ -121,6 +121,7 @@ const createFormState: StateCreator<FormState, [['temporal', unknown]], []> = (s
   isRightSidebarOpen: getInitialPanelsOpen(),
   isSimulatorOpen: false,
   isSkipRequiredInSimulator: false,
+  simulatedToday: null,
   isPdfDesignerOpen: false,
   canvasZoom: ZOOM_DEFAULT,
   canvasViewMode: 'canvas',
@@ -151,6 +152,8 @@ const createFormState: StateCreator<FormState, [['temporal', unknown]], []> = (s
   setSimulatorOpen: (open) => set({ isSimulatorOpen: open }),
   // Estado de vista: no viaja en el borrador ni en el historial, y al recargar vuelve a apagado.
   setSkipRequiredInSimulator: (skip) => set({ isSkipRequiredInSimulator: skip }),
+  // Igual que el anterior: estado de vista, fuera del borrador y del historial.
+  setSimulatedToday: (today) => set({ simulatedToday: today }),
   // El disenador de PDF no entra en activeCanvas (CanvasTarget supone filas y campos). Su diseno
   // vive en usePdfDesignStore.
   setPdfDesignerOpen: (open) => set({ isPdfDesignerOpen: open }),

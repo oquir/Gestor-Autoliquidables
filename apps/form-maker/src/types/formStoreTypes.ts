@@ -48,6 +48,8 @@ export interface FormState extends BanksSlice {
   isRightSidebarOpen: boolean
   isSimulatorOpen: boolean
   isSkipRequiredInSimulator: boolean
+  // AAAA/MM/DD, el formato del contexto. null: el simulador usa la fecha real.
+  simulatedToday: string | null
   isPdfDesignerOpen: boolean
   canvasZoom: number
   canvasViewMode: CanvasViewMode
@@ -76,6 +78,7 @@ export interface FormState extends BanksSlice {
   setCanvasViewMode: (mode: CanvasViewMode) => void
   setSimulatorOpen: (open: boolean) => void
   setSkipRequiredInSimulator: (skip: boolean) => void
+  setSimulatedToday: (today: string | null) => void
   setPdfDesignerOpen: (open: boolean) => void
   setCanvasZoom: (zoom: number) => void
   setCanvasTool: (tool: CanvasTool) => void

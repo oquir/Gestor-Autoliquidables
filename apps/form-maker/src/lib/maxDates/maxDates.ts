@@ -76,6 +76,35 @@ export function enTexto(fecha: Date): string {
   return `${fecha.getFullYear()}/${mes}/${dia}`
 }
 
+// Con getUTC*: los ms salen de aUtc, y leidos en hora local se correrian un dia al oeste de Greenwich.
+function textoUtc(ms: number, separador: string): string {
+  const fecha = new Date(ms)
+  const mes: string = String(fecha.getUTCMonth() + 1).padStart(2, '0')
+  const dia: string = String(fecha.getUTCDate()).padStart(2, '0')
+
+  return [fecha.getUTCFullYear(), mes, dia].join(separador)
+}
+
+// El <input type="date"> habla AAAA-MM-DD y el contexto AAAA/MM/DD. null si no es una fecha real
+// (un 31 de febrero, el campo a medio borrar).
+export function fechaDesdeInput(valor: string): string | null {
+  const ms: number | null = aUtc(valor)
+
+  return ms === null ? null : textoUtc(ms, '/')
+}
+
+export function fechaParaInput(fecha: string): string {
+  const ms: number | null = aUtc(fecha)
+
+  return ms === null ? '' : textoUtc(ms, '-')
+}
+
+export function anioDe(fecha: string): number | null {
+  const ms: number | null = aUtc(fecha)
+
+  return ms === null ? null : new Date(ms).getUTCFullYear()
+}
+
 export function periodosDe(periodicidad: Periodicidad): number {
   return PERIODOS_POR_PERIODICIDAD[periodicidad]
 }
