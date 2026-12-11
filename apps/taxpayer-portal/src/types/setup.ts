@@ -1,7 +1,15 @@
-export type FormType = 'industria_comercio' | 'retencion_industria_comercio' | 'autorretencion'
+// Declaraciones: llevan vencimientos y diseno de PDF.
+export type DeclarationFormType =
+  'industria_comercio' | 'retencion_industria_comercio' | 'autorretencion'
 
-export interface FormTypeOption {
-  value: FormType
+// Un formulario por tramite del RIT: cada municipio publica los tres por separado (la clave del
+// puente es municipio:formType).
+export type RitFormType = 'rit_inscripcion' | 'rit_actualizacion' | 'rit_cancelacion'
+
+export type FormType = DeclarationFormType | RitFormType
+
+export interface FormTypeOption<T extends FormType = FormType> {
+  value: T
   label: string
   description: string
 }

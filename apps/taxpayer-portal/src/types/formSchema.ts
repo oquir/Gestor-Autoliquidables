@@ -44,8 +44,14 @@ export interface FieldCondition {
   value?: string | number | boolean
 }
 
+// concept: lo que el contrato fijo no contempla; sin idConcepto la revision de exportacion bloquea.
+// Ver lib/fieldConcept. attachment: un campo archivo de un formulario del RIT, en la lista
+// archivosAdjuntos con su tipo de documento. Ver lib/fieldAttachment.
 export type ApiBinding =
-  { kind: 'mapped'; path: string } | { kind: 'excluded' } | { kind: 'concept'; idConcepto?: number }
+  | { kind: 'mapped'; path: string }
+  | { kind: 'excluded' }
+  | { kind: 'concept'; idConcepto?: number }
+  | { kind: 'attachment'; idTipoDocumentoAdjunto?: number }
 
 // Que columna de la opcion elegida se copia a que campo destino (ya resuelto a nombre, no a id).
 export interface CatalogFill {
