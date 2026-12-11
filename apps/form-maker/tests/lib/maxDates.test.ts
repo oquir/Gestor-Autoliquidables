@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import type { ReglaAnio } from '../../src/types'
 import {
+  anioDe,
   aUtc,
   buscarFechaLimite,
   conFechaAnual,
   diasEntre,
   digitoDe,
   enTexto,
+  fechaDesdeInput,
+  fechaParaInput,
   fechasEsperadas,
   generarFechasPorDefecto,
   generarReglasAnuales,
@@ -53,6 +56,30 @@ describe('aUtc', () => {
     expect(aUtc('2025/13/01')).toBeNull()
     expect(aUtc('31/03/2025')).toBeNull()
     expect(aUtc('')).toBeNull()
+  })
+})
+
+describe('fechaDesdeInput, fechaParaInput y anioDe', () => {
+  it('pasa del input de fecha al formato del contexto, con ceros', () => {
+    expect(fechaDesdeInput('2026-06-10')).toBe('2026/06/10')
+    expect(fechaDesdeInput('2026-6-1')).toBe('2026/06/01')
+  })
+
+  it('y de vuelta al formato del input', () => {
+    expect(fechaParaInput('2026/06/10')).toBe('2026-06-10')
+    expect(fechaParaInput(fechaDesdeInput('2025-12-31') ?? '')).toBe('2025-12-31')
+  })
+
+  it('una fecha que no existe o un campo vacío no dan fecha', () => {
+    expect(fechaDesdeInput('2026-02-31')).toBeNull()
+    expect(fechaDesdeInput('')).toBeNull()
+    expect(fechaParaInput('')).toBe('')
+  })
+
+  it('el año sale de la misma fecha, sin correrse por la zona horaria', () => {
+    expect(anioDe('2027/01/01')).toBe(2027)
+    expect(anioDe('2026-12-31')).toBe(2026)
+    expect(anioDe('no es fecha')).toBeNull()
   })
 })
 

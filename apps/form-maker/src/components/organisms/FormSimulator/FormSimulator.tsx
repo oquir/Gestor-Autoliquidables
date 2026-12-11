@@ -1,15 +1,21 @@
-import { useRef, useState } from 'react'
-import { AlertTriangle, ArrowLeft, ListCheck, Moon, Sun, Xmark } from 'reicon-react'
+import { useId, useRef, useState } from 'react'
+import type { ChangeEvent } from 'react'
+import { AlertTriangle, ArrowLeft, Calendar, ListCheck, Moon, Sun, Xmark } from 'reicon-react'
 import { useBackClose, useLayoutMode } from '../../../hooks'
 import { useFormPreview } from '../../../hooks/useFormPreview'
+import { enTexto, fechaDesdeInput, fechaParaInput } from '../../../lib'
 import { useFormStore } from '../../../store'
 import type { FormPreviewApi } from '../../../types'
 import { PreviewForm } from '../preview/PreviewForm'
 import { PreviewResults } from '../preview/PreviewResults'
 import {
+  DATE_BUTTON_ACTIVE_CLASSES,
   EXIT_BUTTON_CLASSES,
   ICON_BUTTON_ACTIVE_CLASSES,
   ICON_BUTTON_CLASSES,
+  SIMULATED_DATE_BANNER_CLASSES,
+  SIMULATED_DATE_INPUT_CLASSES,
+  SIMULATED_DATE_RESET_CLASSES,
   SKIP_REQUIRED_BANNER_CLASSES,
   SKIP_REQUIRED_BANNER_CLOSE_CLASSES,
 } from './FormSimulator.constants'
@@ -19,7 +25,9 @@ import { BottomSheet } from '../../molecules'
 export function FormSimulator() {
   const skipRequired = useFormStore((state) => state.isSkipRequiredInSimulator)
   const setSkipRequired = useFormStore((state) => state.setSkipRequiredInSimulator)
-  const preview: FormPreviewApi = useFormPreview({ skipRequired })
+  const simulatedToday = useFormStore((state) => state.simulatedToday)
+  const setSimulatedToday = useFormStore((state) => state.setSimulatedToday)
+  const preview: FormPreviewApi = useFormPreview({ skipRequired, today: simulatedToday })
   const setSimulatorOpen = useFormStore((state) => state.setSimulatorOpen)
   const isDarkMode = useFormStore((state) => state.isDarkMode)
   const toggleDarkMode = useFormStore((state) => state.toggleDarkMode)
@@ -31,12 +39,35 @@ export function FormSimulator() {
   // Cerrar la franja solo la oculta: el modo sigue prendido y el boton sigue en amarillo.
   const [isBannerDismissed, setBannerDismissed] = useState<boolean>(false)
   const skipRequiredButtonRef = useRef<HTMLButtonElement>(null)
+  const simulatedDateButtonRef = useRef<HTMLButtonElement>(null)
+  const simulatedDateInputId: string = useId()
+  const isDateSimulated: boolean = simulatedToday !== null
+  const simulatedDateLabel: string = isDateSimulated
+    ? 'Volver a la fecha real'
+    : 'Simular la fecha de presentación'
   useBackClose(true, () => setSimulatorOpen(false))
 
   function toggleSkipRequired(): void {
     // Al prenderlo de nuevo la franja vuelve a salir.
     if (!skipRequired) setBannerDismissed(false)
     setSkipRequired(!skipRequired)
+  }
+
+  // Arranca en hoy: el autor la mueve desde la franja.
+  function toggleSimulatedDate(): void {
+    setSimulatedToday(isDateSimulated ? null : enTexto(new Date()))
+  }
+
+  // Un input de fecha a medio borrar no da fecha: se ignora y queda la anterior.
+  function changeSimulatedDate(event: ChangeEvent<HTMLInputElement>): void {
+    const fecha: string | null = fechaDesdeInput(event.target.value)
+    if (fecha !== null) setSimulatedToday(fecha)
+  }
+
+  function resetSimulatedDate(): void {
+    setSimulatedToday(null)
+    // La franja desaparece con su boton: el foco pasa al interruptor del calendario.
+    simulatedDateButtonRef.current?.focus()
   }
 
   function dismissBanner(): void {
@@ -77,6 +108,18 @@ export function FormSimulator() {
               <ListCheck size={16} />
             </button>
           </Tooltip>
+          <Tooltip content={simulatedDateLabel}>
+            <button
+              ref={simulatedDateButtonRef}
+              type="button"
+              onClick={toggleSimulatedDate}
+              aria-label="Simular la fecha de presentación"
+              aria-pressed={isDateSimulated}
+              className={isDateSimulated ? DATE_BUTTON_ACTIVE_CLASSES : ICON_BUTTON_CLASSES}
+            >
+              <Calendar size={16} />
+            </button>
+          </Tooltip>
           <Tooltip content={isDarkMode ? 'Activar modo claro' : 'Activar modo oscuro'}>
             <button
               type="button"
@@ -99,6 +142,30 @@ export function FormSimulator() {
           </button>
         </div>
       </header>
+
+      {simulatedToday !== null && (
+        <div className={SIMULATED_DATE_BANNER_CLASSES}>
+          <Calendar size={14} aria-hidden className="shrink-0" />
+          <label htmlFor={simulatedDateInputId}>Fecha de presentación simulada</label>
+          <input
+            id={simulatedDateInputId}
+            type="date"
+            value={fechaParaInput(simulatedToday)}
+            onChange={changeSimulatedDate}
+            className={SIMULATED_DATE_INPUT_CLASSES}
+          />
+          <span className="min-w-0 flex-1 font-normal max-sm:hidden">
+            Sanción e intereses se calculan con esta fecha.
+          </span>
+          <button
+            type="button"
+            onClick={resetSimulatedDate}
+            className={SIMULATED_DATE_RESET_CLASSES}
+          >
+            Volver a hoy
+          </button>
+        </div>
+      )}
 
       {skipRequired && !isBannerDismissed && (
         <div role="status" className={SKIP_REQUIRED_BANNER_CLASSES}>
