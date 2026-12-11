@@ -759,6 +759,183 @@ ok(
   JSON.stringify(validateRuntime(uvtModel, uvtAplicandoSnap).issues),
 )
 
+// --- 15. Cobertura completa del contrato ------------
+
+titulo('Cobertura de tipos y opciones del contrato')
+
+const contratoCompleto: FormExport = {
+  projectMeta: {
+    formId: 'contrato-completo',
+    formType: null,
+    version: '1.0.0',
+    createdAt: '',
+    requires: [],
+  },
+  setupConfig: { hasIntroModal: false },
+  formSchema: {
+    gridBaseColumns: 4,
+    prelude: 'const multiplicarPorDos = (n) => Number(n || 0) * 2;',
+    steps: [
+      {
+        stepId: 's1',
+        title: 'Controles completos',
+        rows: [
+          {
+            rowId: 'r1',
+            columns: 4,
+            styles: { backgroundColor: '#f8fafc', padding: '12px' },
+            fields: [
+              campo({
+                name: 'acepta_terminos',
+                type: 'checkbox',
+                validations: { zodSchema: 'z.literal(true)' },
+                apiBinding: { kind: 'mapped', path: 'datos.aceptaTerminos' },
+              }),
+              campo({
+                name: 'canales',
+                type: 'checkbox_group',
+                options: [
+                  { id: 'email', label: 'Correo electrónico' },
+                  { id: 'sms', label: 'SMS' },
+                ],
+                validations: { zodSchema: 'z.array(z.string()).min(1)' },
+                apiBinding: { kind: 'mapped', path: 'datos.canales' },
+              }),
+              campo({
+                name: 'observaciones',
+                type: 'textarea',
+                placeholder: 'Escribe tus observaciones aquí',
+                maxLength: 200,
+                tooltip: {
+                  content: [],
+                  position: 'top',
+                  styles: { maxWidth: '240px' },
+                },
+                validations: { zodSchema: 'z.string().min(5)' },
+                apiBinding: { kind: 'mapped', path: 'datos.observaciones' },
+              }),
+              campo({
+                name: 'nota_informativa',
+                type: 'rich_text',
+                content: [],
+              }),
+            ],
+          },
+          {
+            rowId: 'r2',
+            columns: 4,
+            fields: [
+              campo({
+                name: 'municipio_sugerido',
+                type: 'datalist',
+                suggestions: ['Medellín', 'Envigado', 'Bello'],
+                validations: { zodSchema: 'z.string().min(1)' },
+                apiBinding: { kind: 'mapped', path: 'datos.municipioSugerido' },
+              }),
+              campo({
+                name: 'soporte_pdf',
+                type: 'file',
+                fileConfig: { acceptedFormats: ['.pdf'], maxSizeMB: 5 },
+                apiBinding: { kind: 'mapped', path: 'datos.soporte' },
+              }),
+              campo({
+                name: 'nota_informativa',
+                type: 'rich_text',
+                content: { type: 'doc', content: [] } as unknown as ExportedField['content'],
+                // Sin apiBinding ni zodSchema: campo presentacional puro
+              }),
+              campo({
+                name: 'doble_calculado',
+                type: 'calculated',
+                logic: {
+                  script: {
+                    source: 'return multiplicarPorDos(2500);',
+                    compiled: 'return multiplicarPorDos(2500);',
+                    reads: [],
+                  },
+                },
+                apiBinding: { kind: 'mapped', path: 'datos.dobleCalculado' },
+              }),
+            ],
+          },
+        ],
+      },
+    ],
+  },
+}
+
+const completoModel = buildRuntimeModel(contratoCompleto)
+const completoInvalido = resolveRuntime(completoModel, createInitialState(completoModel))
+const erroresInvalido = validateRuntime(completoModel, completoInvalido).errors
+
+ok(
+  'checkbox obligatorio falla cuando es false',
+  typeof erroresInvalido.acepta_terminos === 'string',
+)
+ok('checkbox_group con min(1) falla cuando esta vacio', typeof erroresInvalido.canales === 'string')
+ok('textarea con min(5) falla cuando esta vacio', typeof erroresInvalido.observaciones === 'string')
+ok(
+  'datalist obligatorio falla cuando esta vacio',
+  typeof erroresInvalido.municipio_sugerido === 'string',
+)
+ok(
+  'rich_text presentacional nunca genera error de validacion',
+  erroresInvalido.nota_informativa === undefined,
+)
+
+const completoState = createInitialState(completoModel)
+completoState.values = {
+  ...completoState.values,
+  acepta_terminos: true,
+  canales: ['email', 'sms'],
+  observaciones: 'Comentario de prueba válido',
+  municipio_sugerido: 'Medellín',
+  soporte_pdf: {
+    name: 'rut.pdf',
+    size: 1024,
+    type: 'application/pdf',
+  } as unknown as RuntimeValues[string],
+}
+
+const completoSnap = resolveRuntime(completoModel, completoState)
+const validacionOk = validateRuntime(completoModel, completoSnap)
+igual(
+  'con datos validos no quedan errores en ninguno de los tipos',
+  Object.keys(validacionOk.errors).length,
+  0,
+)
+igual(
+  'prelude compartido funciona dentro de los scripts del formulario',
+  raiz(completoSnap, 'doble_calculado'),
+  5000,
+)
+
+const completoPayload = buildPayload(completoModel, completoSnap) as {
+  datos?: Record<string, unknown>
+}
+
+igual('checkbox viaja como booleano al payload', completoPayload.datos?.aceptaTerminos, true)
+igual(
+  'checkbox_group viaja como arreglo de opciones',
+  JSON.stringify(completoPayload.datos?.canales),
+  JSON.stringify(['email', 'sms']),
+)
+igual(
+  'textarea viaja con su texto',
+  completoPayload.datos?.observaciones,
+  'Comentario de prueba válido',
+)
+igual(
+  'datalist viaja con el valor elegido/escrito',
+  completoPayload.datos?.municipioSugerido,
+  'Medellín',
+)
+ok('file mapeado viaja al payload', completoPayload.datos?.soporte !== undefined)
+ok(
+  'rich_text presentacional no viaja al payload',
+  !('nota_informativa' in (completoPayload.datos ?? {})),
+)
+
 // --- Resultado ---------------------------------------------------------------------------------
 
 console.log(

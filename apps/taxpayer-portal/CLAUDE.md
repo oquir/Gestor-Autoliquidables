@@ -240,7 +240,7 @@ También del simulador: los calculados y los bloqueados van `readOnly` (se enfoc
 
 ### Lo que el contrato define y este JSON no ejercita
 
-Implementado pero sin probar contra datos reales: `checkbox`, `checkbox_group`, `textarea`, `file`, `rich_text`, `prelude`, `options` locales, `row.styles`, `date`, `datalist`, `field.tooltip`, `placeholder`, los conceptos y los pasos ocultos (estos cinco últimos sí pasan por el arnés con un formulario mínimo).
+Actualemente (2026-12-11) ya se probo contra datos reales: `checkbox`, `checkbox_group`, `textarea`, `file`, `rich_text`, `prelude`, `options` locales, `row.styles`, `date`, `datalist`, `field.tooltip`, `placeholder`, los conceptos y los pasos ocultos (estos cinco últimos sí pasan por el arnés con un formulario mínimo).
 
 ### El bundle
 
