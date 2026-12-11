@@ -16,7 +16,8 @@ import { LogicPanel } from '../panels/LogicPanel'
 import { MaxDatesPanel } from '../panels/MaxDatesPanel'
 import { StylesPanel } from '../panels/StylesPanel'
 import { ValidationsPanel } from '../panels/ValidationsPanel'
-import { BANK_TABS, FIELD_TABS, RAIL_DIVIDER_BEFORE, TABS } from './Sidebar.constants'
+import { isRitFormType } from '../../../lib'
+import { BANK_TABS, FIELD_TABS, RAIL_DIVIDER_BEFORE, RIT_TABS, TABS } from './Sidebar.constants'
 import { ENTER_RISE_CLASSES, MOUSE_ONLY_CLASSES, TOUCH_ONLY_CLASSES } from '../../../constants'
 
 export function Sidebar() {
@@ -35,11 +36,12 @@ export function Sidebar() {
   // preludio.
   const isMultiSelection: boolean = selectedFieldIds.length > 1
   const isFieldTab: boolean = FIELD_TABS.includes(activeTab)
+  const isRit: boolean = useFormStore((state) => isRitFormType(state.setupConfig.formType))
 
   return (
     <div className="flex h-full">
       <SidebarTabRail
-        tabs={TABS}
+        tabs={isRit ? RIT_TABS : TABS}
         dividerBefore={RAIL_DIVIDER_BEFORE}
         activeTab={activeTab}
         onSelect={(tab) => {
@@ -127,7 +129,7 @@ export function Sidebar() {
               <ApiMappingPanel field={selectedField} />
             )}
             {activeTab === 'catalogs' && <CatalogsPanel />}
-            {activeTab === 'fechas' && <MaxDatesPanel />}
+            {activeTab === 'fechas' && !isRit && <MaxDatesPanel />}
           </div>
         </div>
       </section>

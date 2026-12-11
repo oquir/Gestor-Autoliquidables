@@ -1,7 +1,8 @@
-import type { FormType } from './setup'
+import type { DeclarationFormType } from './setup'
 
-// Uno por impuesto (no por municipio), fuera del borrador y del export.
-export type PdfTaxType = FormType
+// Uno por impuesto (no por municipio), fuera del borrador y del export. Solo las declaraciones:
+// el RIT es una solicitud y no tiene PDF.
+export type PdfTaxType = DeclarationFormType
 
 // El servidor que convierte tiene que tenerlas instaladas (docs/Pendientes-PDF.md §7.2).
 export type PdfFontFamily =

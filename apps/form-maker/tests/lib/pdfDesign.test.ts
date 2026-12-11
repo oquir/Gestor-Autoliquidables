@@ -181,6 +181,14 @@ describe('qué impuesto abre el diseñador', () => {
     expect(resolvePdfTaxType('industria_comercio', { impuesto: 'otro' })).toBe('industria_comercio')
     expect(resolvePdfTaxType(null, {})).toBeNull()
   })
+
+  it('un tramite del RIT no abre plantilla, salvo que la URL pida un impuesto', () => {
+    expect(resolvePdfTaxType('rit_inscripcion', {})).toBeNull()
+    expect(resolvePdfTaxType('rit_cancelacion', { impuesto: 'rit_cancelacion' })).toBeNull()
+    expect(resolvePdfTaxType('rit_inscripcion', { impuesto: 'autorretencion' })).toBe(
+      'autorretencion',
+    )
+  })
 })
 
 describe('componentes', () => {

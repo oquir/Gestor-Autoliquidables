@@ -15,6 +15,7 @@ import type {
 } from '../../types/formRuntime'
 import type { DeclaracionKind } from '../../types/maxDates'
 import type { FormType } from '../../types/setup'
+import { isRitFormType } from '../formType/formType'
 import { computeDerivedValues, type DerivedResult } from '../runtimeDerived/runtimeDerived'
 import { buildScope, dedupeIssues, emptyItem, groupColumns } from './formRuntime.utils'
 
@@ -66,10 +67,11 @@ export function buildRuntimeModel(exported: FormExport): RuntimeModel {
 }
 
 // Que lista de vencimientos aplica, desde el export (el consumidor no tiene otra cosa). Sin tipo,
-// ICA.
-function declaracionDe(formType: FormType | null): DeclaracionKind {
+// ICA. Un tramite del RIT no tiene plazos: ninguna.
+function declaracionDe(formType: FormType | null): DeclaracionKind | null {
   if (formType === 'retencion_industria_comercio') return 'reteica'
   if (formType === 'autorretencion') return 'autoretencionIca'
+  if (isRitFormType(formType)) return null
 
   return 'ica'
 }

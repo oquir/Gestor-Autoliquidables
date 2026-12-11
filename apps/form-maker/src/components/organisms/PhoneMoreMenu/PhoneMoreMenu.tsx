@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Calendar, Code, Database, FolderOpen, Moon, MoreH, Sun } from 'reicon-react'
+import { hasPdfDesign, isRitFormType } from '../../../lib/formType/formType'
 import { useFormStore } from '../../../store/formStore'
 import { BottomSheet } from '../../molecules/BottomSheet/BottomSheet'
 import { FormSummary } from '../../molecules/FormSummary/FormSummary'
@@ -26,6 +27,7 @@ import type { PhonePanelSheet } from './PhoneMoreMenu.types'
 export function PhoneMoreMenu() {
   const isDarkMode = useFormStore((state) => state.isDarkMode)
   const toggleDarkMode = useFormStore((state) => state.toggleDarkMode)
+  const formType = useFormStore((state) => state.setupConfig.formType)
   const [isOpen, setOpen] = useState<boolean>(false)
   const [isImportOpen, setImportOpen] = useState<boolean>(false)
   const [panelSheet, setPanelSheet] = useState<PhonePanelSheet | null>(null)
@@ -89,17 +91,20 @@ export function PhoneMoreMenu() {
                   <Database size={14} />
                   Catálogos
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOpen(false)
-                    setPanelSheet('fechas')
-                  }}
-                  className={OPEN_BUTTON_CLASSES}
-                >
-                  <Calendar size={14} />
-                  Fechas
-                </button>
+                {/* Los vencimientos son de las declaraciones: el RIT no tiene plazos. */}
+                {!isRitFormType(formType) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpen(false)
+                      setPanelSheet('fechas')
+                    }}
+                    className={OPEN_BUTTON_CLASSES}
+                  >
+                    <Calendar size={14} />
+                    Fechas
+                  </button>
+                )}
               </div>
             </section>
 
@@ -128,9 +133,11 @@ export function PhoneMoreMenu() {
               <FormSummary />
             </section>
 
-            <div className={PDF_PREVIEW_FRAME_CLASSES}>
-              <PdfPreviewBlock />
-            </div>
+            {hasPdfDesign(formType) && (
+              <div className={PDF_PREVIEW_FRAME_CLASSES}>
+                <PdfPreviewBlock />
+              </div>
+            )}
           </div>
         </BottomSheet>
       )}

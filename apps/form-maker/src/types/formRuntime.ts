@@ -41,8 +41,8 @@ export interface RuntimeModel {
   introSteps: ExportedStep[]
   hasIntroModal: boolean
   prelude: string
-  // De projectMeta.formType: elige la lista de vencimientos.
-  declaracion: DeclaracionKind
+  // De projectMeta.formType: elige la lista de vencimientos. null en el RIT, que no tiene plazos.
+  declaracion: DeclaracionKind | null
   fieldsByName: Map<string, ExportedField>
   groupsById: Map<string, ExportedRepeatableGroup>
   rootFields: ExportedField[]

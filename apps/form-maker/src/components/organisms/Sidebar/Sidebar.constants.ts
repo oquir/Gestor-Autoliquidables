@@ -13,6 +13,9 @@ export const TABS: SidebarTabItem[] = [
   { id: 'fechas', label: 'Fechas', icon: Calendar },
 ]
 
+// Un formulario del RIT no tiene vencimientos: sin la pestana Fechas.
+export const RIT_TABS: SidebarTabItem[] = TABS.filter((tab) => tab.id !== 'fechas')
+
 // Los bancos del simulador: no dependen del campo seleccionado ni viajan en el export.
 export const BANK_TABS: SidebarTab[] = ['catalogs', 'fechas']
 

@@ -1,6 +1,6 @@
 import { v4 as uuidv4 } from 'uuid'
 import {
-  FORM_TYPES,
+  DECLARATION_FORM_TYPES,
   PDF_DEFAULT_FONT,
   PDF_DEFAULT_FONT_SIZE,
   PDF_EDGE_GUARD_PX,
@@ -258,11 +258,11 @@ export function fontStack(family: PdfFontFamily): string {
 }
 
 export function isPdfTaxType(value: unknown): value is PdfTaxType {
-  return FORM_TYPES.some((option) => option.value === value)
+  return DECLARATION_FORM_TYPES.some((option) => option.value === value)
 }
 
 export function taxTypeLabel(taxType: PdfTaxType): string {
-  return FORM_TYPES.find((option) => option.value === taxType)?.label ?? taxType
+  return DECLARATION_FORM_TYPES.find((option) => option.value === taxType)?.label ?? taxType
 }
 
 // Recibe el texto y no window.location: sigue siendo pura.
@@ -271,11 +271,12 @@ export function readPdfEntryParams(search: string): PdfEntryParams {
   return impuesto ? { impuesto } : {}
 }
 
-// Gana la URL si es un impuesto conocido; si no, el del formulario.
+// Gana la URL si es un impuesto conocido; si no, el del formulario. Un tramite del RIT no tiene
+// plantilla de PDF.
 export function resolvePdfTaxType(
   formType: FormType | null,
   entry: PdfEntryParams,
 ): PdfTaxType | null {
   if (isPdfTaxType(entry.impuesto)) return entry.impuesto
-  return formType
+  return isPdfTaxType(formType) ? formType : null
 }

@@ -56,7 +56,10 @@ export function useFormPreview(options: RuntimeValidationOptions = {}): FormPrev
     const ahora = new Date()
 
     return {
-      reglas: maxDatesEnUso(maxDates, ahora.getFullYear())[model.declaracion],
+      reglas:
+        model.declaracion === null
+          ? []
+          : maxDatesEnUso(maxDates, ahora.getFullYear())[model.declaracion],
       hoy: enTexto(ahora),
       valores: valoresEnUso(valores),
     }

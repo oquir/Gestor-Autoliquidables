@@ -56,7 +56,10 @@ export function defaultContext(model: RuntimeModel, hoy: string): RuntimeContext
   const anio: number = new Date(ms).getUTCFullYear()
 
   return {
-    reglas: maxDatesEnUso({ source: 'default', custom: null }, anio)[model.declaracion],
+    reglas:
+      model.declaracion === null
+        ? []
+        : maxDatesEnUso({ source: 'default', custom: null }, anio)[model.declaracion],
     hoy,
     valores: valoresEnUso({ source: 'default', custom: null }),
   }
