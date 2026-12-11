@@ -1767,7 +1767,7 @@
           },
           {
             "rowId": "ea3b7531-dad8-4c7d-9d96-197cb6627db6",
-            "columns": 16,
+            "columns": 8,
             "fields": [
               {
                 "fieldId": "70b69c25-9df7-4e44-a90b-05a43844737a",
@@ -1775,7 +1775,7 @@
                 "type": "label",
                 "label": "31. Más: Sanciones:",
                 "colStart": 1,
-                "colSpan": 5,
+                "colSpan": 2,
                 "styles": {},
                 "validations": {},
                 "logic": {},
@@ -1786,8 +1786,8 @@
                 "name": "tipo_sancion",
                 "type": "radio_group",
                 "label": "Tipo de sanción",
-                "colStart": 6,
-                "colSpan": 7,
+                "colStart": 3,
+                "colSpan": 3,
                 "styles": {},
                 "validations": {
                   "zodSchema": "z.string({ message: \"Texto inválido\" }).optional()"
@@ -1807,8 +1807,8 @@
                 "name": "valor_sancion",
                 "type": "number",
                 "label": "Valor de la sanción",
-                "colStart": 13,
-                "colSpan": 4,
+                "colStart": 6,
+                "colSpan": 3,
                 "styles": {},
                 "validations": {
                   "zodSchema": "z.number({ message: \"Debe ser un número válido\" }).min(0, { message: \"El valor mínimo es 0\" }).optional().refine((v) => v !== undefined, { message: \"Este campo es obligatorio\" })"

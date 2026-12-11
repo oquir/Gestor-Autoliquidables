@@ -853,20 +853,20 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
             },
           ]),
           // Renglon 31: rotulo, tipo y valor en una linea. Radio en linea: cuatro opciones cortas
-          // se ven de una.
+          // se ven de una. 4/6/6 sobre 16: buildRow la reduce a una fila de 8 columnas (2/3/3).
           buildRow([
             {
               name: 'sancion_rotulo',
               type: 'label',
               label: '31. Más: Sanciones:',
-              colSpan: 5,
+              colSpan: 4,
               labelFor: 'tipo_sancion',
             },
             {
               name: 'tipo_sancion',
               type: 'radio_group',
               label: 'Tipo de sanción',
-              colSpan: 7,
+              colSpan: 6,
               path: 'ajusteDeclaracion.idTipoSancion',
               dataSource: { catalog: CATALOG_TIPOS_SANCION },
               inlineOptions: true,
@@ -875,7 +875,7 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
               name: 'valor_sancion',
               type: 'number',
               label: 'Valor de la sanción',
-              colSpan: 4,
+              colSpan: 6,
               path: 'ajusteDeclaracion.valorSancion',
               required: true,
               min: 0,
