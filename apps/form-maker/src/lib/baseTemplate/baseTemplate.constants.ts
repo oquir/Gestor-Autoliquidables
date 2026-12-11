@@ -1,3 +1,5 @@
+import type { FieldFileConfig, FieldOption } from '../../types/field'
+
 export const TIPO_DOCUMENTO_NIT: string = '2'
 
 // Solo digitos, de largo min..max, sin valores de relleno: (?!0) no arranca en cero;
@@ -181,3 +183,41 @@ export const INGRESOS_ACTIVIDADES_MESSAGE: string =
 // max(...).
 export const SALDO_NETO: string =
   '{{total_impuesto_a_cargo}} - {{valor_exencion_exoneracion_impuesto}} - {{retenciones_a_favor}} - {{autorretenciones_a_favor}} - {{anticipo_liquidado_anio_anterior}} + {{anticipo_anio_siguiente}} + {{valor_sancion}} - {{saldo_favor_periodo_anterior}}'
+
+// --- RIT (formularios de fabrica de inscripcion, actualizacion y cancelacion) ---
+
+// idTipoDocumentoAdjunto de la inscripcion y la actualizacion, como los mandaba el front del RIT
+// (FrontAutoliquidable). Los de la cancelacion no estan confirmados y la plantilla los deja sin id.
+export const ADJUNTO_RUT: number = 1
+export const ADJUNTO_CAMARA: number = 2
+export const ADJUNTO_DOC_IDENTIDAD_RL: number = 3
+export const ADJUNTO_DOC_IDENTIDAD_CONTADOR: number = 4
+export const ADJUNTO_TARJETA_PROFESIONAL: number = 5
+export const ADJUNTO_ANTECEDENTES: number = 6
+export const ADJUNTO_CARTA_ACEPTACION: number = 7
+
+export const RIT_FILE_CONFIG: FieldFileConfig = {
+  acceptedFormats: ['.pdf', 'image/*'],
+  maxSizeMB: 10,
+}
+
+export const OPCION_SI: string = 'SI'
+export const OPCIONES_SI_NO: FieldOption[] = [
+  { id: OPCION_SI, label: 'Sí' },
+  { id: 'NO', label: 'No' },
+]
+
+// Letras con tildes y espacios, como el front. Un segundo nombre vacio no se valida: el patron no
+// se aplica a un campo opcional sin respuesta.
+export const NOMBRE_PATTERN: string = '^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ ]+$'
+export const NOMBRE_MESSAGE: string = 'Solo letras'
+
+export const MATRICULA_PATTERN: string = '^[0-9A-Za-z-]{5,20}$'
+export const MATRICULA_MESSAGE: string = 'Solo números, letras y guiones (5 a 20)'
+
+// Generica a proposito: la del front citaba el acuerdo de un municipio. Cada uno la edita.
+export const RIT_LEGAL_NOTE: string =
+  'Los contribuyentes del impuesto de Industria y Comercio y su complementario de avisos y tableros están obligados a inscribirse en el Registro de Información Tributaria (RIT) dentro de los treinta (30) días siguientes al inicio de sus actividades en el municipio, informando los establecimientos donde las ejercen.'
+
+export const RIT_FINAL_NOTICE: string =
+  'Señor usuario: la respuesta a su solicitud será emitida en un plazo máximo de 15 días hábiles. Es muy importante que diligencie toda la información correctamente.'

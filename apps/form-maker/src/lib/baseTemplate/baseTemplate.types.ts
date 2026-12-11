@@ -1,4 +1,11 @@
-import type { CatalogFill, ConditionOperator, FieldValidationRules } from '../../types/field'
+import type {
+  CatalogFill,
+  ConditionOperator,
+  FieldFileConfig,
+  FieldOption,
+  FieldValidationRules,
+} from '../../types/field'
+import type { RichTextContent } from '../../types/richText'
 
 export interface TemplateCondition {
   field: string
@@ -24,6 +31,9 @@ export interface FieldSpec {
   colSpan: number
   path?: string
   excluded?: boolean
+  // Adjunto del RIT con su idTipoDocumentoAdjunto; null es adjunto sin id (la revision bloquea hasta
+  // escribirlo).
+  attachment?: number | null
   required?: boolean
   min?: number
   pattern?: string
@@ -44,6 +54,11 @@ export interface FieldSpec {
   inlineOptions?: boolean
   // Los number sin uno propio toman NumericDefaults.numberPlaceholder.
   placeholder?: string
+  // Opciones escritas a mano: solo en un campo excluido y sin dataSource (allowsManualOptions).
+  options?: FieldOption[]
+  // El texto de un rich_text.
+  content?: RichTextContent
+  fileConfig?: FieldFileConfig
 }
 
 // Reglas numericas con alcance propio: el redondeo nombra a los excluidos y el signo a los

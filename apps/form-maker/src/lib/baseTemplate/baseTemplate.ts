@@ -1275,3 +1275,5 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
     },
   )
 }
+
+export { getRitFormTemplate } from './baseTemplate.rit'

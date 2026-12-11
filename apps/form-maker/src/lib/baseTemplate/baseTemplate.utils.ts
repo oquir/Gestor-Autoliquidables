@@ -21,6 +21,10 @@ import type {
 
 export function bindingFor(spec: FieldSpec): ApiBinding | undefined {
   if (spec.path !== undefined) return { kind: 'mapped', path: spec.path }
+  if (spec.attachment === null) return { kind: 'attachment' }
+  if (spec.attachment !== undefined) {
+    return { kind: 'attachment', idTipoDocumentoAdjunto: spec.attachment }
+  }
   if (spec.excluded) return { kind: 'excluded' }
 
   return undefined
@@ -216,6 +220,9 @@ export function buildRow(specs: FieldSpec[], groupId?: string): CanvasRow {
       labelFor: spec.labelFor,
       inlineOptions: spec.inlineOptions,
       placeholder: spec.placeholder,
+      ...(spec.options === undefined ? {} : { options: spec.options }),
+      ...(spec.content === undefined ? {} : { content: spec.content }),
+      ...(spec.fileConfig === undefined ? {} : { fileConfig: spec.fileConfig }),
     })
 
     colStart += spec.colSpan / divisor

@@ -4,7 +4,9 @@ import { GRID_BASE_COLUMNS } from '../constants/grid'
 import {
   getIndustriaComercioFormTemplate,
   getIndustriaComercioIntroTemplate,
+  getRitFormTemplate,
 } from '../lib/baseTemplate/baseTemplate'
+import { isRitFormType } from '../lib/formType/formType'
 import { pruneDataSourceReferencing } from '../lib/fieldDataSource/fieldDataSource'
 import { collectFieldNames, slugifyFieldName, uniqueFieldName } from '../lib/fieldName/fieldName'
 import { layoutModeFor } from '../lib/layoutMode/layoutMode'
@@ -134,13 +136,21 @@ export function getInitialPanelsOpen(): boolean {
   return layoutModeFor(window.innerWidth) === 'desktop'
 }
 
-// Fuera de industria y comercio no hay plantilla: cada paso arranca con una fila vacia.
+// Plantilla de fabrica: el ICA y los tres tramites del RIT; las otras declaraciones arrancan con un
+// paso vacio.
+function formTemplateFor(formType: FormType): FormStepTemplate[] {
+  if (formType === 'industria_comercio') return getIndustriaComercioFormTemplate()
+  if (isRitFormType(formType)) return getRitFormTemplate(formType)
+
+  return []
+}
+
 export function buildInitialFormSteps(formType: FormType): FormStep[] {
-  const isIndustriaComercio: boolean = formType === 'industria_comercio'
-  const stepCount: number = isIndustriaComercio ? INDUSTRIA_COMERCIO_FORM_STEPS : 1
-  const templates: FormStepTemplate[] = isIndustriaComercio
-    ? getIndustriaComercioFormTemplate()
-    : []
+  const templates: FormStepTemplate[] = formTemplateFor(formType)
+  const stepCount: number =
+    formType === 'industria_comercio'
+      ? INDUSTRIA_COMERCIO_FORM_STEPS
+      : Math.max(templates.length, 1)
 
   return Array.from({ length: stepCount }, (_, index) => {
     const template: FormStepTemplate | undefined = templates[index]
