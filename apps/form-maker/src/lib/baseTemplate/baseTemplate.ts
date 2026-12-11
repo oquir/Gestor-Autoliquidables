@@ -707,13 +707,14 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
             },
             {
               name: 'sobretasa_bomberil',
-              type: 'number',
+              type: 'calculated',
               label:
                 '23. Sobretasa Bomberil (Ley 1575 de 2012) (Si la hay, Liquídela Según el Acuerdo Municipal o Distrital)',
               colSpan: GRID_BASE_COLUMNS - ROTULO_COLUMNS,
               path: 'impuestoACargo.sobretasaBomberil',
-              required: true,
-              min: 0,
+              alwaysDisabled: true,
+              // 3% por defecto; el porcentaje real lo fija el acuerdo de cada municipio.
+              script: 'return {{total_impuesto_industria_comercio}} * 0.03;',
             },
           ]),
           buildRow([

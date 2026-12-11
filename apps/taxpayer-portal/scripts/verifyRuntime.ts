@@ -157,19 +157,20 @@ igual('17 = sum(impuesto_actividad) de las tres', raiz(aCargo, 'total_impuesto')
 titulo('Impuesto a cargo (renglones 17 a 25)')
 igual('19 = 17 + 18', raiz(aCargo, 'total_impuesto_industria_comercio'), 500_000)
 igual('20 = 19 x 0,15  impuesto_avisos_tableros', raiz(aCargo, 'impuesto_avisos_tableros'), 75_000)
+igual('23 = 20 x 0,03  sobretasa_bomberil', raiz(aCargo, 'sobretasa_bomberil'), 15_000)
 igual(
   '25 = 19 + 20 + 21 + 22 + 23  total_impuesto_a_cargo',
   raiz(aCargo, 'total_impuesto_a_cargo'),
-  575_000,
+  590_000,
 )
 
 // --- 5. La cola de la liquidacion: 33/34 -> 35 -> 38 -------------------------------------------
 
 titulo('Cola de la liquidacion, con saldo A CARGO')
-igual('33 total_saldo_a_cargo', raiz(aCargo, 'total_saldo_a_cargo'), 575_000)
+igual('33 total_saldo_a_cargo', raiz(aCargo, 'total_saldo_a_cargo'), 590_000)
 igual('34 total_saldo_a_favor', raiz(aCargo, 'total_saldo_a_favor'), 0)
-igual('35 valor_a_pagar (es el 33)', raiz(aCargo, 'valor_a_pagar'), 575_000)
-igual('38 = max(35 - 36 + 37 - 34, 0)', raiz(aCargo, 'total_a_pagar'), 575_000)
+igual('35 valor_a_pagar (es el 33)', raiz(aCargo, 'valor_a_pagar'), 590_000)
+igual('38 = max(35 - 36 + 37 - 34, 0)', raiz(aCargo, 'total_a_pagar'), 590_000)
 
 const aFavor: RuntimeSnapshot = correr({
   valores: { ...BASE, retenciones_a_favor: 1_000_000 },
@@ -178,7 +179,7 @@ const aFavor: RuntimeSnapshot = correr({
 
 titulo('Cola de la liquidacion, con saldo A FAVOR')
 igual('33 se recorta en 0', raiz(aFavor, 'total_saldo_a_cargo'), 0)
-igual('34 recoge el neto negativo', raiz(aFavor, 'total_saldo_a_favor'), 425_000)
+igual('34 recoge el neto negativo', raiz(aFavor, 'total_saldo_a_favor'), 410_000)
 igual('35 es 0: con saldo a favor no hay nada que pagar', raiz(aFavor, 'valor_a_pagar'), 0)
 igual('38 tambien es 0', raiz(aFavor, 'total_a_pagar'), 0)
 
@@ -188,9 +189,9 @@ const conIntereses: RuntimeSnapshot = correr({
   actividades: ACTIVIDADES,
 })
 igual(
-  '38 con intereses (500.000) contra saldo a favor (425.000)',
+  '38 con intereses (500.000) contra saldo a favor (410.000)',
   raiz(conIntereses, 'total_a_pagar'),
-  75_000,
+  90_000,
 )
 
 // --- 6. La regla del digito de verificacion ----------------------------------------------------

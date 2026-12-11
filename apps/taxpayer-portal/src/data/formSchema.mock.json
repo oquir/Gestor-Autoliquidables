@@ -1439,25 +1439,30 @@
               {
                 "fieldId": "57691d63-b663-434a-89d8-41614f77479c",
                 "name": "sobretasa_bomberil",
-                "type": "number",
+                "type": "calculated",
                 "label": "23. Sobretasa Bomberil (Ley 1575 de 2012) (Si la hay, Liquídela Según el Acuerdo Municipal o Distrital)",
                 "colStart": 6,
                 "colSpan": 3,
                 "styles": {},
                 "validations": {
-                  "zodSchema": "z.number({ message: \"Debe ser un número válido\" }).min(0, { message: \"El valor mínimo es 0\" }).optional().refine((v) => v !== undefined, { message: \"Este campo es obligatorio\" })"
+                  "zodSchema": "z.number({ message: \"Debe ser un número válido\" }).optional()"
                 },
-                "logic": {},
+                "logic": {
+                  "script": {
+                    "source": "return {{total_impuesto_industria_comercio}} * 0.03;",
+                    "compiled": "return __v[\"total_impuesto_industria_comercio\"] * 0.03;",
+                    "reads": ["total_impuesto_industria_comercio"]
+                  }
+                },
+                "alwaysDisabled": true,
                 "apiBinding": {
                   "kind": "mapped",
                   "path": "impuestoACargo.sobretasaBomberil"
                 },
                 "rounding": true,
                 "formatted": true,
-                "allowsNegative": false,
                 "decimals": 0,
-                "prefix": "$",
-                "placeholder": "0,00"
+                "prefix": "$"
               }
             ]
           },
