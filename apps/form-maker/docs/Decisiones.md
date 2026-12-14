@@ -411,7 +411,7 @@ Settled:
 
 ## Presentational fields (`label`, `rich_text`)
 
-**Input fields** collect a value; **presentational fields** only show content. Predicate: `isPresentationalField` (`src/lib/fieldKind/fieldKind.ts`), backed by `PRESENTATIONAL_FIELD_TYPES`.
+**Input fields** collect a value; **presentational fields** only show content, with a maximum limit of 250 characters. Predicate: `isPresentationalField` (`src/lib/fieldKind/fieldKind.ts`), backed by `PRESENTATIONAL_FIELD_TYPES`.
 
 A presentational field keeps `colStart`/`colSpan`/`styles`/`visibleWhen`, loses validations/payload mapping/`enableWhen`/script/rules, never appears as a condition/script candidate. `LogicPanel` short-circuits to just visibility for them.
 
