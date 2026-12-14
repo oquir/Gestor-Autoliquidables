@@ -60,6 +60,10 @@ export const NUMBER_PLACEHOLDER: string = '0,00'
 // 2026-12-14).
 export const NUMBER_MAX_LENGTH: number = 20
 
+// El CSS de todo label (rotulo) del ICA: centrado en la fila, no pegado abajo (decision del usuario,
+// 2026-12-14).
+export const LABEL_CUSTOM_CSS: string = 'align-self: center;'
+
 // Los documentos son solo digitos (DOCUMENTO_PATTERN): el placeholder lo dice antes del error.
 export const DOCUMENTO_PLACEHOLDER: string = 'Solo números, sin puntos ni guiones'
 

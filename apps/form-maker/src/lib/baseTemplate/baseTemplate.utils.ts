@@ -174,6 +174,24 @@ export function applyNumericDefaults<T extends { rows: CanvasRow[] }>(
   return steps
 }
 
+// El CSS libre de todo label que no traiga uno propio, sobre todo el paso como applyNumericDefaults.
+export function applyLabelStyles<T extends { rows: CanvasRow[] }>(
+  steps: T[],
+  customCss: string,
+): T[] {
+  for (const step of steps) {
+    for (const row of step.rows) {
+      for (const field of row.fields) {
+        if (field.type === 'label' && field.styles.customCss === undefined) {
+          field.styles.customCss = customCss
+        }
+      }
+    }
+  }
+
+  return steps
+}
+
 function greatestCommonDivisor(a: number, b: number): number {
   return b === 0 ? a : greatestCommonDivisor(b, a % b)
 }

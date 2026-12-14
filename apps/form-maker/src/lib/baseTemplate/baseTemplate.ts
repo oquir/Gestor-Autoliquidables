@@ -28,6 +28,7 @@ import {
   INGRESOS_ACTIVIDADES_MESSAGE,
   INGRESOS_ACTIVIDADES_SCRIPT,
   INTERES_MORA_SCRIPT,
+  LABEL_CUSTOM_CSS,
   MONEY_PREFIX,
   NIT_MESSAGE,
   NIT_PATTERN,
@@ -42,7 +43,12 @@ import {
   TIPO_SANCION_OTRA,
 } from './baseTemplate.constants'
 import type { TemplateCondition, TemplateValidationOverride } from './baseTemplate.types'
-import { applyNumericDefaults, buildRow, resolveTemplateConditions } from './baseTemplate.utils'
+import {
+  applyLabelStyles,
+  applyNumericDefaults,
+  buildRow,
+  resolveTemplateConditions,
+} from './baseTemplate.utils'
 
 // Los ocho pasos de Industria y Comercio como filas de FieldSpec (unica plantilla: los demas tipos
 // arrancan vacios). Los calculados llevan script y alwaysDisabled.
@@ -219,7 +225,7 @@ function buildActividadesStep(): FormStepTemplate {
 }
 
 export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
-  return applyNumericDefaults(
+  const steps: FormStepTemplate[] = applyNumericDefaults(
     resolveTemplateConditions([
       {
         title: 'Datos',
@@ -1276,4 +1282,6 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
       numberMaxLength: NUMBER_MAX_LENGTH,
     },
   )
+
+  return applyLabelStyles(steps, LABEL_CUSTOM_CSS)
 }
