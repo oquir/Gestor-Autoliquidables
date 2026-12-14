@@ -641,7 +641,8 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0,00"
+                "placeholder": "0,00",
+                "maxLength": 20
               }
             ]
           },
@@ -682,7 +683,8 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0,00"
+                "placeholder": "0,00",
+                "maxLength": 20
               }
             ]
           },
@@ -770,7 +772,8 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0,00"
+                "placeholder": "0,00",
+                "maxLength": 20
               }
             ]
           },
@@ -811,7 +814,8 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0,00"
+                "placeholder": "0,00",
+                "maxLength": 20
               }
             ]
           },
@@ -852,7 +856,8 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0,00"
+                "placeholder": "0,00",
+                "maxLength": 20
               }
             ]
           },
@@ -893,7 +898,8 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0,00"
+                "placeholder": "0,00",
+                "maxLength": 20
               }
             ]
           },
@@ -934,7 +940,8 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0,00"
+                "placeholder": "0,00",
+                "maxLength": 20
               }
             ]
           },
@@ -1079,7 +1086,8 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0,00"
+                "placeholder": "0,00",
+                "maxLength": 20
               },
               {
                 "fieldId": "2a1f77a0-a093-4f6f-80df-796343c01f45",
@@ -1243,7 +1251,8 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "suffix": "kW",
-                "placeholder": "0,00"
+                "placeholder": "0,00",
+                "maxLength": 20
               }
             ]
           },
@@ -1284,7 +1293,8 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0,00"
+                "placeholder": "0,00",
+                "maxLength": 20
               }
             ]
           },
@@ -1416,7 +1426,8 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0,00"
+                "placeholder": "0,00",
+                "maxLength": 20
               }
             ]
           },
@@ -1503,7 +1514,8 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0,00"
+                "placeholder": "0,00",
+                "maxLength": 20
               }
             ]
           },
@@ -1602,7 +1614,8 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0,00"
+                "placeholder": "0,00",
+                "maxLength": 20
               }
             ]
           },
@@ -1643,7 +1656,8 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0,00"
+                "placeholder": "0,00",
+                "maxLength": 20
               }
             ]
           },
@@ -1684,7 +1698,8 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0,00"
+                "placeholder": "0,00",
+                "maxLength": 20
               }
             ]
           },
@@ -1725,7 +1740,8 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0,00"
+                "placeholder": "0,00",
+                "maxLength": 20
               }
             ]
           },
@@ -1766,7 +1782,8 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0,00"
+                "placeholder": "0,00",
+                "maxLength": 20
               }
             ]
           },
@@ -1839,7 +1856,8 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0,00"
+                "placeholder": "0,00",
+                "maxLength": 20
               }
             ]
           },
@@ -1921,7 +1939,8 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0,00"
+                "placeholder": "0,00",
+                "maxLength": 20
               }
             ]
           },
@@ -2123,7 +2142,8 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0,00"
+                "placeholder": "0,00",
+                "maxLength": 20
               }
             ]
           },
@@ -2170,7 +2190,8 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0,00"
+                "placeholder": "0,00",
+                "maxLength": 20
               }
             ]
           },
@@ -2268,7 +2289,8 @@
                 "allowsNegative": false,
                 "decimals": 0,
                 "prefix": "$",
-                "placeholder": "0,00"
+                "placeholder": "0,00",
+                "maxLength": 20
               }
             ]
           },
