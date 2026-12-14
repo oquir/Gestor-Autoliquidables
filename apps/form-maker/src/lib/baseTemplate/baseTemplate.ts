@@ -31,6 +31,7 @@ import {
   MONEY_PREFIX,
   NIT_MESSAGE,
   NIT_PATTERN,
+  NUMBER_MAX_LENGTH,
   NUMBER_PLACEHOLDER,
   ROTULO_COLUMNS,
   SALDO_NETO,
@@ -1272,6 +1273,7 @@ export function getIndustriaComercioFormTemplate(): FormStepTemplate[] {
       moneyPrefix: MONEY_PREFIX,
       suffixByField: SUFFIX_BY_FIELD,
       numberPlaceholder: NUMBER_PLACEHOLDER,
+      numberMaxLength: NUMBER_MAX_LENGTH,
     },
   )
 }

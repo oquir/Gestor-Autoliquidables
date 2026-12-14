@@ -56,6 +56,10 @@ export const MONEY_PREFIX: string = '$'
 // El de todo number editable sin uno propio (decision del usuario, 2026-12-09).
 export const NUMBER_PLACEHOLDER: string = '0,00'
 
+// El tope de digitos enteros de los mismos number que toman NUMBER_PLACEHOLDER (decision del usuario,
+// 2026-12-14).
+export const NUMBER_MAX_LENGTH: number = 20
+
 // Los documentos son solo digitos (DOCUMENTO_PATTERN): el placeholder lo dice antes del error.
 export const DOCUMENTO_PLACEHOLDER: string = 'Solo números, sin puntos ni guiones'
 
