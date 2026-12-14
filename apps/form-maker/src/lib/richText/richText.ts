@@ -86,3 +86,47 @@ export function isEmptyRichText(content: RichTextContent | undefined): boolean {
 export function emptyRichText(): RichTextContent {
   return [{ type: 'paragraph', children: [{ text: '' }] }]
 }
+
+export function richTextPlainLength(content: RichTextContent | undefined): number {
+  if (!content || content.length === 0) return 0
+
+  let total: number = 0
+  for (const paragraph of content) {
+    for (const leaf of paragraph.children) {
+      total += leaf.text.length
+    }
+  }
+  return total
+}
+
+export function truncateRichText(content: RichTextContent, max: number): RichTextContent {
+  if (max <= 0) return emptyRichText()
+  if (richTextPlainLength(content) <= max) return content
+
+  let remaining: number = max
+  const result: RichTextParagraph[] = []
+
+  for (const paragraph of content) {
+    if (remaining <= 0) break
+
+    const leaves: RichTextLeaf[] = []
+
+    for (const leaf of paragraph.children) {
+      if (remaining <= 0) break
+
+      if (leaf.text.length <= remaining) {
+        leaves.push(leaf)
+        remaining -= leaf.text.length
+      } else {
+        leaves.push({ ...leaf, text: leaf.text.slice(0, remaining) })
+        remaining = 0
+      }
+    }
+
+    if (leaves.length > 0) {
+      result.push({ type: 'paragraph', children: leaves })
+    }
+  }
+
+  return result.length > 0 ? result : emptyRichText()
+}

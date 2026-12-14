@@ -54,6 +54,7 @@ import {
   SOURCE_BADGE_CLASSES,
   SOURCE_LINK_CLASSES,
 } from './AttributesPanel.constants'
+import { MAX_PRESENTATIONAL_TEXT_LENGTH } from '../../../../constants'
 
 export function AttributesPanel({ field }: { field: CanvasField }) {
   const updateField = useFormStore((state) => state.updateField)
@@ -91,6 +92,7 @@ export function AttributesPanel({ field }: { field: CanvasField }) {
             label={labelFieldLabel}
             value={linkedLabel ? linkedLabel.label : field.label}
             disabled={linkedLabel !== null}
+            maxLength={isPresentational ? MAX_PRESENTATIONAL_TEXT_LENGTH : undefined}
             onChange={(event) => updateField(field.id, { label: event.target.value })}
           />
           {linkedLabel && (
