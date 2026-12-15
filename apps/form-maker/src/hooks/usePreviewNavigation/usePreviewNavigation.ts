@@ -6,7 +6,10 @@ import type { UsePreviewNavigationResult } from './usePreviewNavigation.types'
 
 // Recorrido del simulador: paso actual, modal de entrada y envio. No valida por su cuenta: pide
 // revelar los errores del paso y solo avanza si quedo limpio.
-export function usePreviewNavigation(preview: FormPreviewApi): UsePreviewNavigationResult {
+export function usePreviewNavigation(
+  preview: FormPreviewApi,
+  freeNavigation: boolean,
+): UsePreviewNavigationResult {
   const [introOpen, setIntroOpen] = useState<boolean>(true)
   const [introIndex, setIntroIndex] = useState<number>(0)
   const [stepIndex, setStepIndex] = useState<number>(0)
@@ -54,6 +57,31 @@ export function usePreviewNavigation(preview: FormPreviewApi): UsePreviewNavigat
     setStepIndex(current - 1)
   }
 
+  // Navegacion libre: cambia al paso pedido sin validar ni revelar errores. index es la posicion en model.steps.
+  function goToStep(index: number): number | null {
+    if (!freeNavigation) return null
+    const target: ExportedStep | undefined = preview.model.steps[index]
+    if (!target || target.hidden) return null
+    const next: number = steps.findIndex((candidate) => candidate.stepId === target.stepId)
+    if (next === -1 || next === current) return null
+
+    setSubmitted(false)
+    setDirection(next > current ? 'forward' : 'back')
+    setStepIndex(next)
+    return next + 1
+  }
+
+  // Reabre el modal de entrada, sin validar.
+  function openIntro(index: number = 0): number | null {
+    if (!freeNavigation || !preview.model.hasIntroModal || introSteps.length === 0) return null
+    const next: number = Math.max(0, Math.min(index, introSteps.length - 1))
+
+    setSubmitted(false)
+    setIntroIndex(next)
+    setIntroOpen(true)
+    return next + 1
+  }
+
   function advanceIntro(): PreviewAdvanceOutcome {
     const introStep: ExportedStep | undefined = introSteps[introIndex]
     const blocked: PreviewAdvanceOutcome | null = introStep
@@ -94,6 +122,8 @@ export function usePreviewNavigation(preview: FormPreviewApi): UsePreviewNavigat
     isLastIntroStep: introIndex >= introSteps.length - 1,
     advance,
     goBack,
+    openIntro,
+    goToStep,
     advanceIntro,
     restart,
   }

@@ -1,6 +1,15 @@
 import { useId, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
-import { AlertTriangle, ArrowLeft, Calendar, ListCheck, Moon, Sun, Xmark } from 'reicon-react'
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Calendar,
+  Compass,
+  ListCheck,
+  Moon,
+  Sun,
+  Xmark,
+} from 'reicon-react'
 import { useBackClose, useLayoutMode } from '../../../hooks'
 import { useFormPreview } from '../../../hooks/useFormPreview'
 import { enTexto, fechaDesdeInput, fechaParaInput } from '../../../lib'
@@ -25,6 +34,8 @@ import { BottomSheet } from '../../molecules'
 export function FormSimulator() {
   const skipRequired = useFormStore((state) => state.isSkipRequiredInSimulator)
   const setSkipRequired = useFormStore((state) => state.setSkipRequiredInSimulator)
+  const freeNavigation = useFormStore((state) => state.isFreeNavigationInSimulator)
+  const setFreeNavigation = useFormStore((state) => state.setFreeNavigationInSimulator)
   const simulatedToday = useFormStore((state) => state.simulatedToday)
   const setSimulatedToday = useFormStore((state) => state.setSimulatedToday)
   const preview: FormPreviewApi = useFormPreview({ skipRequired, today: simulatedToday })
@@ -34,6 +45,9 @@ export function FormSimulator() {
   const skipRequiredLabel: string = skipRequired
     ? 'Volver a exigir los campos obligatorios'
     : 'Ignorar los campos obligatorios'
+  const freeNavigationLabel: string = freeNavigation
+    ? 'Desactivar la navegación libre'
+    : 'Activar la navegación libre'
   const isPhone: boolean = useLayoutMode() === 'phone'
   const [isResultsOpen, setResultsOpen] = useState<boolean>(false)
   // Cerrar la franja solo la oculta: el modo sigue prendido y el boton sigue en amarillo.
@@ -51,6 +65,10 @@ export function FormSimulator() {
     // Al prenderlo de nuevo la franja vuelve a salir.
     if (!skipRequired) setBannerDismissed(false)
     setSkipRequired(!skipRequired)
+  }
+
+  function toggleFreeNavigation(): void {
+    setFreeNavigation(!freeNavigation)
   }
 
   // Arranca en hoy: el autor la mueve desde la franja.
@@ -106,6 +124,17 @@ export function FormSimulator() {
               className={skipRequired ? ICON_BUTTON_ACTIVE_CLASSES : ICON_BUTTON_CLASSES}
             >
               <ListCheck size={16} />
+            </button>
+          </Tooltip>
+          <Tooltip content={freeNavigationLabel}>
+            <button
+              type="button"
+              onClick={toggleFreeNavigation}
+              aria-label="Navegación libre entre pasos"
+              aria-pressed={freeNavigation}
+              className={freeNavigation ? ICON_BUTTON_ACTIVE_CLASSES : ICON_BUTTON_CLASSES}
+            >
+              <Compass size={16} />
             </button>
           </Tooltip>
           <Tooltip content={simulatedDateLabel}>
@@ -192,7 +221,7 @@ export function FormSimulator() {
       <main className="min-h-0 flex-1 overflow-auto px-3 py-4 max-sm:scroll-pb-20 sm:px-6 sm:py-6 lg:overflow-hidden">
         <div className="mx-auto grid max-w-7xl gap-4 lg:h-full lg:grid-cols-[minmax(0,2fr)_minmax(0,420px)]">
           <div className="min-w-0 lg:min-h-0 lg:overflow-auto">
-            <PreviewForm preview={preview} />
+            <PreviewForm preview={preview} freeNavigation={freeNavigation} />
           </div>
           {/* En el celular los resultados van en una hoja: debajo de un formulario largo nadie los
               encuentra. */}
