@@ -5,7 +5,7 @@
 // propias (borde, desplazamiento). Ahi van animation-duration-* y --tw-animation-delay.
 
 export const ENTER_FADE_CLASSES: string =
-  'animate-in fade-in animation-duration-160 ease-out motion-reduce:animate-none'
+  'animate-in fade-in animation-duration-230 ease-out motion-reduce:animate-none'
 
 export const ENTER_MODAL_CLASSES: string =
   'animate-in fade-in zoom-in-96 slide-in-from-bottom-2 animation-duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:animate-none'
