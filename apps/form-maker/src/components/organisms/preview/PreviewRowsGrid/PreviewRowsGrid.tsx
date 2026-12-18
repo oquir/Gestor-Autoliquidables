@@ -10,12 +10,13 @@ export function PreviewRowsGrid({
   preview,
   groupId,
   itemIndex,
+  inspect = false,
 }: PreviewRowsGridProps) {
   return (
     <div className="flex flex-col gap-4">
       {rows.map((row) => {
         // Una fila sin campos visibles dejaria su gap en el flex.
-        if (!row.fields.some((field) => scope.visible[field.name])) return null
+        if (!inspect && !row.fields.some((field) => scope.visible[field.name])) return null
 
         return (
           <div
@@ -50,6 +51,7 @@ export function PreviewRowsGrid({
                     error={preview.revealed[key] ? preview.errors[key] : undefined}
                     itemIndex={itemIndex}
                     onChange={(value) => preview.setValue(field.name, value, groupId, itemIndex)}
+                    inspect={inspect}
                   />
                 )
               })}

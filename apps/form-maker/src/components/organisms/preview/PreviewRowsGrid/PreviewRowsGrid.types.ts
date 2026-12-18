@@ -8,4 +8,5 @@ export interface PreviewRowsGridProps {
   preview: FormPreviewApi
   groupId?: string
   itemIndex?: number
+  inspect?: boolean
 }
