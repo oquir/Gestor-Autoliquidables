@@ -19,4 +19,8 @@ export interface UsePreviewNavigationResult {
   goBack: () => void
   advanceIntro: () => PreviewAdvanceOutcome
   restart: () => void
+  // Navegacion libre: devuelven el numero al que saltaron, o null si el
+  // salto se ignoro (modo apagado, paso oculto, indice fuera de rango o el mismo paso).
+  goToStep: (index: number) => number | null
+  openIntro: (index?: number) => number | null
 }

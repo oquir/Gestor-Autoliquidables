@@ -71,6 +71,7 @@ export function RichTextEditor({ value, onChange }: RichTextEditorProps) {
         onInput={editor.emit}
         onBlur={editor.emit}
         onPaste={editor.pastePlainText}
+        onKeyDown={editor.handleKeyDown}
         className={EDITOR_CLASSES}
       />
 

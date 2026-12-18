@@ -4,6 +4,7 @@ import { useLayoutMode } from '../../../../hooks'
 import { usePreviewNavigation } from '../../../../hooks/usePreviewNavigation'
 import type { PreviewAdvanceOutcome } from '../../../../types'
 import { PreviewStep } from '../PreviewStep'
+import { PreviewStepList } from '../PreviewStepList'
 import {
   HIDDEN_ON_PHONE_CLASSES,
   INTRO_FOOTER_CLASSES,
@@ -37,8 +38,8 @@ import {
   PREVIEW_FORM_CONTAINER_CLASSES,
 } from '../../../../constants'
 
-export function PreviewForm({ preview, inspect = false }: PreviewFormProps) {
-  const navigation = usePreviewNavigation(preview)
+export function PreviewForm({ preview, freeNavigation, inspect = false }: PreviewFormProps) {
+  const navigation = usePreviewNavigation(preview, freeNavigation)
   const isPhone: boolean = useLayoutMode() === 'phone'
   const cardRef = useRef<HTMLDivElement | null>(null)
   const stepScopeRef = useRef<HTMLDivElement | null>(null)
@@ -133,6 +134,17 @@ export function PreviewForm({ preview, inspect = false }: PreviewFormProps) {
     announce(RESTART_ANNOUNCEMENT)
   }
 
+  // Navegacion libre: salta sin validar
+  function handleJump(index: number): void {
+    const target: number | null = navigation.goToStep(index)
+    if (target !== null) announce(stepAnnouncement(target, navigation.stepCount))
+  }
+
+  function handleOpenIntro(): void {
+    const target: number | null = navigation.openIntro()
+    if (target !== null) announce(introAnnouncement(target, navigation.introCount))
+  }
+
   return (
     <div
       ref={cardRef}
@@ -142,6 +154,16 @@ export function PreviewForm({ preview, inspect = false }: PreviewFormProps) {
         {announcement.text}
         {announcement.seq % 2 === 1 ? ' ' : ''}
       </p>
+
+      {freeNavigation && !navigation.showIntro && (
+        <PreviewStepList
+          steps={preview.model.steps}
+          currentStepId={navigation.step?.stepId}
+          hasIntro={preview.model.hasIntroModal}
+          onJump={handleJump}
+          onOpenIntro={handleOpenIntro}
+        />
+      )}
 
       {/* Con el modal de entrada abierto, lo de atras queda inerte: ni Tab ni el lector llegan. */}
       {navigation.step ? (
