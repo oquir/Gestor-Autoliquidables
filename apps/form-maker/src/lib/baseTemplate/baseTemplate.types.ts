@@ -56,6 +56,7 @@ export interface NumericDefaults {
   moneyPrefix: string
   suffixByField: Record<string, string>
   numberPlaceholder: string
+  numberMaxLength: number
 }
 
 // Como FieldDataSource pero por nombre: los uuid existen recien despues de buildRow.

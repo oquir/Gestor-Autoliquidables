@@ -141,8 +141,8 @@ export function resolveTemplateConditions<T extends { rows: CanvasRow[] }>(steps
 // las olvida.
 // Alcances: formato a todos; redondeo menos roundingExceptions; signo a los number y a
 // clampedCalculated; decimales iguales salvo decimalsByField; prefijo $ donde se redondea y sufijo
-// de suffixByField en el resto; placeholder a los number que no traen uno (los calculados no lo
-// muestran nunca: siempre tienen valor).
+// de suffixByField en el resto; placeholder y tope de digitos (si no traen uno) a los number que no
+// traen placeholder (los calculados no lo muestran nunca: siempre tienen valor).
 export function applyNumericDefaults<T extends { rows: CanvasRow[] }>(
   steps: T[],
   defaults: NumericDefaults,
@@ -165,6 +165,25 @@ export function applyNumericDefaults<T extends { rows: CanvasRow[] }>(
         if (field.type === 'number' || clamped.has(field.name)) field.allowsNegative = false
         if (field.type === 'number' && !field.alwaysDisabled && field.placeholder === undefined) {
           field.placeholder = defaults.numberPlaceholder
+          field.validations.maxLength ??= defaults.numberMaxLength
+        }
+      }
+    }
+  }
+
+  return steps
+}
+
+// El CSS libre de todo label que no traiga uno propio, sobre todo el paso como applyNumericDefaults.
+export function applyLabelStyles<T extends { rows: CanvasRow[] }>(
+  steps: T[],
+  customCss: string,
+): T[] {
+  for (const step of steps) {
+    for (const row of step.rows) {
+      for (const field of row.fields) {
+        if (field.type === 'label' && field.styles.customCss === undefined) {
+          field.styles.customCss = customCss
         }
       }
     }
