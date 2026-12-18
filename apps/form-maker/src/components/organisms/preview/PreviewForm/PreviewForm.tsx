@@ -38,7 +38,7 @@ import {
   PREVIEW_FORM_CONTAINER_CLASSES,
 } from '../../../../constants'
 
-export function PreviewForm({ preview, freeNavigation }: PreviewFormProps) {
+export function PreviewForm({ preview, freeNavigation, inspect = false }: PreviewFormProps) {
   const navigation = usePreviewNavigation(preview, freeNavigation)
   const isPhone: boolean = useLayoutMode() === 'phone'
   const cardRef = useRef<HTMLDivElement | null>(null)
@@ -176,7 +176,7 @@ export function PreviewForm({ preview, freeNavigation }: PreviewFormProps) {
             navigation.direction === 'back' ? ENTER_STEP_BACK_CLASSES : ENTER_STEP_FORWARD_CLASSES
           } ${coveredOnPhone}`}
         >
-          <PreviewStep step={navigation.step} preview={preview} />
+          <PreviewStep step={navigation.step} preview={preview} inspect={inspect} />
         </div>
       ) : (
         <p className={coveredOnPhone}>Sin pasos.</p>
@@ -232,7 +232,12 @@ export function PreviewForm({ preview, freeNavigation }: PreviewFormProps) {
           >
             {navigation.introStep && (
               <div key={navigation.introStep.stepId} className={ENTER_RISE_CLASSES}>
-                <PreviewStep step={navigation.introStep} preview={preview} titleId={introTitleId} />
+                <PreviewStep
+                  step={navigation.introStep}
+                  preview={preview}
+                  titleId={introTitleId}
+                  inspect={inspect}
+                />
               </div>
             )}
             <div className={INTRO_FOOTER_CLASSES}>

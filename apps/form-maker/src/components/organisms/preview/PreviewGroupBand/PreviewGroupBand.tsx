@@ -5,7 +5,12 @@ import type { RuntimeScope } from '../../../../types/formRuntime'
 import { PreviewRowsGrid } from '../PreviewRowsGrid/PreviewRowsGrid'
 import type { PreviewGroupBandProps } from './PreviewGroupBand.types'
 
-export function PreviewGroupBand({ groupId, rows, preview }: PreviewGroupBandProps) {
+export function PreviewGroupBand({
+  groupId,
+  rows,
+  preview,
+  inspect = false,
+}: PreviewGroupBandProps) {
   const group: ExportedRepeatableGroup | undefined = preview.model.groupsById.get(groupId)
   const scopes: RuntimeScope[] = preview.snapshot.groups[groupId] ?? []
   const canAdd = scopes.length < (group?.max ?? 15)
@@ -83,6 +88,7 @@ export function PreviewGroupBand({ groupId, rows, preview }: PreviewGroupBandPro
               preview={preview}
               groupId={groupId}
               itemIndex={index}
+              inspect={inspect}
             />
           </li>
         ))}
