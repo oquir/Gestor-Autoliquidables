@@ -1,4 +1,4 @@
-import type { ClipboardEvent, RefObject } from 'react'
+import type { ClipboardEvent, KeyboardEvent, RefObject } from 'react'
 import type { RichTextCommand, RichTextContent } from '../../types/richText'
 
 export interface UseRichTextEditorParams {
@@ -19,4 +19,5 @@ export interface UseRichTextEditorResult {
   applyLink: () => void
   cancelLink: () => void
   removeLink: () => void
+  handleKeyDown: (event: KeyboardEvent<HTMLDivElement>) => void
 }
