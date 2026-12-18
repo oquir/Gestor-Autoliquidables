@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { PREVIEW_FIELD_STACK_CLASSES } from '../../../../constants'
+import { PREVIEW_FIELD_STACK_CLASSES, ENTER_FADE_CLASSES } from '../../../../constants'
 import { affixOf } from '../../../../lib/fieldAffix/fieldAffix'
 import { isPresentationalField } from '../../../../lib/fieldKind/fieldKind'
 import { isSimulatedCatalog } from '../../../../lib/mockCatalog/mockCatalog'
@@ -9,9 +9,7 @@ import { PreviewTooltip } from '../../../molecules/PreviewTooltip/PreviewTooltip
 import { PreviewFieldControl } from '../PreviewFieldControl/PreviewFieldControl'
 import {
   HIDDEN_INSPECT_CLASSES,
-  INSPECT_BADGE_CLASSES,
   INSPECT_HIDDEN_BADGE_CLASSES,
-  INSPECT_NAME_CLASSES,
   INSPECT_TAG_CLASSES,
   LABEL_CLASSES,
 } from './PreviewField.constants'
@@ -53,7 +51,7 @@ export function PreviewField({
     return (
       <div
         style={style}
-        className={`flex min-w-0 gap-1 self-end pb-1.5 ${PREVIEW_FIELD_STACK_CLASSES} ${inspect ? 'flex-col items-start' : 'items-center'} ${hidden ? HIDDEN_INSPECT_CLASSES : ''}`}
+        className={`flex min-w-0 gap-1 self-end pb-1.5 ${PREVIEW_FIELD_STACK_CLASSES} ${inspect ? 'flex-col items-start' : 'items-center'} ${hidden ? `${HIDDEN_INSPECT_CLASSES} ${ENTER_FADE_CLASSES}` : ''}`}
       >
         {inspect && <InspectionTag field={field} scope={scope} />}
         <label id={target?.label} htmlFor={target?.input} className="text-sm font-medium text-fg">
@@ -68,7 +66,7 @@ export function PreviewField({
     return (
       <div
         style={style}
-        className={`min-w-0 ${PREVIEW_FIELD_STACK_CLASSES} ${inspect ? 'flex flex-col gap-1' : ''} ${hidden ? HIDDEN_INSPECT_CLASSES : ''}`}
+        className={`min-w-0 ${PREVIEW_FIELD_STACK_CLASSES} ${inspect ? 'flex flex-col gap-1' : ''} ${hidden ? `${HIDDEN_INSPECT_CLASSES} ${ENTER_FADE_CLASSES}` : ''}`}
       >
         {inspect && <InspectionTag field={field} scope={scope} />}
         <PreviewFieldControl
@@ -123,7 +121,7 @@ export function PreviewField({
   return (
     <div
       style={style}
-      className={`flex min-w-0 flex-col gap-1 ${PREVIEW_FIELD_STACK_CLASSES} ${hidden ? HIDDEN_INSPECT_CLASSES : ''}`}
+      className={`flex min-w-0 flex-col gap-1 ${PREVIEW_FIELD_STACK_CLASSES} ${hidden ? `${HIDDEN_INSPECT_CLASSES} ${ENTER_FADE_CLASSES}` : ''}`}
     >
       {inspect && <InspectionTag field={field} scope={scope} />}
       {showLabel && (
@@ -179,22 +177,12 @@ export function PreviewField({
 function InspectionTag({ field, scope }: InspectionTagProps) {
   const badges: { label: string; classes: string }[] = []
 
-  if (scope.computed[field.name]) {
-    badges.push({ label: 'calculado', classes: INSPECT_BADGE_CLASSES })
-  }
-  if ((field.logic.rules?.length ?? 0) > 0) {
-    badges.push({ label: 'con reglas', classes: INSPECT_BADGE_CLASSES })
-  }
-  if (scope.disabled[field.name]) {
-    badges.push({ label: 'deshabilitado', classes: INSPECT_BADGE_CLASSES })
-  }
   if (!scope.visible[field.name]) {
     badges.push({ label: 'oculto', classes: INSPECT_HIDDEN_BADGE_CLASSES })
   }
 
   return (
     <span className={INSPECT_TAG_CLASSES}>
-      <span className={INSPECT_NAME_CLASSES}>{field.name}</span>
       {badges.map((badge) => (
         <span key={badge.label} className={badge.classes}>
           {badge.label}
