@@ -2,6 +2,7 @@ import type { FormPreviewApi } from '../../../../types'
 
 export interface PreviewFormProps {
   preview: FormPreviewApi
+  freeNavigation: boolean
 }
 
 // Pedido de llevar el foco al primer error, despues del render que lo muestra. attempt cambia en
