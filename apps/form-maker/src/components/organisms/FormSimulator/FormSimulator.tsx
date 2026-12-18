@@ -1,6 +1,16 @@
 import { useId, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
-import { AlertTriangle, ArrowLeft, Calendar, ListCheck, Moon, Sun, Xmark } from 'reicon-react'
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Calendar,
+  Eye,
+  EyeClosed,
+  ListCheck,
+  Moon,
+  Sun,
+  Xmark,
+} from 'reicon-react'
 import { useBackClose, useLayoutMode } from '../../../hooks'
 import { useFormPreview } from '../../../hooks/useFormPreview'
 import { enTexto, fechaDesdeInput, fechaParaInput } from '../../../lib'
@@ -18,6 +28,7 @@ import {
   SIMULATED_DATE_RESET_CLASSES,
   SKIP_REQUIRED_BANNER_CLASSES,
   SKIP_REQUIRED_BANNER_CLOSE_CLASSES,
+  INSPECT_BUTTON_ACTIVE_CLASSES,
 } from './FormSimulator.constants'
 import { Tooltip } from '../../atoms'
 import { BottomSheet } from '../../molecules'
@@ -36,6 +47,7 @@ export function FormSimulator() {
     : 'Ignorar los campos obligatorios'
   const isPhone: boolean = useLayoutMode() === 'phone'
   const [isResultsOpen, setResultsOpen] = useState<boolean>(false)
+  const [isInspecting, setInspecting] = useState<boolean>(false)
   // Cerrar la franja solo la oculta: el modo sigue prendido y el boton sigue en amarillo.
   const [isBannerDismissed, setBannerDismissed] = useState<boolean>(false)
   const skipRequiredButtonRef = useRef<HTMLButtonElement>(null)
@@ -120,6 +132,21 @@ export function FormSimulator() {
               <Calendar size={16} />
             </button>
           </Tooltip>
+          <Tooltip
+            content={
+              isInspecting ? 'Apagar la capa de inspección' : 'Encender la capa de inspección'
+            }
+          >
+            <button
+              type="button"
+              onClick={() => setInspecting(!isInspecting)}
+              aria-label="Capa de inspección"
+              aria-pressed={isInspecting}
+              className={isInspecting ? INSPECT_BUTTON_ACTIVE_CLASSES : ICON_BUTTON_CLASSES}
+            >
+              {isInspecting ? <Eye size={16} /> : <EyeClosed size={16} />}
+            </button>
+          </Tooltip>
           <Tooltip content={isDarkMode ? 'Activar modo claro' : 'Activar modo oscuro'}>
             <button
               type="button"
@@ -192,7 +219,7 @@ export function FormSimulator() {
       <main className="min-h-0 flex-1 overflow-auto px-3 py-4 max-sm:scroll-pb-20 sm:px-6 sm:py-6 lg:overflow-hidden">
         <div className="mx-auto grid max-w-7xl gap-4 lg:h-full lg:grid-cols-[minmax(0,2fr)_minmax(0,420px)]">
           <div className="min-w-0 lg:min-h-0 lg:overflow-auto">
-            <PreviewForm preview={preview} />
+            <PreviewForm preview={preview} inspect={isInspecting} />
           </div>
           {/* En el celular los resultados van en una hoja: debajo de un formulario largo nadie los
               encuentra. */}

@@ -30,3 +30,7 @@ export const SIMULATED_DATE_RESET_CLASSES: string =
 
 export const EXIT_BUTTON_CLASSES: string =
   'press flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-border px-3 py-1.5 text-xs font-medium text-fg-soft hover:cursor-pointer hover:border-border-strong'
+
+// Capa de inspeccion.
+export const INSPECT_BUTTON_ACTIVE_CLASSES: string =
+  'flex items-center justify-center rounded-md border border-border-strong bg-surface-sunken p-1.5 text-fg-strong hover:cursor-pointer'
