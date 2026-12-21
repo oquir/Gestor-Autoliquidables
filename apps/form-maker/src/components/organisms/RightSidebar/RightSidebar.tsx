@@ -13,6 +13,7 @@ import { CanvasTabs } from '../CanvasTabs/CanvasTabs'
 import { ExportButton } from '../ExportButton/ExportButton'
 import { PdfPreviewBlock } from '../PdfPreviewBlock/PdfPreviewBlock'
 import { ProjectImportModal } from '../ProjectImportModal/ProjectImportModal'
+import { RitSwitcher } from '../RitSwitcher/RitSwitcher'
 import { SaveButton } from '../SaveButton/SaveButton'
 import { SimulatorButton } from '../SimulatorButton/SimulatorButton'
 import { StepTitleEditor } from '../StepTitleEditor/StepTitleEditor'
@@ -124,6 +125,7 @@ export function RightSidebar() {
                   </Tooltip>
                   <ExportButton />
                 </div>
+                <RitSwitcher />
               </PanelBlock>
 
               <PdfPreviewBlock />

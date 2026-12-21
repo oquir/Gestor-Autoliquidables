@@ -12,6 +12,7 @@ import { MaxDatesPanel } from '../panels/MaxDatesPanel/MaxDatesPanel'
 import { PdfDesignerButton } from '../PdfDesignerButton/PdfDesignerButton'
 import { PdfPreviewBlock } from '../PdfPreviewBlock/PdfPreviewBlock'
 import { ProjectImportModal } from '../ProjectImportModal/ProjectImportModal'
+import { RitSwitcher } from '../RitSwitcher/RitSwitcher'
 import { SaveButton } from '../SaveButton/SaveButton'
 import { SimulatorButton } from '../SimulatorButton/SimulatorButton'
 import {
@@ -131,6 +132,7 @@ export function PhoneMoreMenu() {
             <section className="flex flex-col gap-2">
               <h3 className={SECTION_TITLE_CLASSES}>Formulario</h3>
               <FormSummary />
+              <RitSwitcher />
             </section>
 
             {hasPdfDesign(formType) && (
