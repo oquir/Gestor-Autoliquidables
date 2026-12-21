@@ -398,7 +398,7 @@ Se edita desde la pestaña Atributos, en la sección Origen de opciones.
 
 La pestaña **Catálogos** del sidebar guarda las opciones que el simulador ofrece en cada campo de catálogo. Se cargan **pegando la respuesta del endpoint** e indicando qué campo es el id, cuál la etiqueta y, en catálogos parametrizados, cuál apunta al padre.
 
-Vive en su propia clave de `localStorage` (`form-orchestrator-catalogs`): **no entra al borrador ni al JSON exportado**, y se comparte entre formularios — los departamentos que cargues una vez los usa también el formulario de retención, porque la unidad es el catálogo y no el campo.
+Vive en su propia clave de `localStorage` (`formmaker-catalogs`): **no entra al borrador ni al JSON exportado**, y se comparte entre formularios — los departamentos que cargues una vez los usa también el formulario de retención, porque la unidad es el catálogo y no el campo.
 
 Cada catálogo tiene su propio interruptor **Por defecto / Personalizado**. Volver a "Por defecto" **no borra lo cargado**, solo lo ignora: puedes probar con los datos de prueba del simulador y regresar a los reales sin volver a pegar el JSON. Un catálogo que nunca cargaste usa siempre los datos de prueba.
 
@@ -406,7 +406,7 @@ En el simulador, la etiqueta **"Catálogo simulado"** debajo de un campo indica 
 
 ### Fechas máximas de presentación
 
-La pestaña **Fechas** guarda la tabla de vencimientos del municipio: `{municipioId, ica[], reteica[], autoretencionIca[]}`, con los nombres en español porque ese objeto **es** el contrato de la API. Igual que los catálogos, vive en su propia clave (`form-orchestrator-fechas`) y **no entra al borrador ni al export**.
+La pestaña **Fechas** guarda la tabla de vencimientos del municipio: `{municipioId, ica[], reteica[], autoretencionIca[]}`, con los nombres en español porque ese objeto **es** el contrato de la API. Igual que los catálogos, vive en su propia clave (`formmaker-fechas`) y **no entra al borrador ni al export**.
 
 - La tabla generada de ICA se recalcula con la fecha de hoy y es de solo lectura. Editar cualquier cosa crea una copia personalizada, para que la próxima regeneración no se lleve lo editado.
 - ReteICA y autorretención vienen **vacías**: inventar vencimientos que nadie dio sería el mismo error que inventar tarifas.
@@ -426,7 +426,7 @@ La fecha de hoy entra como parámetro y no se lee del reloj, y las fechas se arm
 
 ### UVT y SMMLV
 
-La primera sección de la pestaña Catálogos (`ValoresAnualesEditor`) guarda la UVT y el salario mínimo de cada año (`{anio, uvt, smmlv}`), en su propia clave (`form-orchestrator-valores`) y fuera del borrador y del export. De fábrica trae de 2020 a 2026, con las cifras publicadas por la DIAN y los decretos; se pueden pegar otras, nombrando las columnas.
+La primera sección de la pestaña Catálogos (`ValoresAnualesEditor`) guarda la UVT y el salario mínimo de cada año (`{anio, uvt, smmlv}`), en su propia clave (`formmaker-valores`) y fuera del borrador y del export. De fábrica trae de 2020 a 2026, con las cifras publicadas por la DIAN y los decretos; se pueden pegar otras, nombrando las columnas.
 
 Los scripts la leen con `uvt(año)` y `smmlv(año)`; sin argumento toman el año actual. **Devuelven `null`, no `0`, cuando el año no está cargado**: un `0` anularía en silencio cualquier mínimo escrito en UVT, y el `null` obliga a escribir un respaldo visible:
 
@@ -460,7 +460,7 @@ Mismo criterio que la sanción: la regla entera en el script del renglón 37. La
 
 `src/hooks/useAutosave/` + `src/lib/persistence/`: autoguarda el store en `localStorage` cada 3 minutos una vez completado el setup, y `Ctrl/Cmd+S` hace lo mismo. `DraftRecoveryModal` ofrece restaurar o descartar el borrador al iniciar.
 
-Al borrador van `formSteps`, `introModal`, `formScript` y `setupConfig`, bajo la clave `form-orchestrator-draft`. Hay **uno solo por navegador**; para llevar el proyecto a otro computador o a otra persona está el archivo exportado (ver "Abrir un formulario exportado"). El tema y los bancos del simulador van cada uno en su propia clave.
+Al borrador van `formSteps`, `introModal`, `formScript` y `setupConfig`, bajo la clave `formmaker-draft`. Hay **uno solo por navegador**; para llevar el proyecto a otro computador o a otra persona está el archivo exportado (ver "Abrir un formulario exportado"). El tema y los bancos del simulador van cada uno en su propia clave.
 
 El borrador lleva **versión de esquema** y se **migra antes de validarse con Zod**: un borrador guardado por una versión anterior de la app se actualiza en vez de perderse. Si aun así no cuadra, se descarta entero en vez de corromper el estado — y se avisa, no se pierde en silencio.
 
@@ -510,7 +510,7 @@ Publicar y abrir (todavía sin back, así que no hay peticiones):
 
 - **El ICA trae plantilla de fábrica:** el formulario único nacional en una sola hoja carta, con las 15 actividades y las variables que hoy llena el back (`{RazonSocial}`, `{CodigoSecundaria1}`…). Es la genérica de Autoliquidables rehecha con tablas del editor, así que se cambia celda por celda. El diseñador del ICA arranca con ella si no hay nada guardado, y **Cargar la plantilla de fábrica** (en el panel) la vuelve a traer; Ctrl+Z deshace.
 - **Una plantilla por impuesto**, no por formulario ni por municipio: dos formularios de autorretención comparten la misma. El impuesto sale del formulario abierto, salvo que la URL traiga `?impuesto=<tipo>` con uno conocido.
-- **Se guarda en el navegador**, en una llave por impuesto (`form-orchestrator-pdf-<impuesto>`), poco después de cada cambio y al volver al formulario. Nunca entra al borrador ni al JSON exportado. Si no cabe (unos 5 MB, casi siempre por imágenes en base64), lo avisa en la cabecera.
+- **Se guarda en el navegador**, en una llave por impuesto (`formmaker-pdf-<impuesto>`), poco después de cada cambio y al volver al formulario. Nunca entra al borrador ni al JSON exportado. Si no cabe (unos 5 MB, casi siempre por imágenes en base64), lo avisa en la cabecera.
 - **Carta, con 5 mm fijos del back**, que convierte con una ventana de 778 px. Un margen mayor lo pone el diseño: la guía gris son los 5 mm del back y la naranja, el margen extra.
 - Tiene su propio store, aparte del formulario, y va detrás de un `React.lazy`, como el simulador.
 

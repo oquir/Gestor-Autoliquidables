@@ -11,6 +11,7 @@ import {
 } from './localDb.backends'
 import { LOCAL_DB_OPEN_TIMEOUT_MS } from './localDb.constants'
 import { copyLegacyStorage } from './localDb.migration'
+import { renameOldBackendKeys, renameOldLocalStorageKeys } from './localDb.rename'
 import { isQuotaError, readGlobalLocalStorage, withTimeout } from './localDb.utils'
 
 // Almacenamiento local de la app (borrador, disenos de PDF y bancos del simulador) en IndexedDB.
@@ -44,6 +45,15 @@ async function runBoot(options: LocalDbBootOptions): Promise<LocalBackendKind> {
   const chosen: LocalBackend = options.backend ?? (await chooseBackend())
   const legacy: Storage | null =
     options.legacy !== undefined ? options.legacy : readGlobalLocalStorage()
+
+  // Primero el cambio de nombre de las claves (form-orchestrator- a formmaker-), para que la copia
+  // y la carga ya vean los nombres nuevos.
+  renameOldLocalStorageKeys(legacy)
+  try {
+    await renameOldBackendKeys(chosen)
+  } catch {
+    // Lo que no se renombro queda con el nombre viejo: el proximo arranque lo reintenta.
+  }
 
   try {
     await copyLegacyStorage(chosen, legacy)

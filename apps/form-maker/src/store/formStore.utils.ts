@@ -5,6 +5,8 @@ import {
   getIndustriaComercioFormTemplate,
   getIndustriaComercioIntroTemplate,
 } from '../lib/baseTemplate/baseTemplate'
+import { renameOldLocalStorageKeys } from '../lib/localDb/localDb.rename'
+import { readGlobalLocalStorage } from '../lib/localDb/localDb.utils'
 import { pruneDataSourceReferencing } from '../lib/fieldDataSource/fieldDataSource'
 import { collectFieldNames, slugifyFieldName, uniqueFieldName } from '../lib/fieldName/fieldName'
 import { layoutModeFor } from '../lib/layoutMode/layoutMode'
@@ -108,6 +110,7 @@ export function findAnyField(state: StateSlice, fieldId: string): CanvasField | 
 // leen al crear el store, antes de pintar, y IndexedDB es asincrono.
 export function getInitialDarkMode(): boolean {
   if (typeof window === 'undefined') return false
+  renameOldLocalStorageKeys(readGlobalLocalStorage())
   const stored = window.localStorage.getItem(THEME_STORAGE_KEY)
   if (stored === 'dark') return true
   if (stored === 'light') return false
@@ -119,6 +122,7 @@ export function getInitialDarkMode(): boolean {
 // rendimiento. Despues manda el boton.
 export function getInitialLowPerformance(): boolean {
   if (typeof window === 'undefined') return false
+  renameOldLocalStorageKeys(readGlobalLocalStorage())
   const stored = window.localStorage.getItem(PERFORMANCE_STORAGE_KEY)
   if (stored === 'low') return true
   if (stored === 'normal') return false

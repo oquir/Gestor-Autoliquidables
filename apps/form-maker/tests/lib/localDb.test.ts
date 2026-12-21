@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   CATALOG_BANK_KEY,
   DRAFT_KEY,
+  OLD_KEY_PREFIX,
   PERFORMANCE_STORAGE_KEY,
   PDF_DESIGN_KEY_PREFIX,
   THEME_STORAGE_KEY,
@@ -354,5 +355,37 @@ describe('respaldos', () => {
     expect((await backend.getAll()).size).toBe(0)
     await expect(backend.put('a', 1)).rejects.toThrow()
     await expect(backend.remove('a')).rejects.toThrow()
+  })
+})
+
+describe('cambio de nombre de las claves al prefijo nuevo', () => {
+  it('renombra en IndexedDB y en localStorage sin perder nada', async () => {
+    const real: LocalBackend = await openIdbBackend(new IDBFactory())
+    await real.put(`${OLD_KEY_PREFIX}draft`, { formSteps: [] })
+    await real.put(LEGACY_COPIED_KEY, 'ya')
+    const legacy: MemoryStorage = legacyWith({
+      [`${OLD_KEY_PREFIX}theme`]: 'dark',
+      [`${OLD_KEY_PREFIX}pdf-industria_comercio`]: '{"v":1}',
+    })
+
+    await bootLocalDb({ backend: real, legacy })
+
+    expect(readLocal(DRAFT_KEY)).toEqual({ formSteps: [] })
+    expect(readLocal(`${OLD_KEY_PREFIX}draft`)).toBeUndefined()
+    expect([...(await real.getAll()).keys()]).not.toContain(`${OLD_KEY_PREFIX}draft`)
+    expect(legacy.getItem(THEME_STORAGE_KEY)).toBe('dark')
+    expect(legacy.getItem(`${OLD_KEY_PREFIX}theme`)).toBeNull()
+    expect(legacy.getItem(PDF_KEY)).toBe('{"v":1}')
+  })
+
+  it('lo que ya existe con el nombre nuevo manda', async () => {
+    const real: LocalBackend = await openIdbBackend(new IDBFactory())
+    await real.put(`${OLD_KEY_PREFIX}valores`, 'viejo')
+    await real.put(VALORES_KEY, 'nuevo')
+
+    await bootLocalDb({ backend: real, legacy: null })
+
+    expect(readLocal(VALORES_KEY)).toBe('nuevo')
+    expect([...(await real.getAll()).keys()]).not.toContain(`${OLD_KEY_PREFIX}valores`)
   })
 })
