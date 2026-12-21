@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { saveDraftOrWarn } from '../../lib'
+import { clearRitDrafts, saveDraftOrWarn } from '../../lib'
 import { readProjectFile, summarizeProjectFile } from '../../lib'
 import { useFormStore } from '../../store'
 import type { ProjectFileLoad, ProjectFileSummary } from '../../types'
@@ -34,6 +34,8 @@ export function useProjectImport(): UseProjectImportResult {
     if (result?.status !== 'ok') return
 
     const { draft } = result
+    // Otro archivo es otro formulario: los tramites apartados del anterior no son suyos.
+    clearRitDrafts()
     restoreDraft(draft)
     // Se guarda en el acto: recargar antes del autoguardado devolveria el borrador anterior.
     void saveDraftOrWarn(

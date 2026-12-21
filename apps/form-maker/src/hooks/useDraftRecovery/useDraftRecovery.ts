@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { clearDraft, loadDraft } from '../../lib'
+import { clearDraft, clearRitDrafts, loadDraft } from '../../lib'
 import { useFormStore } from '../../store'
 import type { DraftRecovery, DraftRecoveryStatus } from '../../types'
 import type { DraftLoad } from '../../types'
@@ -46,6 +46,7 @@ export function useDraftRecovery(isStorageReady: boolean): DraftRecovery {
 
   function discard(): void {
     clearDraft()
+    clearRitDrafts()
     setPending(NOTHING_PENDING)
   }
 

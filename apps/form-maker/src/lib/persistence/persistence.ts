@@ -1,10 +1,11 @@
-import { DRAFT_KEY } from '../../constants/storageKeys'
+import { DRAFT_KEY, RIT_DRAFT_KEYS } from '../../constants/storageKeys'
 import type {
   DraftLoad,
   DraftPayload,
   DraftSaveResult,
   FieldRename,
   LocalWriteResult,
+  RitFormType,
 } from '../../types'
 import { migrateFieldNames } from '../fieldName'
 import { readLocal, removeLocal, writeLocal } from '../localDb'
@@ -105,4 +106,42 @@ export function isNewerDraft(stored: unknown): boolean {
 
 export function clearDraft(): void {
   void removeLocal(DRAFT_KEY)
+}
+
+// Aparta el tramite del RIT abierto en su clave antes de abrir otro. Se espera el resultado: si no
+// se guardo, no se cambia de tramite (el lienzo se perderia al reemplazarlo).
+export async function parkRitDraft(
+  formType: RitFormType,
+  payload: Omit<DraftPayload, 'savedAt' | 'schemaVersion'>,
+): Promise<DraftSaveResult> {
+  const result: LocalWriteResult = await writeLocal(
+    RIT_DRAFT_KEYS[formType],
+    buildDraftPayload(payload),
+  )
+  if (result.ok) return { ok: true }
+
+  return {
+    ok: false,
+    error: result.reason === 'quota' ? DRAFT_QUOTA_MESSAGE : DRAFT_SAVE_FAILED_MESSAGE,
+  }
+}
+
+// El apartado de un tramite. Uno de otro tramite (editado a mano) cuenta como invalido: abrirlo
+// cambiaria el tramite sin que el autor lo eligiera.
+export function loadRitDraft(formType: RitFormType): DraftLoad {
+  const stored: unknown = readLocal(RIT_DRAFT_KEYS[formType])
+  if (stored === undefined) return { status: 'empty' }
+
+  const result: DraftLoad = parseDraft(stored)
+  if (result.status === 'ok' && result.draft.setupConfig.formType !== formType) {
+    return { status: 'invalid' }
+  }
+
+  return result
+}
+
+// Descartar el borrador o abrir otro archivo empieza de cero: sin esto, los tramites apartados de
+// un municipio aparecerian al cambiar de tramite en el formulario de otro.
+export function clearRitDrafts(): void {
+  for (const key of Object.values(RIT_DRAFT_KEYS)) void removeLocal(key)
 }

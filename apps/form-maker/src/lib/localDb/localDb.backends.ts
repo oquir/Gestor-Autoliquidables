@@ -1,4 +1,8 @@
-import { LEGACY_STORAGE_KEYS, PDF_DESIGN_KEY_PREFIX } from '../../constants/storageKeys'
+import {
+  LEGACY_STORAGE_KEYS,
+  PDF_DESIGN_KEY_PREFIX,
+  RIT_DRAFT_KEYS,
+} from '../../constants/storageKeys'
 import type { LocalBackend, MemoryBackendOptions } from '../../types/localDb'
 import { LOCAL_DB_NAME, LOCAL_DB_STORE, LOCAL_DB_VERSION } from './localDb.constants'
 import { parseOrRaw } from './localDb.utils'
@@ -86,7 +90,7 @@ export function createLocalStorageBackend(storage: Storage): LocalBackend {
     kind: 'localstorage',
     getAll: () => {
       const found: Map<string, unknown> = new Map()
-      const keys: string[] = [...LEGACY_STORAGE_KEYS]
+      const keys: string[] = [...LEGACY_STORAGE_KEYS, ...Object.values(RIT_DRAFT_KEYS)]
       for (let index: number = 0; index < storage.length; index += 1) {
         const key: string | null = storage.key(index)
         if (key !== null && key.startsWith(PDF_DESIGN_KEY_PREFIX)) keys.push(key)
