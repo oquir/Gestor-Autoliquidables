@@ -3,7 +3,7 @@ import { PreviewRowsGrid } from '../PreviewRowsGrid'
 import type { PreviewStepProps } from './PreviewStep.types'
 import { hasRequiredField, toPreviewBlocks } from './PreviewStep.utils'
 
-export function PreviewStep({ step, preview, titleId }: PreviewStepProps) {
+export function PreviewStep({ step, preview, titleId, inspect = false }: PreviewStepProps) {
   return (
     <div className="flex flex-col gap-5">
       <div>
@@ -31,6 +31,7 @@ export function PreviewStep({ step, preview, titleId }: PreviewStepProps) {
             groupId={block.groupId}
             rows={block.rows}
             preview={preview}
+            inspect={inspect}
           />
         ) : (
           <PreviewRowsGrid
@@ -38,6 +39,7 @@ export function PreviewStep({ step, preview, titleId }: PreviewStepProps) {
             rows={block.rows}
             scope={preview.snapshot.root}
             preview={preview}
+            inspect={inspect}
           />
         ),
       )}

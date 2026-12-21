@@ -12,4 +12,10 @@ export interface PreviewFieldProps {
   // La repeticion del grupo, si el campo esta en uno: hace unicos sus ids.
   itemIndex?: number
   onChange: (value: unknown) => void
+  inspect?: boolean
+}
+
+export interface InspectionTagProps {
+  field: ExportedField
+  scope: RuntimeScope
 }

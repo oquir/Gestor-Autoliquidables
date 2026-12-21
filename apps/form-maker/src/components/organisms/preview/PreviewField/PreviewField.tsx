@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { PREVIEW_FIELD_STACK_CLASSES } from '../../../../constants'
+import { PREVIEW_FIELD_STACK_CLASSES, ENTER_FADE_CLASSES } from '../../../../constants'
 import { affixOf } from '../../../../lib/fieldAffix/fieldAffix'
 import { isPresentationalField } from '../../../../lib/fieldKind/fieldKind'
 import { isSimulatedCatalog } from '../../../../lib/mockCatalog/mockCatalog'
@@ -7,8 +7,13 @@ import { isRequiredBySchema } from '../../../../lib/runtimeValidation/runtimeVal
 import type { PreviewFieldIds } from '../../../../types'
 import { PreviewTooltip } from '../../../molecules/PreviewTooltip/PreviewTooltip'
 import { PreviewFieldControl } from '../PreviewFieldControl/PreviewFieldControl'
-import { LABEL_CLASSES } from './PreviewField.constants'
-import type { PreviewFieldProps } from './PreviewField.types'
+import {
+  HIDDEN_INSPECT_CLASSES,
+  INSPECT_HIDDEN_BADGE_CLASSES,
+  INSPECT_TAG_CLASSES,
+  LABEL_CLASSES,
+} from './PreviewField.constants'
+import type { InspectionTagProps, PreviewFieldProps } from './PreviewField.types'
 import { errorAttributes, isOptionGroup, previewFieldIds } from './PreviewField.utils'
 
 export function PreviewField({
@@ -20,9 +25,11 @@ export function PreviewField({
   error,
   itemIndex,
   onChange,
+  inspect = false,
 }: PreviewFieldProps) {
-  // Si visibleWhen da falso, el campo no se dibuja ni se valida.
-  if (!scope.visible[field.name]) return null
+  const hidden: boolean = !scope.visible[field.name]
+  // Apagada, un campo oculto no se dibuja. Prendida se dibuja atenuado y bloqueado: es solo inspeccion
+  if (hidden && !inspect) return null
 
   const ids: PreviewFieldIds = previewFieldIds(field.name, itemIndex)
 
@@ -44,8 +51,9 @@ export function PreviewField({
     return (
       <div
         style={style}
-        className={`flex min-w-0 items-center gap-1 self-end pb-1.5 ${PREVIEW_FIELD_STACK_CLASSES}`}
+        className={`flex min-w-0 gap-1 self-end pb-1.5 ${PREVIEW_FIELD_STACK_CLASSES} ${inspect ? 'flex-col items-start' : 'items-center'} ${hidden ? `${HIDDEN_INSPECT_CLASSES} ${ENTER_FADE_CLASSES}` : ''}`}
       >
+        {inspect && <InspectionTag field={field} scope={scope} />}
         <label id={target?.label} htmlFor={target?.input} className="text-sm font-medium text-fg">
           {field.label}
         </label>
@@ -56,7 +64,11 @@ export function PreviewField({
 
   if (isPresentationalField(field.type)) {
     return (
-      <div style={style} className={`min-w-0 ${PREVIEW_FIELD_STACK_CLASSES}`}>
+      <div
+        style={style}
+        className={`min-w-0 ${PREVIEW_FIELD_STACK_CLASSES} ${inspect ? 'flex flex-col gap-1' : ''} ${hidden ? `${HIDDEN_INSPECT_CLASSES} ${ENTER_FADE_CLASSES}` : ''}`}
+      >
+        {inspect && <InspectionTag field={field} scope={scope} />}
         <PreviewFieldControl
           field={field}
           ids={ids}
@@ -82,7 +94,8 @@ export function PreviewField({
   // deshabilita entero y deja de ser solo lectura, igual que en el consumidor.
   const forceDisabled: boolean = locked && Boolean(field.forceDisabled)
   const readOnly: boolean = locked && !forceDisabled
-  const disabled: boolean = forceDisabled || (scope.disabled[field.name] && !readOnly)
+  const disabled: boolean =
+    forceDisabled || (scope.disabled[field.name] && !readOnly) || (inspect && hidden)
   // $, X1000, kW: se ven dentro de la caja, pero sin esto el lector no los dice.
   const affixes: string = [affixOf(field, 'prefix'), affixOf(field, 'suffix')]
     .filter((affix) => affix !== undefined)
@@ -106,7 +119,11 @@ export function PreviewField({
   )
 
   return (
-    <div style={style} className={`flex min-w-0 flex-col gap-1 ${PREVIEW_FIELD_STACK_CLASSES}`}>
+    <div
+      style={style}
+      className={`flex min-w-0 flex-col gap-1 ${PREVIEW_FIELD_STACK_CLASSES} ${hidden ? `${HIDDEN_INSPECT_CLASSES} ${ENTER_FADE_CLASSES}` : ''}`}
+    >
+      {inspect && <InspectionTag field={field} scope={scope} />}
       {showLabel && (
         <div className="flex items-center gap-1">
           {/* Un grupo de opciones no tiene control al que apunte un <label for>: lo nombra por id. */}
@@ -153,5 +170,24 @@ export function PreviewField({
         )}
       </div>
     </div>
+  )
+}
+
+// Nombre tecnico y estado del campo, para la capa de inspeccion del simulador
+function InspectionTag({ field, scope }: InspectionTagProps) {
+  const badges: { label: string; classes: string }[] = []
+
+  if (!scope.visible[field.name]) {
+    badges.push({ label: 'oculto', classes: INSPECT_HIDDEN_BADGE_CLASSES })
+  }
+
+  return (
+    <span className={INSPECT_TAG_CLASSES}>
+      {badges.map((badge) => (
+        <span key={badge.label} className={badge.classes}>
+          {badge.label}
+        </span>
+      ))}
+    </span>
   )
 }
