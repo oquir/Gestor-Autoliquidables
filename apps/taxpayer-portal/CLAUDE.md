@@ -207,9 +207,9 @@ Cada uno en su archivo. Son datos de ejemplo y se dicen como tales.
 
 **Los ids de catálogo son contrato compartido y el JSON tiene tres escritos a mano**: `tipo_sancion === "1"` decide si la sanción se autoliquida, `tipo_sancion === "4"` revela la descripción, y `tipo_documento === "2"` es NIT. Si un catálogo se reordena, esas reglas se rompen **en silencio**.
 
-### El arnés (`pnpm verify`)
+### ~~El arnés (`pnpm verify`)~~
 
-No hay suite de tests y no la va a haber. Lo que sí hay es un arnés versionado, que es el mismo patrón que usa FormMaker:
+~~No hay suite de tests y no la va a haber. Lo que sí hay es un arnés versionado, que es el mismo patrón que usa FormMaker:~~
 
 ```bash
 pnpm verify   # tsc -p scripts/tsconfig.json  +  tsx scripts/verifyRuntime.ts
