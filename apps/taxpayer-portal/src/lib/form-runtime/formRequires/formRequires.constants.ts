@@ -1,7 +1,7 @@
 import { SCRIPT_HELPER_NAMES } from '../constants/fieldScript'
 
 // El vocabulario que este consumidor sabe ejecutar, contra el projectMeta.requires del JSON (lo arma
-// Form-Orchestrator/src/lib/formRequires). Una palabra nueva del emisor que no este aca bloquea la
+// form-maker/src/lib/formRequires). Una palabra nueva del emisor que no este aca bloquea la
 // carga: es el aviso de que hay que portar algo, no de que el JSON esta mal. Agregar una palabra
 // solo despues de que el renderer o el motor la cumplan de verdad.
 

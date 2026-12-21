@@ -1,6 +1,6 @@
 import type { SchemaLeaf, SchemaNode } from './payloadSchema.types'
 
-// Aplana el contrato en hojas con su ruta completa, marcando arrayPath al entrar en un array; calco de Form-Orchestrator.
+// Aplana el contrato en hojas con su ruta completa, marcando arrayPath al entrar en un array; calco de FormMaker.
 export function collectLeaves(
   node: SchemaNode,
   path: string,

@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Guidance for Claude Code in this app (FormMaker, formerly "Form Orchestrator"): a visual drag-and-drop **step-by-step form builder** that compiles its config to one JSON document, plus a **simulator** (a working prototype of the consuming app that runs the exported JSON) and a **PDF designer**.
+Guidance for Claude Code in this app (FormMaker): a visual drag-and-drop **step-by-step form builder** that compiles its config to one JSON document, plus a **simulator** (a working prototype of the consuming app that runs the exported JSON) and a **PDF designer**.
 
 **This file is the short version.** The full record of settled decisions, with their reasons, is [`docs/Decisiones.md`](docs/Decisiones.md) (the former CLAUDE.md, verbatim). **Before touching an area in the table below, read its section there** — headings are quoted exactly so you can grep them. Don't re-litigate what's marked "Settled" without asking the user.
 

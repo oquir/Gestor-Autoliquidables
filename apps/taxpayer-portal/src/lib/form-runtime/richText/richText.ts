@@ -1,6 +1,6 @@
 import type { RichTextContent } from '../../../types/richText'
 
-// Lo minimo para MOSTRAR contenido con formato. El editor de Form-Orchestrator vive del otro lado:
+// Lo minimo para MOSTRAR contenido con formato. El editor de FormMaker vive del otro lado:
 // aca solo llega contenido ya sanitizado, y lo unico que hace falta es saber si esta vacio y no
 // abrir un enlace que no deberia.
 

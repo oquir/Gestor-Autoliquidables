@@ -9,7 +9,7 @@ import {
 } from './dateFormat.constants'
 import type { PatternSlot } from './dateFormat.types'
 
-// Calco de Form-Orchestrator/src/lib/dateFormat. El formato es del borde: por dentro el valor es
+// Calco de form-maker/src/lib/dateFormat. El formato es del borde: por dentro el valor es
 // siempre AAAA-MM-DD (o con THH:mm), que comparan el schema, los limites, las condiciones y los
 // scripts. El texto formateado si sale, porque lo pide la API.
 

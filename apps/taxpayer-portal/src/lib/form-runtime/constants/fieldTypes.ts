@@ -1,4 +1,4 @@
-// Las familias de tipos de campo, calcadas de `Form-Orchestrator/src/constants/fieldTypes.ts`.
+// Las familias de tipos de campo, calcadas de `form-maker/src/constants/fieldTypes.ts`.
 // Falta a proposito `FIELD_TYPES`, la lista que alla dibuja la paleta del constructor: aca nadie
 // crea campos, solo se ejecutan los que el JSON declara.
 

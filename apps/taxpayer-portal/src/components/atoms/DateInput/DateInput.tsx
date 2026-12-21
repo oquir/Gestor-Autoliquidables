@@ -11,7 +11,7 @@ import {
 import { CALENDAR_BUTTON_CLASSES, PICKER_CLASSES } from './DateInput.constants'
 import type { DateInputProps } from './DateInput.types'
 
-// Portado de PreviewDateInput (Form-Orchestrator). El input date no deja elegir formato: con
+// Portado de PreviewDateInput (FormMaker). El input date no deja elegir formato: con
 // formato pedido el texto lo dibujamos y el calendario es un input date invisible que se abre con
 // showPicker. El valor que sale es siempre AAAA-MM-DD (o el texto a medio escribir, que el schema
 // rechaza): el formato solo se aplica al armar el payload.

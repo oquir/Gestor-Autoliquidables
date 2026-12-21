@@ -1,4 +1,4 @@
-// Gate del contrato: comprueba, solo compilando, que el tipo calcado acepta el JSON real de Form-Orchestrator.
+// Gate del contrato: comprueba, solo compilando, que el tipo calcado acepta el JSON real de FormMaker.
 
 import formSchemaMock from '../src/data/formSchema.mock.json'
 import type { FormExport } from '../src/types/formSchema'

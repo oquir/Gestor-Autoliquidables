@@ -1,4 +1,4 @@
-// El payload de la declaracion, calcado de Form-Orchestrator/src/constants/payloadSchema.ts; todas las hojas opcionales porque el JSON decide cuales viajan.
+// El payload de la declaracion, calcado de form-maker/src/constants/payloadSchema.ts; todas las hojas opcionales porque el JSON decide cuales viajan.
 
 export interface ContribuyenteE {
   // La pone el front al enviar, no el formulario: sale del ?c= de la URL.

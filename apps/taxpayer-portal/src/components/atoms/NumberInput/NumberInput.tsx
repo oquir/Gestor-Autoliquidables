@@ -13,7 +13,7 @@ import {
 } from '../../../lib/form-runtime'
 import type { NumberInputProps } from './NumberInput.types'
 
-// El unico control con estado propio; portado del simulador de Form-Orchestrator sin tocarle la logica.
+// El unico control con estado propio; portado del simulador de FormMaker sin tocarle la logica.
 const NumberInput = ({
   field,
   value,

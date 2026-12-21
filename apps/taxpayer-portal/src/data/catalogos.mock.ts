@@ -3,7 +3,7 @@ import { fechasMaximasMock } from './contextTables.mock'
 
 // MOCKS: los siete catalogos sin endpoint mas la tarifa de actividades; los ids son contrato compartido, confirmarlos antes de produccion.
 
-// Reemplaza: endpoint pendiente (en Form-Orchestrator: ListaTipoPersonaNoConvencional, NO natural/juridica, confirmar).
+// Reemplaza: endpoint pendiente (en FormMaker: ListaTipoPersonaNoConvencional, NO natural/juridica, confirmar).
 export const TIPOS_PERSONA_MOCK: CatalogOption[] = [
   { id: '1', label: 'Consorcio' },
   { id: '2', label: 'Union temporal' },

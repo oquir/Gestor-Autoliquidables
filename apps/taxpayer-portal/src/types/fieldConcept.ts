@@ -1,4 +1,4 @@
-// Calco de Form-Orchestrator/src/types/fieldConcept.ts. Conceptos tributarios: lo que el contrato
+// Calco de form-maker/src/types/fieldConcept.ts. Conceptos tributarios: lo que el contrato
 // fijo (DeclaracionIcaE) no contempla viaja en una lista aparte del payload. Nombres en espanol: es
 // el contrato con el backend.
 

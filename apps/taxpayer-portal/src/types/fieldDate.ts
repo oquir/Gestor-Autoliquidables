@@ -1,4 +1,4 @@
-// Calco de Form-Orchestrator/src/types/fieldDate.ts: solo lo que el campo fecha exportado usa.
+// Calco de form-maker/src/types/fieldDate.ts: solo lo que el campo fecha exportado usa.
 
 // Claves en espanol: el objeto viaja tal cual en el payload.
 export interface DateRangeValue {

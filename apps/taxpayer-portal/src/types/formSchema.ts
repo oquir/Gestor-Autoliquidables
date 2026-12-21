@@ -1,4 +1,4 @@
-// EL CONTRATO: calco de Form-Orchestrator/src/types/exportForm.ts (nunca redaccion propia) mas las nueve declaraciones de types/field.ts que el JSON exportado usa.
+// EL CONTRATO: calco de form-maker/src/types/exportForm.ts (nunca redaccion propia) mas las nueve declaraciones de types/field.ts que el JSON exportado usa.
 
 import type { CatalogColumn } from './catalog'
 import type { ConceptValueKind } from './fieldConcept'

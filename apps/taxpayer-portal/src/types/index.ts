@@ -1,6 +1,6 @@
 export * from './ThemePalette'
 
-// El contrato con Form-Orchestrator y todo lo que el motor que lo ejecuta necesita nombrar.
+// El contrato con FormMaker y todo lo que el motor que lo ejecuta necesita nombrar.
 export * from './catalog'
 export * from './fieldConcept'
 export * from './fieldDate'

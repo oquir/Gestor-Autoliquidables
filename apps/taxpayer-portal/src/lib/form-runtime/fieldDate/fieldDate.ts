@@ -3,7 +3,7 @@ import { DATE_FIELD_TYPE } from '../constants/fieldTypes'
 import { datePattern, formatIsoValue } from '../dateFormat/dateFormat'
 import { DATE_INPUT_MAX, DATETIME_INPUT_MAX } from './fieldDate.constants'
 
-// Calco de Form-Orchestrator/src/lib/fieldDate (sin lo que solo usa el constructor). Una fecha o un
+// Calco de form-maker/src/lib/fieldDate (sin lo que solo usa el constructor). Una fecha o un
 // rango, cada uno con o sin hora (ausente: una fecha sin hora). No es presentacion: cambia la forma
 // del valor y con ella el schema, las condiciones y el destino. Los limites (no antes de, no despues
 // de) ya vienen escritos dentro del zodSchema.

@@ -1,4 +1,4 @@
-// API publica del motor (portado de Form-Orchestrator/src/lib/*, React-free); los tipos se importan de @shared/types, no de aca.
+// API publica del motor (portado de form-maker/src/lib/*, React-free); los tipos se importan de @shared/types, no de aca.
 
 export { hasFills, fillsColumn, resolveFills } from './catalogFill/catalogFill'
 export {

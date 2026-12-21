@@ -1,4 +1,4 @@
-// Calco de Form-Orchestrator/src/constants/fieldConcept.ts (solo lo que el payload usa).
+// Calco de form-maker/src/constants/fieldConcept.ts (solo lo que el payload usa).
 
 // La clave de la lista de conceptos en el payload. Solo aparece si el formulario declara alguno:
 // ICA sin conceptos manda el mismo objeto de siempre.

@@ -5,7 +5,7 @@ import {
 } from '../constants/fieldTypes'
 import type { InlineCapableField } from './fieldOptions.types'
 
-// Que tipos llevan opciones y como se dibujan. Portado de Form-Orchestrator sin las tres funciones
+// Que tipos llevan opciones y como se dibujan. Portado de FormMaker sin las tres funciones
 // que deciden si el AUTOR puede escribirlas a mano: aca las opciones siempre las trae el consumidor.
 
 export function isOptionBasedField(type: string): boolean {

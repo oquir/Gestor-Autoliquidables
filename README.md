@@ -5,7 +5,7 @@ Tres aplicaciones de 1cero1 en un solo repositorio:
 | Carpeta                   | Qué es                                                                                        | Historial anterior                                               |
 | ------------------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | `apps/tax-filing-manager` | Dashboard Gestor Autoliquidables: RIT, declaraciones, pagos y configuración de cada municipio | Este mismo repositorio (`oquir/Dashboard-Gestor-Pagos`)          |
-| `apps/form-maker`         | FormMaker (antes Form Orchestrator): arma el formulario de cada municipio y exporta su JSON   | `oquir/Form-Orchestrator`                                        |
+| `apps/form-maker`         | FormMaker: arma el formulario de cada municipio y exporta su JSON                             | `oquir/Form-Orchestrator`                                        |
 | `apps/taxpayer-portal`    | Consumidor del formulario: el contribuyente declara el ICA con el JSON que exporta FormMaker  | Ninguno (copia limpia del front de `GestorPagosWeb`, 2026-11-30) |
 
 ## Comandos
